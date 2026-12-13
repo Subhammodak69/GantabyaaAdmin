@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Smartphone, Trash2, Upload, X,
+  ArrowDown, ArrowUp, ChevronDown, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiCall } from "../utils/apiCall";
 import { useAuth } from "../context/AuthContext";
 
 const API_ROOT = "/api/v1/admin/home-page";
+const DEFAULT_HOME_PAGE_LOGO = "https://gantabyaa.com/gantabyaa-transparent-192.png";
+const DEFAULT_HOME_PAGE_FAVICON = "https://gantabyaa.com/favicon.png";
 const INTERNAL_LINKS = [
   "/tours",
   "/tours?is_featured=true",
@@ -126,6 +128,9 @@ function FieldControl({
   const selectedWidget = widgetFor(name, resolved, widget);
   const currentValue = value === undefined ? defaultFor(resolved, name) : value;
   const inputClass = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100";
+  const selectClass = `${inputClass} cursor-pointer appearance-none pr-10`;
+  const imagePreview = currentValue
+    || (name === "logo" ? DEFAULT_HOME_PAGE_LOGO : name === "favicon" ? DEFAULT_HOME_PAGE_FAVICON : "");
 
   if (selectedWidget === "object") {
     const properties = resolved.properties || {};
@@ -228,29 +233,45 @@ function FieldControl({
           <span className="text-sm text-gray-700 dark:text-gray-300">{currentValue ? "Enabled" : "Disabled"}</span>
         </span>
       ) : selectedWidget === "select" && options.length ? (
-        <select {...commonProps} value={currentValue} onChange={(event) => onChange(event.target.value)} className={inputClass}>
-          {options.map((option) => <option key={option} value={option}>{option}</option>)}
-        </select>
+        <span className="relative block">
+          <select {...commonProps} value={currentValue} onChange={(event) => onChange(event.target.value)} className={selectClass}>
+            {options.map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+        </span>
       ) : selectedWidget === "number" ? (
         <input {...commonProps} type="number" min={resolved.minimum} max={resolved.maximum} value={currentValue} onChange={(event) => onChange(event.target.value === "" ? "" : Number(event.target.value))} className={inputClass} />
       ) : selectedWidget === "color" ? (
         <input {...commonProps} type="color" value={currentValue || "#000000"} onChange={(event) => onChange(event.target.value)} className="h-10 w-16 cursor-pointer rounded border border-gray-300 bg-white p-1 dark:border-gray-700 dark:bg-gray-800" />
       ) : selectedWidget === "image" ? (
         <div className="space-y-2">
-          {currentValue && <img src={currentValue} alt="" className="max-h-36 max-w-full rounded-lg border border-gray-200 object-contain dark:border-gray-700" />}
+          {imagePreview && <img src={imagePreview} alt={name === "logo" ? "Gantabyaa logo preview" : name === "favicon" ? "Gantabyaa favicon preview" : ""} className={name === "logo" || name === "favicon" ? "h-12 w-12 rounded-lg border border-gray-200 bg-white p-1 object-contain dark:border-gray-700" : "max-h-36 max-w-full rounded-lg border border-gray-200 object-contain dark:border-gray-700"} />}
           <div className="flex gap-2">
-            <input {...commonProps} type="url" value={currentValue} onChange={(event) => onChange(event.target.value)} className={inputClass} />
+            <input {...commonProps} type="url" value={currentValue} placeholder={!currentValue && name === "logo" ? "Default site logo" : !currentValue && name === "favicon" ? "Default site favicon" : undefined} onChange={(event) => onChange(event.target.value)} className={inputClass} />
             <button type="button" onClick={() => onChooseImage(onChange)} className="shrink-0 rounded-lg border border-gray-300 px-3 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800" aria-label={`Choose ${labelFor(name)}`}>
               <ImagePlus size={18} />
             </button>
           </div>
+          {name === "logo" && !currentValue && (
+            <button type="button" onClick={() => onChange(DEFAULT_HOME_PAGE_LOGO)} className="text-xs font-semibold text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200">
+              Use the site logo
+            </button>
+          )}
+          {name === "favicon" && !currentValue && (
+            <button type="button" onClick={() => onChange(DEFAULT_HOME_PAGE_FAVICON)} className="text-xs font-semibold text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200">
+              Use the site favicon
+            </button>
+          )}
         </div>
       ) : selectedWidget === "textarea" || selectedWidget === "rich-text" ? (
         <textarea {...commonProps} rows={selectedWidget === "rich-text" ? 9 : 4} maxLength={resolved.maxLength} value={currentValue} onChange={(event) => onChange(event.target.value)} className={inputClass} />
       ) : selectedWidget === "link" && options.length ? (
-        <select {...commonProps} value={currentValue} onChange={(event) => onChange(event.target.value)} className={inputClass}>
-          {options.map((option) => <option key={option} value={option}>{option}</option>)}
-        </select>
+        <span className="relative block">
+          <select {...commonProps} value={currentValue} onChange={(event) => onChange(event.target.value)} className={selectClass}>
+            {options.map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+        </span>
       ) : (
         <input
           {...commonProps}
@@ -674,9 +695,12 @@ export default function HomePageEditor() {
           {activeTab === "sections" && (
             <div className="space-y-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <select value={selectedSectionType} onChange={(event) => setSelectedSectionType(event.target.value)} className="min-w-48 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white" aria-label="Section type">
-                  {sectionTypes.map((definition) => <option key={definition.type} value={definition.type}>{definition.label}</option>)}
-                </select>
+                <div className="relative min-w-48 flex-1">
+                  <select value={selectedSectionType} onChange={(event) => setSelectedSectionType(event.target.value)} className="w-full cursor-pointer appearance-none rounded-lg border border-gray-300 bg-white px-3 py-2 pr-10 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white" aria-label="Section type">
+                    {sectionTypes.map((definition) => <option key={definition.type} value={definition.type}>{definition.label}</option>)}
+                  </select>
+                  <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+                </div>
                 <button type="button" onClick={addSection} disabled={!selectedSectionType || draft.config.sections.length >= 30} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
                   <Plus size={16} /> Add section
                 </button>

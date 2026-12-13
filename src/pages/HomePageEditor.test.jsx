@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import HomePageEditor from "./HomePageEditor";
 import { apiCall } from "../utils/apiCall";
 
@@ -53,6 +53,26 @@ describe("HomePageEditor", () => {
       {},
       {},
     );
+  });
+
+  it("shows a usable default logo and styled select controls", async () => {
+    render(<HomePageEditor />);
+    await screen.findByTitle("Home page draft preview (desktop)");
+    fireEvent.click(screen.getByRole("tab", { name: "Theme" }));
+
+    expect(screen.getByRole("combobox", { name: "Font Family" }).className).toContain("appearance-none");
+    expect(screen.getByRole("img", { name: "Gantabyaa logo preview" }).getAttribute("src"))
+      .toBe("https://gantabyaa.com/gantabyaa-transparent-192.png");
+    expect(screen.getByRole("img", { name: "Gantabyaa favicon preview" }).getAttribute("src"))
+      .toBe("https://gantabyaa.com/favicon.png");
+
+    fireEvent.click(screen.getByRole("button", { name: "Use the site logo" }));
+
+    expect(screen.getByRole("textbox", { name: "Logo" }).value).toBe("https://gantabyaa.com/gantabyaa-transparent-192.png");
+
+    fireEvent.click(screen.getByRole("button", { name: "Use the site favicon" }));
+
+    expect(screen.getByRole("textbox", { name: "Favicon" }).value).toBe("https://gantabyaa.com/favicon.png");
   });
 });
 
