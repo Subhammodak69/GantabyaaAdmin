@@ -214,10 +214,12 @@ describe("HomePageEditor", () => {
       { cache: "no-store" },
     ));
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Theme" }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Theme" }).getAttribute("aria-selected")).toBe("true"));
     expect(screen.getByLabelText("Primary").value.toLowerCase()).toBe("#0094da");
+    expect(screen.getByLabelText("Secondary").value.toLowerCase()).toBe("#1b2d4b");
+    expect(screen.getByLabelText("Accent").value.toLowerCase()).toBe("#f26522");
     expect(screen.getByText("Poppins")).toBeTruthy();
+    expect(screen.getByText("light")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: "SEO" }));
     expect(screen.getByRole("textbox", { name: "Title" }).value).toBe("Default page title");

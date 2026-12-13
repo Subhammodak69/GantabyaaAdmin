@@ -526,7 +526,7 @@ export default function HomePageEditor() {
     try {
       const defaultConfig = await requestData("/default", "GET", null, { cache: "no-store" });
       setDraft((current) => current ? { ...current, config: defaultConfig } : current);
-      setActiveTab("sections");
+      setActiveTab("theme");
       setExpandedSectionId("");
       setPreviewOpen(false);
       setPreviewUrl("");
