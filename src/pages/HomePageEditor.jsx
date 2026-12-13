@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Eye, ImagePlus, Plus, RefreshCw, Save, Trash2, Upload, X,
+  ArrowDown, ArrowUp, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, Save, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiCall } from "../utils/apiCall";
@@ -303,6 +303,8 @@ export default function HomePageEditor() {
   const [previewError, setPreviewError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [previewDevice, setPreviewDevice] = useState("desktop");
+  const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTarget, setMediaTarget] = useState(null);
   const [mediaAssets, setMediaAssets] = useState([]);
@@ -348,6 +350,15 @@ export default function HomePageEditor() {
   useEffect(() => {
     if (canEdit) loadEditor();
   }, [canEdit, loadEditor]);
+
+  useEffect(() => {
+    if (!previewFullscreen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setPreviewFullscreen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [previewFullscreen]);
 
   const updateConfig = useCallback((updater) => {
     setDraft((current) => {
@@ -751,31 +762,113 @@ export default function HomePageEditor() {
           )}
         </section>
 
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex items-center justify-between border-b border-gray-200 p-4 dark:border-gray-800">
-            <div>
-              <h2 className="font-semibold text-gray-800 dark:text-white">Preview</h2>
-              <p className="text-xs text-gray-500">Signed, read-only preview expires after five minutes.</p>
+        <section
+          className={previewFullscreen
+            ? "fixed inset-0 z-[120] flex min-h-0 flex-col bg-white dark:bg-gray-950"
+            : "min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"}
+          role={previewFullscreen ? "dialog" : undefined}
+          aria-modal={previewFullscreen ? "true" : undefined}
+          aria-labelledby="homepage-preview-title"
+        >
+          <div className="flex flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h2 id="homepage-preview-title" className="font-semibold text-gray-800 dark:text-white">Preview</h2>
+              <p className="mt-1 text-xs text-gray-500">Signed, read-only preview expires after five minutes.</p>
             </div>
-            <div className="flex gap-2">
-              {previewOpen && <button type="button" onClick={() => createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message))} disabled={isDirty} className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs text-gray-700 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200">Refresh</button>}
-              <button type="button" onClick={() => {
-                if (previewOpen) {
-                  setPreviewOpen(false);
-                  return;
-                }
-                createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message));
-              }} disabled={isDirty && !previewOpen} className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs text-gray-700 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200">{previewOpen ? "Close" : "Open"}</button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-800" role="group" aria-label="Preview device size">
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice("desktop")}
+                  disabled={!previewOpen}
+                  aria-pressed={previewDevice === "desktop"}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${previewDevice === "desktop" ? "bg-white text-blue-700 shadow-sm dark:bg-gray-700 dark:text-blue-300" : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"}`}
+                  title="Desktop preview"
+                >
+                  <Monitor size={15} /> Desktop
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice("mobile")}
+                  disabled={!previewOpen}
+                  aria-pressed={previewDevice === "mobile"}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${previewDevice === "mobile" ? "bg-white text-blue-700 shadow-sm dark:bg-gray-700 dark:text-blue-300" : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"}`}
+                  title="Mobile preview"
+                >
+                  <Smartphone size={15} /> Mobile
+                </button>
+              </div>
+              {previewOpen && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message))}
+                    disabled={isDirty}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                    title="Get a fresh preview token"
+                  >
+                    <RefreshCw size={14} /> Refresh
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFullscreen((fullscreen) => !fullscreen)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                    aria-label={previewFullscreen ? "Exit fullscreen preview" : "Open fullscreen preview"}
+                    title={previewFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  >
+                    {previewFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                    <span className="hidden md:inline">{previewFullscreen ? "Exit fullscreen" : "Fullscreen"}</span>
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (previewOpen) {
+                    setPreviewOpen(false);
+                    setPreviewFullscreen(false);
+                    return;
+                  }
+                  createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message));
+                }}
+                disabled={isDirty && !previewOpen}
+                className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+              >
+                {previewOpen ? "Close" : "Open preview"}
+              </button>
             </div>
           </div>
-          {previewError && <p className="p-3 text-xs text-red-600" role="alert">{previewError}</p>}
-          {previewOpen && previewUrl ? (
-            <iframe key={previewUrl} title="Home page draft preview" src={previewUrl} className="h-[75vh] min-h-[560px] w-full bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" />
-          ) : (
-            <div className="grid min-h-[560px] place-items-center p-8 text-center text-sm text-gray-500">
-              {isDirty ? "Save your changes to refresh the preview." : "Create a signed preview to inspect the current draft."}
-            </div>
-          )}
+          {previewError && <p className="border-b border-red-100 bg-red-50 px-4 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300" role="alert">{previewError}</p>}
+          <div className={`flex items-center justify-center overflow-auto bg-slate-100 p-3 dark:bg-slate-950/60 sm:p-5 ${previewFullscreen ? "min-h-0 flex-1" : "min-h-[460px]"}`}>
+            {previewOpen && previewUrl ? (
+              <div className={`overflow-hidden bg-white ${previewDevice === "mobile"
+                ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(70vh,780px)] min-h-[400px]"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
+                : `${previewFullscreen ? "h-full max-h-full" : "h-[min(68vh,760px)] min-h-[400px]"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
+              >
+                <iframe
+                  key={previewUrl}
+                  title={`Home page draft preview (${previewDevice})`}
+                  src={previewUrl}
+                  className="h-full w-full bg-white"
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                />
+              </div>
+            ) : (
+              <div className="grid min-h-[400px] w-full place-items-center rounded-xl border-2 border-dashed border-slate-300 bg-white/70 p-8 text-center dark:border-slate-700 dark:bg-slate-900/60">
+                <div className="max-w-xs">
+                  <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
+                    <Eye size={21} />
+                  </div>
+                  <p className="font-semibold text-gray-800 dark:text-white">
+                    {isDirty ? "Save your changes to preview" : "Your preview will appear here"}
+                  </p>
+                  <p className="mt-1 text-sm text-gray-500">
+                    {isDirty ? "Save the draft before opening its preview." : "Open a signed preview to check the page before publishing."}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </section>
       </div>
 
