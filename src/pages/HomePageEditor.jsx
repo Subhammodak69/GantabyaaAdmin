@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, Save, Smartphone, Trash2, Upload, X,
+  ArrowDown, ArrowUp, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiCall } from "../utils/apiCall";
@@ -299,6 +299,7 @@ export default function HomePageEditor() {
   const [selectedSectionType, setSelectedSectionType] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [resettingDefault, setResettingDefault] = useState(false);
   const [error, setError] = useState(null);
   const [previewError, setPreviewError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -471,6 +472,28 @@ export default function HomePageEditor() {
     setPreviewError("");
   };
 
+  const resetDraftToDefault = async () => {
+    if (!draft || resettingDefault) return;
+    if (!window.confirm("Replace the current draft with the canonical default? This does not publish; save and publish the draft to make it live.")) return;
+    setResettingDefault(true);
+    setError(null);
+    try {
+      const defaultConfig = await requestData("/default");
+      setDraft((current) => current ? { ...current, config: defaultConfig } : current);
+      setActiveTab("sections");
+      setExpandedSectionId("");
+      setPreviewOpen(false);
+      setPreviewUrl("");
+      setPreviewFullscreen(false);
+      setPreviewError("");
+      toast.success("Default config loaded into the draft. Save and publish to apply it.");
+    } catch (resetError) {
+      setError({ message: resetError.message, details: resetError.details });
+    } finally {
+      setResettingDefault(false);
+    }
+  };
+
   const publishDraft = async () => {
     if (!isAdmin || !draft) return;
     setError(null);
@@ -608,6 +631,9 @@ export default function HomePageEditor() {
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message))} disabled={isDirty} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
             <Eye size={16} /> Preview
+          </button>
+          <button type="button" onClick={resetDraftToDefault} disabled={resettingDefault || saving} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
+            <RotateCcw size={16} /> {resettingDefault ? "Resetting…" : "Reset to default"}
           </button>
           <button type="button" onClick={saveDraft} disabled={!isDirty || saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
             <Save size={16} /> {saving ? "Saving…" : "Save draft"}
