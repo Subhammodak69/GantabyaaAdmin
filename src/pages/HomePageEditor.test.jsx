@@ -11,6 +11,10 @@ jest.mock("../utils/apiCall", () => ({
   apiCall: jest.fn(),
 }));
 
+jest.mock("../context/ThemeContext", () => ({
+  useTheme: () => ({ theme: "light" }),
+}));
+
 describe("HomePageEditor", () => {
   const originalClientBase = process.env.REACT_APP_CLIENT_BASE;
 
@@ -23,7 +27,11 @@ describe("HomePageEditor", () => {
           config: { version: 1, theme: {}, seo: {}, sections: [] },
         }));
       }
-      if (path.endsWith("/section-types")) return Promise.resolve(response([]));
+      if (path.endsWith("/section-types")) {
+        return Promise.resolve(response([
+          { type: "hero", label: "Hero and tour search", defaultProps: {} },
+        ]));
+      }
       if (path.endsWith("/versions?page=1&page_size=50")) {
         return Promise.resolve(response({ items: [] }));
       }
@@ -53,6 +61,19 @@ describe("HomePageEditor", () => {
       {},
       {},
     );
+  });
+
+  it("uses the custom dropdown to choose a section type", async () => {
+    render(<HomePageEditor />);
+
+    const sectionType = await screen.findByRole("combobox", { name: "Section type" });
+    fireEvent.keyDown(sectionType, { key: "ArrowDown", code: "ArrowDown" });
+
+    const option = await screen.findByRole("option", { name: "Hero and tour search" });
+    fireEvent.click(option);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add section" }));
+    expect(await screen.findByText("Enabled · hero")).toBeTruthy();
   });
 
   it("shows a usable default logo and styled select controls", async () => {

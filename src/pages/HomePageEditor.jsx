@@ -5,6 +5,7 @@ import {
 import toast from "react-hot-toast";
 import { apiCall } from "../utils/apiCall";
 import { useAuth } from "../context/AuthContext";
+import SelectField from "../component/common/SelectField";
 
 const API_ROOT = "/api/v1/admin/home-page";
 const DEFAULT_HOME_PAGE_LOGO = "https://gantabyaa.com/gantabyaa-transparent-192.png";
@@ -339,6 +340,10 @@ export default function HomePageEditor() {
   const sortedSections = useMemo(
     () => [...(draft?.config?.sections || [])].sort((left, right) => left.order - right.order),
     [draft?.config?.sections],
+  );
+  const sectionTypeOptions = useMemo(
+    () => sectionTypes.map(({ type, label }) => ({ value: type, label })),
+    [sectionTypes],
   );
   const isDirty = Boolean(draft?.savedConfig && JSON.stringify(draft.config) !== draft.savedConfig);
 
@@ -695,11 +700,14 @@ export default function HomePageEditor() {
           {activeTab === "sections" && (
             <div className="space-y-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <div className="relative min-w-48 flex-1">
-                  <select value={selectedSectionType} onChange={(event) => setSelectedSectionType(event.target.value)} className="w-full cursor-pointer appearance-none rounded-lg border border-gray-300 bg-white px-3 py-2 pr-10 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white" aria-label="Section type">
-                    {sectionTypes.map((definition) => <option key={definition.type} value={definition.type}>{definition.label}</option>)}
-                  </select>
-                  <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+                <div className="min-w-48 flex-1">
+                  <SelectField
+                    options={sectionTypeOptions}
+                    value={sectionTypeOptions.find((option) => option.value === selectedSectionType) || null}
+                    onChange={(option) => setSelectedSectionType(option?.value || "")}
+                    isSearchable={false}
+                    aria-label="Section type"
+                  />
                 </div>
                 <button type="button" onClick={addSection} disabled={!selectedSectionType || draft.config.sections.length >= 30} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
                   <Plus size={16} /> Add section
