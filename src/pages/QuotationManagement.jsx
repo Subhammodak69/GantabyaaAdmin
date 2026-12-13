@@ -368,7 +368,7 @@ const QuotationManagement = () => {
     return loadVariantDetails(packageId, variantId, variant);
   }, [form.package_id, loadVariantDetails, variantOptions]);
 
-  const handleEnquiryChange = (option) => {
+  const handleEnquiryChange = useCallback((option) => {
     const enquiry = option?.raw;
     const selectedPackage = packageOptions.find((packageOption) => packageOption.value === enquiry?.package_id)?.raw;
     setTripSelectionType(enquiry?.package_id ? 'PACKAGE' : 'DESTINATION');
@@ -386,7 +386,7 @@ const QuotationManagement = () => {
     if (enquiry?.variant_id && enquiry?.package_id) {
       loadVariantItinerary(enquiry.variant_id, enquiry.package_id);
     }
-  };
+  }, [loadVariantItinerary, packageOptions]);
 
   useEffect(() => {
     if (!isCreatePage) return undefined;
@@ -397,7 +397,7 @@ const QuotationManagement = () => {
       if (match) handleEnquiryChange(match);
     });
     return () => { isCurrent = false; };
-  }, [isCreatePage, enquiryFilter, loadEligibleEnquiryOptions]);
+  }, [isCreatePage, enquiryFilter, loadEligibleEnquiryOptions, handleEnquiryChange]);
 
   useEffect(() => {
     if (!form.package_id) {

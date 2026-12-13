@@ -80,7 +80,11 @@ const Login = () => {
       const data = await response.json();
 
       if (response.ok) {
-        toast.success(data?.message || 'OTP sent successfully to your identifier!');
+        const identifierType = data?.data?.identifier_type;
+        const destination = typeof identifierType === 'string'
+          ? identifierType.toLowerCase()
+          : trimmedIdentifier.includes('@') ? 'email' : 'phone number';
+        toast.success(`OTP sent successfully to your ${destination}.`);
         if (data?.data) {
           setOtpMeta(data.data);
           if (data.data.identifier) {
@@ -326,7 +330,17 @@ const Login = () => {
                   : <button type="button" onClick={handleRequestOtp} disabled={loading || googleLoading} className="font-semibold text-teal-700 hover:text-teal-600 disabled:opacity-50">Resend passcode</button>}
               </div>
               <button type="submit" disabled={loading || googleLoading} className="admin-submit-button admin-submit-button-verify group">
-                {loading ? <><RotateCw className="h-4 w-4 animate-spin" /><span>Verifying…</span></> : <><ShieldCheck className="h-4 w-4" /><span>Verify and sign in</span><ArrowRight className="ml-auto h-4 w-4 transition-transform group-hover:translate-x-1" /></>}
+                {loading ? (
+                  <><RotateCw className="h-4 w-4 animate-spin" /><span>Verifying…</span></>
+                ) : (
+                  <>
+                    <span className="inline-flex items-center gap-2">
+                      <ShieldCheck className="h-4 w-4" />
+                      <span>Verify and sign in</span>
+                    </span>
+                    <ArrowRight className="absolute right-4 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </>
+                )}
               </button>
             </form>
           )}
