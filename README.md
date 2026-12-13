@@ -68,3 +68,21 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+## Home page editor
+
+Authenticated `ADMIN` and `STAFF` users can edit the home page from **Site
+Management → Home Page Editor**. Draft saves use row-version concurrency checks;
+publishing and restoring historical versions are available only to `ADMIN`
+users and are enforced by the API as well as the UI.
+
+The preview iframe uses a five-minute, read-only token. Configure
+`REACT_APP_CLIENT_BASE` to the client app's origin and `REACT_APP_API_BASE` to
+the API origin. The generic admin upload setting remains separate: home page
+images are uploaded through the authenticated
+`/api/v1/admin/home-page/media` endpoint, which applies the backend scanner,
+validation, and rate limits.
+
+Copy `.env.example` to a local `.env.local` and replace its placeholder values
+before starting the development server. Never commit populated environment
+files.

@@ -37,6 +37,7 @@ const RulesRegulations = lazy(() => import('./pages/RulesRegulations'));
 const PointsManagement = lazy(() => import('./pages/PointsManagement'));
 const FinancialManagement = lazy(() => import('./pages/FinancialManagement'));
 const BackupManagement = lazy(() => import('./pages/BackupManagement'));
+const HomePageEditor = lazy(() => import('./pages/HomePageEditor'));
 const ServerUnavailable = lazy(() => import('./pages/ServerUnavailable'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -80,6 +81,7 @@ function App() {
             <Route path="/points" element={<PointsManagement />} />
             <Route path="/financial" element={<FinancialManagement />} />
             <Route path="/backups" element={<BackupManagement />} />
+            <Route path="/home-page" element={<HomePageEditor />} />
             <Route path="/enquiries/*" element={<EnquiryManagement />} />
             <Route path="/enquiries/:enquiryId/lead" element={<LeadManagement />} />
             <Route path="/leads/:leadId" element={<LeadManagement />} />
