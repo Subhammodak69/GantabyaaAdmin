@@ -628,7 +628,7 @@ export default function HomePageEditor() {
       />
       {isDirty && <p className="rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">Unsaved changes. Save the draft before publishing or previewing it.</p>}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
         <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <div className="flex gap-1 overflow-x-auto border-b border-gray-200 px-3 pt-3 dark:border-gray-800" role="tablist" aria-label="Home page editor sections">
             {tabs.map(([tab, label]) => (
