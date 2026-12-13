@@ -3,42 +3,105 @@ import { Routes, Route } from 'react-router-dom';
 import ProtectedRoute from './component/ProtectedRoute';
 import Login from './pages/Login';
 
+const CHUNK_RELOAD_KEY = 'gantabyaa-admin-chunk-reload';
+
+const isChunkLoadError = (error) => (
+  error?.name === 'ChunkLoadError'
+  || error?.message?.includes('Loading chunk')
+  || error?.message?.includes('Failed to fetch dynamically imported module')
+);
+
+const lazyWithRetry = (importPage) => lazy(async () => {
+  try {
+    const page = await importPage();
+    sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+    return page;
+  } catch (error) {
+    if (isChunkLoadError(error) && sessionStorage.getItem(CHUNK_RELOAD_KEY) !== 'true') {
+      sessionStorage.setItem(CHUNK_RELOAD_KEY, 'true');
+      window.location.reload();
+      return new Promise(() => {});
+    }
+    throw error;
+  }
+});
+
+class RouteErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error) {
+    console.error('Unable to load the requested admin route:', error);
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-5 dark:bg-slate-950">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Unable to load this page</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
+            The app files may have changed. Reload to get the latest version.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+              window.location.reload();
+            }}
+            className="mt-5 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+          >
+            Reload app
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
 // Keep the login route in the initial bundle. The authenticated modules are
 // loaded on demand so a user does not download every management screen at
 // startup.
-const MainLayout = lazy(() => import('./component/layout/MainLayout'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Analytics = lazy(() => import('./pages/Analytics'));
-const Profile = lazy(() => import('./pages/Profile'));
-const StaffManagement = lazy(() => import('./pages/StaffManagement'));
-const CustomerManagement = lazy(() => import('./pages/CustomerManagement'));
-const CustomerDetails = lazy(() => import('./pages/CustomerDetails'));
-const DocumentManagement = lazy(() => import('./pages/DocumentManagement'));
-const TourOffers = lazy(() => import('./pages/TourOffers'));
-const TourPackages = lazy(() => import('./pages/TourPackages'));
-const TourVariant = lazy(() => import('./pages/TourVariant'));
-const TourReviews = lazy(() => import('./pages/TourReviews'));
-const TourDetails = lazy(() => import('./pages/TourDetails'));
-const DestinationManagement = lazy(() => import('./pages/DestinationManagement'));
-const HotelManagement = lazy(() => import('./pages/HotelManagement'));
-const VendorManagement = lazy(() => import('./pages/VendorManagement'));
-const VehicleManagement = lazy(() => import('./pages/VehicleManagement'));
-const QuotationManagement = lazy(() => import('./pages/QuotationManagement'));
-const QuotationDetails = lazy(() => import('./pages/QuotationDetails'));
-const BookingManagement = lazy(() => import('./pages/BookingManagementWizard'));
-const BookingDetails = lazy(() => import('./pages/BookingDetails'));
-const BookingCalendar = lazy(() => import('./pages/BookingCalendar'));
-const EnquiryManagement = lazy(() => import('./pages/EnquiryManagement'));
-const LeadManagement = lazy(() => import('./pages/LeadManagement'));
-const Referrals = lazy(() => import('./pages/Referrals'));
-const PromotionalContacts = lazy(() => import('./pages/PromotionalContacts'));
-const ReferralsConfiguration = lazy(() => import('./pages/ReferralsConfiguration'));
-const RulesRegulations = lazy(() => import('./pages/RulesRegulations'));
-const PointsManagement = lazy(() => import('./pages/PointsManagement'));
-const FinancialManagement = lazy(() => import('./pages/FinancialManagement'));
-const BackupManagement = lazy(() => import('./pages/BackupManagement'));
-const ServerUnavailable = lazy(() => import('./pages/ServerUnavailable'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+const MainLayout = lazyWithRetry(() => import('./component/layout/MainLayout'));
+const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
+const Analytics = lazyWithRetry(() => import('./pages/Analytics'));
+const Profile = lazyWithRetry(() => import('./pages/Profile'));
+const StaffManagement = lazyWithRetry(() => import('./pages/StaffManagement'));
+const CustomerManagement = lazyWithRetry(() => import('./pages/CustomerManagement'));
+const CustomerDetails = lazyWithRetry(() => import('./pages/CustomerDetails'));
+const DocumentManagement = lazyWithRetry(() => import('./pages/DocumentManagement'));
+const TourOffers = lazyWithRetry(() => import('./pages/TourOffers'));
+const TourPackages = lazyWithRetry(() => import('./pages/TourPackages'));
+const TourVariant = lazyWithRetry(() => import('./pages/TourVariant'));
+const TourReviews = lazyWithRetry(() => import('./pages/TourReviews'));
+const TourDetails = lazyWithRetry(() => import('./pages/TourDetails'));
+const DestinationManagement = lazyWithRetry(() => import('./pages/DestinationManagement'));
+const HotelManagement = lazyWithRetry(() => import('./pages/HotelManagement'));
+const VendorManagement = lazyWithRetry(() => import('./pages/VendorManagement'));
+const VehicleManagement = lazyWithRetry(() => import('./pages/VehicleManagement'));
+const QuotationManagement = lazyWithRetry(() => import('./pages/QuotationManagement'));
+const QuotationDetails = lazyWithRetry(() => import('./pages/QuotationDetails'));
+const BookingManagement = lazyWithRetry(() => import('./pages/BookingManagementWizard'));
+const BookingDetails = lazyWithRetry(() => import('./pages/BookingDetails'));
+const BookingCalendar = lazyWithRetry(() => import('./pages/BookingCalendar'));
+const EnquiryManagement = lazyWithRetry(() => import('./pages/EnquiryManagement'));
+const LeadManagement = lazyWithRetry(() => import('./pages/LeadManagement'));
+const Referrals = lazyWithRetry(() => import('./pages/Referrals'));
+const PromotionalContacts = lazyWithRetry(() => import('./pages/PromotionalContacts'));
+const ReferralsConfiguration = lazyWithRetry(() => import('./pages/ReferralsConfiguration'));
+const RulesRegulations = lazyWithRetry(() => import('./pages/RulesRegulations'));
+const PointsManagement = lazyWithRetry(() => import('./pages/PointsManagement'));
+const FinancialManagement = lazyWithRetry(() => import('./pages/FinancialManagement'));
+const BackupManagement = lazyWithRetry(() => import('./pages/BackupManagement'));
+const ServerUnavailable = lazyWithRetry(() => import('./pages/ServerUnavailable'));
+const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 
 const RouteLoading = () => (
   <div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-500 dark:text-slate-400" role="status" aria-live="polite">
@@ -58,8 +121,9 @@ const UnderConstruction = ({ title }) => (
 
 function App() {
   return (
-    <Suspense fallback={<RouteLoading />}>
-      <Routes>
+    <RouteErrorBoundary>
+      <Suspense fallback={<RouteLoading />}>
+        <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/server-unavailable" element={<ServerUnavailable />} />
 
@@ -116,8 +180,9 @@ function App() {
 
         {/* Wildcard Fallback */}
         <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </RouteErrorBoundary>
   );
 }
 
