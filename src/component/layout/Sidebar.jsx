@@ -18,6 +18,7 @@ import {
   BarChart3,
   Coins,
   Archive,
+  PanelsTopLeft,
 } from "lucide-react";
 import { useLocation, Link } from "react-router-dom";
 
@@ -71,6 +72,12 @@ const Sidebar = ({
         { icon: Building2, label: "Hotels", path: "/hotels" },
         { icon: BadgePercent, label: "Vendors", path: "/vendors" },
         { icon: Car, label: "Vehicles", path: "/vehicles" },
+      ],
+    },
+    {
+      label: "Site Management",
+      items: [
+        { icon: PanelsTopLeft, label: "Home Page Editor", path: "/home-page" },
       ],
     },
   ];

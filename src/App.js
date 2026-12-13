@@ -100,6 +100,7 @@ const RulesRegulations = lazyWithRetry(() => import('./pages/RulesRegulations'))
 const PointsManagement = lazyWithRetry(() => import('./pages/PointsManagement'));
 const FinancialManagement = lazyWithRetry(() => import('./pages/FinancialManagement'));
 const BackupManagement = lazyWithRetry(() => import('./pages/BackupManagement'));
+const HomePageEditor = lazy(() => import('./pages/HomePageEditor'));
 const ServerUnavailable = lazyWithRetry(() => import('./pages/ServerUnavailable'));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 
@@ -144,6 +145,7 @@ function App() {
             <Route path="/points" element={<PointsManagement />} />
             <Route path="/financial" element={<FinancialManagement />} />
             <Route path="/backups" element={<BackupManagement />} />
+            <Route path="/home-page" element={<HomePageEditor />} />
             <Route path="/enquiries/*" element={<EnquiryManagement />} />
             <Route path="/enquiries/:enquiryId/lead" element={<LeadManagement />} />
             <Route path="/leads/:leadId" element={<LeadManagement />} />
