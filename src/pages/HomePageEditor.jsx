@@ -791,12 +791,12 @@ export default function HomePageEditor() {
         <section
           className={previewFullscreen
             ? "fixed inset-0 z-[120] flex min-h-0 flex-col bg-white dark:bg-gray-950"
-            : "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:sticky xl:top-4"}
+            : "flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:sticky xl:top-4 xl:max-h-[calc(100vh-6rem)]"}
           role={previewFullscreen ? "dialog" : undefined}
           aria-modal={previewFullscreen ? "true" : undefined}
           aria-labelledby="homepage-preview-title"
         >
-          <div className="flex flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex shrink-0 flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <h2 id="homepage-preview-title" className="font-semibold text-gray-800 dark:text-white">Preview</h2>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Signed, read-only preview expires after five minutes.</p>
@@ -863,9 +863,9 @@ export default function HomePageEditor() {
             </div>
           </div>
           {previewError && <p className="border-b border-red-100 bg-red-50 px-4 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300" role="alert">{previewError}</p>}
-          <div className={`flex flex-1 items-center justify-center overflow-auto bg-slate-100 p-3 dark:bg-slate-950/60 sm:p-5 ${previewFullscreen ? "min-h-0" : "min-h-[400px]"}`}>
+          <div className="flex min-h-0 flex-1 overflow-auto bg-slate-100 p-3 dark:bg-slate-950/60 sm:p-5">
             {previewOpen && previewUrl ? (
-              <div className={`overflow-hidden bg-white ${previewDevice === "mobile"
+              <div className={`m-auto overflow-hidden bg-white ${previewDevice === "mobile"
                 ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px]"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
                 : `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px]"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
               >
@@ -878,7 +878,7 @@ export default function HomePageEditor() {
                 />
               </div>
             ) : (
-              <div className="grid min-h-[360px] w-full place-items-center rounded-xl border-2 border-dashed border-slate-300 bg-white/80 p-8 text-center dark:border-slate-700 dark:bg-slate-900/60">
+              <div className="m-auto grid min-h-[360px] w-full place-items-center rounded-xl border-2 border-dashed border-slate-300 bg-white/80 p-8 text-center dark:border-slate-700 dark:bg-slate-900/60">
                 <div className="max-w-xs space-y-3">
                   <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
                     <Eye size={21} />
