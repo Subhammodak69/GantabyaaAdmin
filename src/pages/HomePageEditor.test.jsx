@@ -63,7 +63,7 @@ describe("HomePageEditor", () => {
     );
   });
 
-  it("uses the custom dropdown to choose a section type", async () => {
+  it("adds a section with the custom dropdown and filters the section list", async () => {
     render(<HomePageEditor />);
 
     const sectionType = await screen.findByRole("combobox", { name: "Section type" });
@@ -73,7 +73,14 @@ describe("HomePageEditor", () => {
     fireEvent.click(option);
 
     fireEvent.click(screen.getByRole("button", { name: "Add section" }));
-    expect(await screen.findByText("Enabled · hero")).toBeTruthy();
+    expect(await screen.findByText("Visible on the home page · hero")).toBeTruthy();
+
+    const search = screen.getByRole("searchbox", { name: "Search sections" });
+    fireEvent.change(search, { target: { value: "not-a-section" } });
+    expect(screen.getByText("No sections match your search")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear section search" }));
+    expect(screen.getByText("Visible on the home page · hero")).toBeTruthy();
   });
 
   it("shows a usable default logo and styled select controls", async () => {

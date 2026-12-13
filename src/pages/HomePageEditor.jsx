@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUp, ChevronDown, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Smartphone, Trash2, Upload, X,
+  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiCall } from "../utils/apiCall";
@@ -319,6 +319,7 @@ export default function HomePageEditor() {
   const [activeTab, setActiveTab] = useState("sections");
   const [expandedSectionId, setExpandedSectionId] = useState("");
   const [selectedSectionType, setSelectedSectionType] = useState("");
+  const [sectionSearch, setSectionSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resettingDefault, setResettingDefault] = useState(false);
@@ -341,6 +342,16 @@ export default function HomePageEditor() {
     () => [...(draft?.config?.sections || [])].sort((left, right) => left.order - right.order),
     [draft?.config?.sections],
   );
+  const visibleSections = useMemo(() => {
+    const query = sectionSearch.trim().toLowerCase();
+    return sortedSections
+      .map((section, index) => ({ section, index }))
+      .filter(({ section }) => {
+        if (!query) return true;
+        const label = sectionTypes.find((item) => item.type === section.type)?.label || "";
+        return `${label} ${section.type}`.toLowerCase().includes(query);
+      });
+  }, [sectionSearch, sectionTypes, sortedSections]);
   const sectionTypeOptions = useMemo(
     () => sectionTypes.map(({ type, label }) => ({ value: type, label })),
     [sectionTypes],
@@ -656,23 +667,29 @@ export default function HomePageEditor() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 pb-10">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:flex-row md:items-center">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">Site management</p>
-          <h1 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">Home page editor</h1>
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:flex-row md:items-center">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">Site management</p>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${isDirty ? "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"}`} role="status">
+              {isDirty ? <AlertCircle size={12} aria-hidden="true" /> : <CheckCircle2 size={12} aria-hidden="true" />}
+              {isDirty ? "Unsaved changes" : "Draft saved"}
+            </span>
+          </div>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Home page editor</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Edit draft · Version {draft.rowVersion} · Changes are not public until an administrator publishes.
+            Draft version {draft.rowVersion} · Changes stay private until an administrator publishes.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setResetConfirmOpen(true)} disabled={resettingDefault || saving} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <button type="button" onClick={() => setResetConfirmOpen(true)} disabled={resettingDefault || saving} title="Replace the draft content with the default configuration" className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
             <RotateCcw size={16} /> {resettingDefault ? "Resetting…" : "Reset to default"}
           </button>
-          <button type="button" onClick={saveDraft} disabled={!isDirty || saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" onClick={saveDraft} disabled={!isDirty || saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
             <Save size={16} /> {saving ? "Saving…" : "Save draft"}
           </button>
           {isAdmin && (
-            <button type="button" onClick={publishDraft} disabled={isDirty} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={publishDraft} disabled={isDirty} title={isDirty ? "Save the draft before publishing" : "Publish the saved draft to the live home page"} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
               Publish
             </button>
           )}
@@ -685,7 +702,7 @@ export default function HomePageEditor() {
         onDismiss={() => setError(null)}
         onReload={error?.conflict ? loadEditor : undefined}
       />
-      {isDirty && <p className="rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">Unsaved changes. Save the draft before publishing or previewing it.</p>}
+      {isDirty && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200" role="status">Your changes are only in this editor. Save the draft before publishing or refreshing its preview.</p>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
         <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -698,43 +715,82 @@ export default function HomePageEditor() {
           </div>
 
           {activeTab === "sections" && (
-            <div className="space-y-3 p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="min-w-48 flex-1">
-                  <SelectField
-                    options={sectionTypeOptions}
-                    value={sectionTypeOptions.find((option) => option.value === selectedSectionType) || null}
-                    onChange={(option) => setSelectedSectionType(option?.value || "")}
-                    isSearchable={false}
-                    aria-label="Section type"
-                  />
+            <div className="space-y-4 p-4">
+              <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                <div className="mb-3">
+                  <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Build your home page</h2>
+                  <p className="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400">Add a section, then select it to edit its content and visibility.</p>
                 </div>
-                <button type="button" onClick={addSection} disabled={!selectedSectionType || draft.config.sections.length >= 30} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
-                  <Plus size={16} /> Add section
-                </button>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="min-w-0 flex-1">
+                    <SelectField
+                      options={sectionTypeOptions}
+                      value={sectionTypeOptions.find((option) => option.value === selectedSectionType) || null}
+                      onChange={(option) => setSelectedSectionType(option?.value || "")}
+                      isSearchable={false}
+                      aria-label="Section type"
+                    />
+                  </div>
+                  <button type="button" onClick={addSection} disabled={!selectedSectionType || draft.config.sections.length >= 30} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-gray-900">
+                    <Plus size={16} /> Add section
+                  </button>
+                </div>
               </div>
 
-              {sortedSections.map((section, index) => {
+              <div className="flex flex-col gap-3 border-b border-gray-100 pb-3 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="rounded-full bg-blue-50 px-2.5 py-1 font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                    {sortedSections.length} / 30 sections
+                  </span>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    {sortedSections.filter((section) => section.enabled).length} enabled
+                  </span>
+                </div>
+                <label className="relative block w-full sm:max-w-64">
+                  <span className="sr-only">Search sections</span>
+                  <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="search"
+                    value={sectionSearch}
+                    onChange={(event) => setSectionSearch(event.target.value)}
+                    placeholder="Search sections"
+                    aria-label="Search sections"
+                    className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-9 text-sm text-gray-800 shadow-sm outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:ring-blue-900/40"
+                  />
+                  {sectionSearch && (
+                    <button type="button" onClick={() => setSectionSearch("")} aria-label="Clear section search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-200">
+                      <X size={14} />
+                    </button>
+                  )}
+                </label>
+              </div>
+
+              {visibleSections.length ? visibleSections.map(({ section, index }) => {
                 const definition = sectionTypes.find((item) => item.type === section.type);
                 const schema = resolveSchema(definition?.schema?.properties?.props, definition?.schema);
                 const isExpanded = expandedSectionId === section.id;
                 return (
-                  <article key={section.id} className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center gap-2 bg-gray-50 p-3 dark:bg-gray-800/70">
-                      <button type="button" onClick={() => setExpandedSectionId(isExpanded ? "" : section.id)} className="min-w-0 flex-1 text-left">
-                        <span className="block truncate text-sm font-semibold text-gray-800 dark:text-white">{definition?.label || section.type}</span>
-                        <span className="text-xs text-gray-500">{section.enabled ? "Enabled" : "Disabled"} · {section.type}</span>
+                  <article key={section.id} className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-blue-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:hover:border-blue-800">
+                    <div className="flex items-center gap-2 bg-gray-50/80 p-3 dark:bg-gray-800/70">
+                      <button type="button" onClick={() => setExpandedSectionId(isExpanded ? "" : section.id)} aria-expanded={isExpanded} aria-controls={isExpanded ? `section-details-${section.id}` : undefined} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                        <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-gray-800 dark:text-white">{definition?.label || section.type}</span>
+                          <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">{section.enabled ? "Visible on the home page" : "Hidden from the home page"} · {section.type}</span>
+                        </span>
                       </button>
-                      <label className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                        <input type="checkbox" checked={section.enabled} onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))} aria-label={`Enable ${definition?.label || section.type}`} />
-                        On
+                      <label className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
+                        <input type="checkbox" checked={section.enabled} onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))} aria-label={`Enable ${definition?.label || section.type}`} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        {section.enabled ? "On" : "Off"}
                       </label>
-                      <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} className="rounded p-1.5 text-gray-500 hover:bg-gray-200 disabled:opacity-30 dark:hover:bg-gray-700" aria-label="Move section up"><ArrowUp size={16} /></button>
-                      <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sortedSections.length - 1} className="rounded p-1.5 text-gray-500 hover:bg-gray-200 disabled:opacity-30 dark:hover:bg-gray-700" aria-label="Move section down"><ArrowDown size={16} /></button>
-                      <button type="button" onClick={() => removeSection(section.id)} className="rounded p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30" aria-label="Remove section"><Trash2 size={16} /></button>
+                      <div className="flex shrink-0 items-center gap-0.5 border-l border-gray-200 pl-1 dark:border-gray-700">
+                        <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} title="Move section up" className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section up"><ArrowUp size={15} /></button>
+                        <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sortedSections.length - 1} title="Move section down" className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section down"><ArrowDown size={15} /></button>
+                        <button type="button" onClick={() => removeSection(section.id)} title="Remove section" className="rounded-lg p-2 text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30" aria-label="Remove section"><Trash2 size={15} /></button>
+                      </div>
                     </div>
                     {isExpanded && (
-                      <div className="space-y-4 p-4">
+                      <div id={`section-details-${section.id}`} className="space-y-4 border-t border-gray-100 p-4 dark:border-gray-800">
                         {!definition ? (
                           <p className="text-sm text-amber-700">This section type is not registered by the server and will be skipped by the client.</p>
                         ) : (
@@ -765,7 +821,24 @@ export default function HomePageEditor() {
                     )}
                   </article>
                 );
-              })}
+              }) : (
+                <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/70 px-4 py-10 text-center dark:border-gray-700 dark:bg-gray-800/30">
+                  <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
+                    <Search size={19} aria-hidden="true" />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-gray-800 dark:text-white">
+                    {sortedSections.length ? "No sections match your search" : "Your page is ready for its first section"}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    {sortedSections.length ? "Try another name or clear the search." : "Choose a section type above to start building your home page."}
+                  </p>
+                  {sectionSearch && (
+                    <button type="button" onClick={() => setSectionSearch("")} className="mt-3 text-xs font-semibold text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200">
+                      Clear search
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
