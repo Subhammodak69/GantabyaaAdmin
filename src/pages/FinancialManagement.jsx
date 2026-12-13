@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Download, FileSpreadsheet, FileText, Filter, Landmark, Layers, Pencil, Plus, RefreshCw, Search, Trash2, Wallet, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Download, FileText, Filter, Landmark, Layers, Pencil, Plus, RefreshCw, Search, Trash2, Wallet, X } from 'lucide-react';
 import ActionMenu from '../component/common/ActionMenu';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import CustomDatePicker from '../component/common/CustomDatePicker';
@@ -24,7 +24,6 @@ const getCurrentMonthRange = () => {
 const emptyFilters = { transaction_type: '', category: '', status: '', booking_id: '', customer_id: '', vendor_id: '', start_date: '', end_date: '', search: '', payment_method: '' };
 const emptyTransaction = { transaction_type: 'INCOME', category: '', amount: '', description: '', transaction_date: today, payment_method: '', booking_id: '', customer_id: '', vendor_id: '', status: 'PENDING' };
 const periodOptions = [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }];
-const reportTypeOptions = [{ value: 'income', label: 'Income' }, { value: 'expenses', label: 'Expenses' }, { value: 'referral_income', label: 'Referral income' }, { value: 'all', label: 'All activity' }];
 const transactionTypeOptions = [{ value: '', label: 'All types' }, { value: 'INCOME', label: 'Income' }, { value: 'EXPENSE', label: 'Expense' }];
 const transactionDirectionOptions = transactionTypeOptions.filter(option => option.value);
 
@@ -444,33 +443,6 @@ const FinancialManagement = () => {
     reportRows.forEach(row => Object.keys(row || {}).forEach(key => keys.add(key)));
     return Array.from(keys);
   }, [reportRows]);
-
-  const summaryMetrics = useMemo(() => {
-    if (!report || typeof report !== 'object') return [];
-    return Object.entries(report).filter(
-      ([key, value]) =>
-        key !== 'rows' &&
-        key !== 'items' &&
-        key !== 'period' &&
-        key !== 'start_date' &&
-        key !== 'end_date' &&
-        (typeof value !== 'object' || value === null)
-    );
-  }, [report]);
-
-  const getMetricAccent = key => {
-    const k = key.toLowerCase();
-    if (k.includes('income') || k.includes('profit') || k.includes('revenue')) {
-      return { icon: ArrowDownLeft, bg: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' };
-    }
-    if (k.includes('expense') || k.includes('loss') || k.includes('due')) {
-      return { icon: ArrowUpRight, bg: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800' };
-    }
-    if (k.includes('referral')) {
-      return { icon: Landmark, bg: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800' };
-    }
-    return { icon: Wallet, bg: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800' };
-  };
 
   const renderReportCell = (column, value) => {
     if (value == null || value === '') return '—';

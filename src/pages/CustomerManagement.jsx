@@ -11,7 +11,6 @@ import {
   RefreshCw,
   Mail,
   Phone,
-  Shield,
   UserCheck,
   Eye,
   Filter,
@@ -85,7 +84,7 @@ const CustomerManagement = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
+  const [, setTotalPages] = useState(1);
 
   // filters
   const [searchTerm, setSearchTerm] = useState('');

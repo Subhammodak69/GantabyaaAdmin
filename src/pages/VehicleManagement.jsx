@@ -563,6 +563,15 @@ const VehicleManagement = () => {
 
         </form>
       </Modal>
+      <ConfirmDeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => !deletingVehicle && setIsDeleteModalOpen(false)}
+        onConfirm={confirmDeleteVehicle}
+        confirming={deletingVehicle}
+        itemLabel={deleteVehicleTarget?.name || deleteVehicleTarget?.registration_number || 'this vehicle'}
+        title="Delete vehicle"
+        message="This vehicle and its associated configuration will be permanently removed."
+      />
     </div>
   );
 };

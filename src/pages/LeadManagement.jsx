@@ -1256,6 +1256,15 @@ const LeadManagement = () => {
           </div>
         </form>
       </Modal>
+      <ConfirmDeleteModal
+        isOpen={isDeleteActivityModalOpen}
+        onClose={() => !deletingActivity && setIsDeleteActivityModalOpen(false)}
+        onConfirm={confirmDeleteActivity}
+        confirming={deletingActivity}
+        itemLabel={deleteActivityTarget?.activity_type || 'this activity'}
+        title="Delete activity"
+        message="This lead activity will be permanently removed."
+      />
     </div>
   );
 };

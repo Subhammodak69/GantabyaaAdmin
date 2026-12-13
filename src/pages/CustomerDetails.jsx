@@ -13,7 +13,6 @@ import {
   Receipt,
   Mail,
   Phone,
-  Shield,
   UserCheck,
   Pencil,
   Trash2,
@@ -1761,6 +1760,15 @@ const CustomerDetails = () => {
           </div>
         </form>
       </Modal>
+      <ConfirmDeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => !deleting && setIsDeleteModalOpen(false)}
+        onConfirm={confirmDeleteCustomer}
+        confirming={deleting}
+        itemLabel={customer?.name || customer?.customer_name || 'this customer'}
+        title="Delete customer"
+        message="This customer and their associated records will be permanently removed."
+      />
     </div>
   );
 };
