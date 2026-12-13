@@ -300,6 +300,7 @@ export default function HomePageEditor() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resettingDefault, setResettingDefault] = useState(false);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [error, setError] = useState(null);
   const [previewError, setPreviewError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -319,6 +320,19 @@ export default function HomePageEditor() {
     [draft?.config?.sections],
   );
   const isDirty = Boolean(draft?.savedConfig && JSON.stringify(draft.config) !== draft.savedConfig);
+
+  const createPreview = useCallback(async (rowVersion) => {
+    if (rowVersion === undefined || rowVersion === null) {
+      throw new Error("The draft must be loaded before creating a preview.");
+    }
+    const clientBase = process.env.REACT_APP_CLIENT_BASE;
+    if (!clientBase) throw new Error("Set REACT_APP_CLIENT_BASE in the admin app environment to enable previews.");
+    const result = await requestData("/preview-token", "POST", { rowVersion });
+    const base = clientBase.replace(/\/+$/, "");
+    setPreviewUrl(`${base}/?preview=${encodeURIComponent(result.token)}`);
+    setPreviewOpen(true);
+    setPreviewError("");
+  }, []);
 
   const loadVersions = useCallback(async () => {
     const result = await requestData("/versions?page=1&page_size=50");
@@ -341,12 +355,17 @@ export default function HomePageEditor() {
       setSectionTypes(nextTypes);
       setVersions(versionResult.items || []);
       setSelectedSectionType(nextTypes[0]?.type || "");
+      try {
+        await createPreview(nextDraft.rowVersion);
+      } catch (previewRequestError) {
+        setPreviewError(previewRequestError.message);
+      }
     } catch (requestError) {
       setError({ message: requestError.message, details: requestError.details });
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [createPreview]);
 
   useEffect(() => {
     if (canEdit) loadEditor();
@@ -462,19 +481,8 @@ export default function HomePageEditor() {
     }
   };
 
-  const createPreview = async (rowVersion = draft?.rowVersion) => {
-    const clientBase = process.env.REACT_APP_CLIENT_BASE;
-    if (!clientBase) throw new Error("Set REACT_APP_CLIENT_BASE in the admin app environment to enable previews.");
-    const result = await requestData("/preview-token", "POST", { rowVersion });
-    const base = clientBase.replace(/\/+$/, "");
-    setPreviewUrl(`${base}/?preview=${encodeURIComponent(result.token)}`);
-    setPreviewOpen(true);
-    setPreviewError("");
-  };
-
   const resetDraftToDefault = async () => {
     if (!draft || resettingDefault) return;
-    if (!window.confirm("Replace the current draft with the canonical default? This does not publish; save and publish the draft to make it live.")) return;
     setResettingDefault(true);
     setError(null);
     try {
@@ -486,9 +494,11 @@ export default function HomePageEditor() {
       setPreviewUrl("");
       setPreviewFullscreen(false);
       setPreviewError("");
+      setResetConfirmOpen(false);
       toast.success("Default config loaded into the draft. Save and publish to apply it.");
     } catch (resetError) {
       setError({ message: resetError.message, details: resetError.details });
+      setResetConfirmOpen(false);
     } finally {
       setResettingDefault(false);
     }
@@ -629,10 +639,7 @@ export default function HomePageEditor() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message))} disabled={isDirty} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
-            <Eye size={16} /> Preview
-          </button>
-          <button type="button" onClick={resetDraftToDefault} disabled={resettingDefault || saving} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
+          <button type="button" onClick={() => setResetConfirmOpen(true)} disabled={resettingDefault || saving} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
             <RotateCcw size={16} /> {resettingDefault ? "Resetting…" : "Reset to default"}
           </button>
           <button type="button" onClick={saveDraft} disabled={!isDirty || saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
@@ -826,7 +833,7 @@ export default function HomePageEditor() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message))}
+                    onClick={() => createPreview(draft.rowVersion).catch((previewRequestError) => setPreviewError(previewRequestError.message))}
                     disabled={isDirty}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                     title="Get a fresh preview token"
@@ -853,7 +860,7 @@ export default function HomePageEditor() {
                     setPreviewFullscreen(false);
                     return;
                   }
-                  createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message));
+                  createPreview(draft.rowVersion).catch((previewRequestError) => setPreviewError(previewRequestError.message));
                 }}
                 disabled={isDirty && !previewOpen}
                 className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
@@ -893,7 +900,7 @@ export default function HomePageEditor() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => createPreview().catch((previewRequestError) => setPreviewError(previewRequestError.message))}
+                    onClick={() => createPreview(draft.rowVersion).catch((previewRequestError) => setPreviewError(previewRequestError.message))}
                     disabled={isDirty}
                     className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -905,6 +912,41 @@ export default function HomePageEditor() {
           </div>
         </section>
       </div>
+
+      {resetConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !resettingDefault) setResetConfirmOpen(false);
+          }}
+        >
+          <section className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl dark:border-gray-700 dark:bg-gray-900" role="dialog" aria-modal="true" aria-labelledby="reset-default-title" aria-describedby="reset-default-description">
+            <h2 id="reset-default-title" className="text-lg font-bold text-gray-900 dark:text-white">Reset draft to default?</h2>
+            <p id="reset-default-description" className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+              This replaces the current draft with the canonical default configuration. It will not change the live page until you save and publish.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setResetConfirmOpen(false)}
+                disabled={resettingDefault}
+                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={resetDraftToDefault}
+                disabled={resettingDefault}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RotateCcw size={15} /> {resettingDefault ? "Resetting…" : "Reset draft"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {mediaOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMediaOpen(false); }}>
