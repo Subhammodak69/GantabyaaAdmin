@@ -47,6 +47,7 @@ const formatGrowth = value => {
   return `${growth > 0 ? '+' : ''}${growth}%`;
 };
 
+//This is Dashboard
 const Dashboard = () => {
   const [dashboard, setDashboard] = useState(null);
   const [activeTab, setActiveTab] = useState('all');
