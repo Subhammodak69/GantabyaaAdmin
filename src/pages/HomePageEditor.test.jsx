@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import HomePageEditor from "./HomePageEditor";
 import { apiCall } from "../utils/apiCall";
 
@@ -46,7 +46,20 @@ describe("HomePageEditor", () => {
         ]));
       }
       if (path.endsWith("/versions?page=1&page_size=50")) {
-        return Promise.resolve(response({ items: [] }));
+        return Promise.resolve(response({
+          items: [{
+            id: "version-1",
+            status: "published",
+            createdAt: "2026-12-01T10:00:00Z",
+            note: "Published from draft",
+          }],
+        }));
+      }
+      if (path.endsWith("/versions/version-1/restore") && method === "POST") {
+        return Promise.resolve(response({
+          rowVersion: 4,
+          config: { version: 1, theme: {}, seo: {}, sections: [] },
+        }));
       }
       if (path.endsWith("/preview-token") && method === "POST") {
         return Promise.resolve(response({ token: "signed-preview" }));
@@ -122,6 +135,39 @@ describe("HomePageEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use the site favicon" }));
 
     expect(screen.getByRole("textbox", { name: "Favicon" }).value).toBe("https://gantabyaa.com/favicon.png");
+  });
+
+  it("uses an in-page modal to confirm and cancel restoring a version", async () => {
+    render(<HomePageEditor />);
+    await screen.findByTitle("Home page draft preview (desktop)");
+    fireEvent.click(screen.getByRole("tab", { name: "Versions" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Restore to draft" }));
+    expect(await screen.findByRole("dialog", { name: "Restore version to draft?" })).toBeTruthy();
+    expect(screen.getByText("This replaces the current draft only. It will not change the live home page.")).toBeTruthy();
+    expect(apiCall).not.toHaveBeenCalledWith(
+      "/api/v1/admin/home-page/versions/version-1/restore",
+      "POST",
+      { rowVersion: 3 },
+      {},
+      {},
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Restore version to draft?" })).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "Restore to draft" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Restore version" }));
+    await waitFor(() => {
+      expect(apiCall).toHaveBeenCalledWith(
+        "/api/v1/admin/home-page/versions/version-1/restore",
+        "POST",
+        { rowVersion: 3 },
+        {},
+        {},
+      );
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Restore version to draft?" })).toBeNull());
   });
 });
 

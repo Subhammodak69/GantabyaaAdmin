@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { apiCall } from "../utils/apiCall";
 import { useAuth } from "../context/AuthContext";
 import SelectField from "../component/common/SelectField";
+import Modal from "../component/common/Modal";
 
 const API_ROOT = "/api/v1/admin/home-page";
 const DEFAULT_HOME_PAGE_LOGO = "https://gantabyaa.com/gantabyaa-transparent-192.png";
@@ -322,6 +323,8 @@ export default function HomePageEditor() {
   const [saving, setSaving] = useState(false);
   const [resettingDefault, setResettingDefault] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [versionToRestore, setVersionToRestore] = useState(null);
+  const [restoringVersion, setRestoringVersion] = useState(false);
   const [error, setError] = useState(null);
   const [previewError, setPreviewError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -562,19 +565,38 @@ export default function HomePageEditor() {
     }
   };
 
-  const restoreVersion = async (version) => {
+  const restoreVersion = (version) => {
     if (!isAdmin || !draft) return;
     if (isDirty) {
       setError({ message: "Save or reload the current draft before restoring a version." });
       return;
     }
-    if (!window.confirm(`Restore version ${version.id} into a new draft? This does not change published content.`)) return;
+    setVersionToRestore(version);
+  };
+
+  const confirmVersionRestore = async () => {
+    if (!versionToRestore || !isAdmin || !draft || restoringVersion) return;
+    if (isDirty) {
+      setError({ message: "Save or reload the current draft before restoring a version." });
+      setVersionToRestore(null);
+      return;
+    }
+
+    const version = versionToRestore;
+    setRestoringVersion(true);
     setError(null);
-    let restoredDraft;
     try {
-      restoredDraft = await requestData(`/versions/${encodeURIComponent(version.id)}/restore`, "POST", {
+      const restoredDraft = await requestData(`/versions/${encodeURIComponent(version.id)}/restore`, "POST", {
         rowVersion: draft.rowVersion,
       });
+      setDraft({ ...restoredDraft, savedConfig: JSON.stringify(restoredDraft.config) });
+      setVersionToRestore(null);
+      toast.success("Version restored to a new draft");
+      try {
+        await loadVersions();
+      } catch (refreshError) {
+        setError({ message: `Version restored, but history could not be refreshed: ${refreshError.message}` });
+      }
     } catch (restoreError) {
       setError({
         message: restoreError.status === 409
@@ -583,14 +605,9 @@ export default function HomePageEditor() {
         details: restoreError.details,
         conflict: restoreError.status === 409,
       });
-      return;
-    }
-    setDraft({ ...restoredDraft, savedConfig: JSON.stringify(restoredDraft.config) });
-    toast.success("Version restored to a new draft");
-    try {
-      await loadVersions();
-    } catch (refreshError) {
-      setError({ message: `Version restored, but history could not be refreshed: ${refreshError.message}` });
+      setVersionToRestore(null);
+    } finally {
+      setRestoringVersion(false);
     }
   };
 
@@ -1015,6 +1032,53 @@ export default function HomePageEditor() {
           </div>
         </section>
       </div>
+
+      <Modal
+        isOpen={Boolean(versionToRestore)}
+        onClose={() => {
+          if (!restoringVersion) setVersionToRestore(null);
+        }}
+        title="Restore version to draft?"
+        icon={RotateCcw}
+        size="md"
+        contentClassName="p-5"
+        footer={(
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setVersionToRestore(null)}
+              disabled={restoringVersion}
+              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmVersionRestore}
+              disabled={restoringVersion}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RotateCcw size={15} />
+              {restoringVersion ? "Restoring…" : "Restore version"}
+            </button>
+          </div>
+        )}
+      >
+        {versionToRestore && (
+          <div className="space-y-3">
+            <p className="text-sm text-gray-700 dark:text-gray-200">
+              Restore this {versionToRestore.status} version into a new draft?
+            </p>
+            <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+              <p className="font-semibold">Version {versionToRestore.id}</p>
+              <p className="mt-1">This replaces the current draft only. It will not change the live home page.</p>
+            </div>
+            <p className="text-xs leading-5 text-gray-500 dark:text-gray-400">
+              The current draft must be saved before restoring. Review the restored draft, then save and publish it when ready.
+            </p>
+          </div>
+        )}
+      </Modal>
 
       {resetConfirmOpen && (
         <div
