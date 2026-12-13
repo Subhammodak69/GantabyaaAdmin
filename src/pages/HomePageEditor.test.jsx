@@ -15,6 +15,27 @@ jest.mock("../context/ThemeContext", () => ({
   useTheme: () => ({ theme: "light" }),
 }));
 
+const DEFAULT_CONFIG = {
+  version: 1,
+  theme: {
+    primary: "#0094DA",
+    secondary: "#1B2D4B",
+    accent: "#F26522",
+    fontFamily: "Poppins",
+    borderRadius: 16,
+    logo: "https://gantabyaa.com/gantabyaa-transparent-192.png",
+    favicon: "https://gantabyaa.com/favicon.png",
+    buttonStyle: "rounded",
+    defaultMode: "light",
+  },
+  seo: {
+    title: "Default page title",
+    description: "Default SEO description",
+    ogImage: "https://gantabyaa.com/gantabyaa_og.png",
+  },
+  sections: [],
+};
+
 describe("HomePageEditor", () => {
   const originalClientBase = process.env.REACT_APP_CLIENT_BASE;
 
@@ -26,6 +47,9 @@ describe("HomePageEditor", () => {
           rowVersion: 3,
           config: { version: 1, theme: {}, seo: {}, sections: [] },
         }));
+      }
+      if (path.endsWith("/default") && method === "GET") {
+        return Promise.resolve(response(DEFAULT_CONFIG));
       }
       if (path.endsWith("/section-types")) {
         return Promise.resolve(response([
@@ -168,6 +192,36 @@ describe("HomePageEditor", () => {
       );
     });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Restore version to draft?" })).toBeNull());
+  });
+
+  it("resets theme and SEO fields from the canonical default config", async () => {
+    render(<HomePageEditor />);
+    await screen.findByTitle("Home page draft preview (desktop)");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Theme" }));
+    fireEvent.change(screen.getByLabelText("Primary"), { target: { value: "#6400dc" } });
+    fireEvent.click(screen.getByRole("tab", { name: "SEO" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "Customized title" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset to default" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset draft" }));
+
+    await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
+      "/api/v1/admin/home-page/default",
+      "GET",
+      null,
+      {},
+      { cache: "no-store" },
+    ));
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Theme" }));
+    expect(screen.getByLabelText("Primary").value.toLowerCase()).toBe("#0094da");
+    expect(screen.getByText("Poppins")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "SEO" }));
+    expect(screen.getByRole("textbox", { name: "Title" }).value).toBe("Default page title");
+    expect(screen.getByRole("textbox", { name: "Description" }).value).toBe("Default SEO description");
   });
 });
 
