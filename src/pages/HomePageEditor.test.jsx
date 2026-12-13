@@ -29,7 +29,20 @@ describe("HomePageEditor", () => {
       }
       if (path.endsWith("/section-types")) {
         return Promise.resolve(response([
-          { type: "hero", label: "Hero and tour search", defaultProps: {} },
+          {
+            type: "hero",
+            label: "Hero and tour search",
+            defaultProps: { link: "/tours" },
+            schema: {
+              type: "object",
+              properties: {
+                props: {
+                  type: "object",
+                  properties: { link: { type: "string" } },
+                },
+              },
+            },
+          },
         ]));
       }
       if (path.endsWith("/versions?page=1&page_size=50")) {
@@ -74,6 +87,7 @@ describe("HomePageEditor", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add section" }));
     expect(await screen.findByText("Visible on the home page · hero")).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Link" })).toBeTruthy();
 
     const search = screen.getByRole("searchbox", { name: "Search sections" });
     fireEvent.change(search, { target: { value: "not-a-section" } });
@@ -83,12 +97,19 @@ describe("HomePageEditor", () => {
     expect(screen.getByText("Visible on the home page · hero")).toBeTruthy();
   });
 
-  it("shows a usable default logo and styled select controls", async () => {
+  it("uses custom theme dropdowns and keeps default logo controls usable", async () => {
     render(<HomePageEditor />);
     await screen.findByTitle("Home page draft preview (desktop)");
     fireEvent.click(screen.getByRole("tab", { name: "Theme" }));
 
-    expect(screen.getByRole("combobox", { name: "Font Family" }).className).toContain("appearance-none");
+    const fontFamily = screen.getByRole("combobox", { name: "Font Family" });
+    expect(screen.getByRole("combobox", { name: "Default Mode" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Button Style" })).toBeTruthy();
+    expect(document.querySelectorAll("select")).toHaveLength(0);
+    fireEvent.keyDown(fontFamily, { key: "ArrowDown", code: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Inter" }));
+    expect(screen.getByText("Inter")).toBeTruthy();
+
     expect(screen.getByRole("img", { name: "Gantabyaa logo preview" }).getAttribute("src"))
       .toBe("https://gantabyaa.com/gantabyaa-transparent-192.png");
     expect(screen.getByRole("img", { name: "Gantabyaa favicon preview" }).getAttribute("src"))

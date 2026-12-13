@@ -129,7 +129,6 @@ function FieldControl({
   const selectedWidget = widgetFor(name, resolved, widget);
   const currentValue = value === undefined ? defaultFor(resolved, name) : value;
   const inputClass = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100";
-  const selectClass = `${inputClass} cursor-pointer appearance-none pr-10`;
   const imagePreview = currentValue
     || (name === "logo" ? DEFAULT_HOME_PAGE_LOGO : name === "favicon" ? DEFAULT_HOME_PAGE_FAVICON : "");
 
@@ -224,6 +223,8 @@ function FieldControl({
     required: (rootSchema?.required || []).includes(name),
     "aria-label": labelFor(name),
   };
+  const selectOptions = options.map((option) => ({ value: option, label: option }));
+  const selectedOption = selectOptions.find((option) => option.value === currentValue) || null;
 
   return (
     <label className="block space-y-1.5">
@@ -233,13 +234,17 @@ function FieldControl({
           <input {...commonProps} type="checkbox" checked={Boolean(currentValue)} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
           <span className="text-sm text-gray-700 dark:text-gray-300">{currentValue ? "Enabled" : "Disabled"}</span>
         </span>
-      ) : selectedWidget === "select" && options.length ? (
-        <span className="relative block">
-          <select {...commonProps} value={currentValue} onChange={(event) => onChange(event.target.value)} className={selectClass}>
-            {options.map((option) => <option key={option} value={option}>{option}</option>)}
-          </select>
-          <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
-        </span>
+      ) : (selectedWidget === "select" || selectedWidget === "link") && options.length ? (
+        <SelectField
+          inputId={commonProps.id}
+          name={commonProps.name}
+          required={commonProps.required}
+          aria-label={commonProps["aria-label"]}
+          options={selectOptions}
+          value={selectedOption}
+          onChange={(option) => onChange(option?.value ?? "")}
+          isSearchable={false}
+        />
       ) : selectedWidget === "number" ? (
         <input {...commonProps} type="number" min={resolved.minimum} max={resolved.maximum} value={currentValue} onChange={(event) => onChange(event.target.value === "" ? "" : Number(event.target.value))} className={inputClass} />
       ) : selectedWidget === "color" ? (
@@ -266,13 +271,6 @@ function FieldControl({
         </div>
       ) : selectedWidget === "textarea" || selectedWidget === "rich-text" ? (
         <textarea {...commonProps} rows={selectedWidget === "rich-text" ? 9 : 4} maxLength={resolved.maxLength} value={currentValue} onChange={(event) => onChange(event.target.value)} className={inputClass} />
-      ) : selectedWidget === "link" && options.length ? (
-        <span className="relative block">
-          <select {...commonProps} value={currentValue} onChange={(event) => onChange(event.target.value)} className={selectClass}>
-            {options.map((option) => <option key={option} value={option}>{option}</option>)}
-          </select>
-          <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
-        </span>
       ) : (
         <input
           {...commonProps}
