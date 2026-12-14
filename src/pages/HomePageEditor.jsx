@@ -74,6 +74,7 @@ function labelFor(name) {
 }
 
 function widgetFor(name, schema, explicitWidget) {
+  if (name === "video") return "video";
   if (explicitWidget) return explicitWidget;
   if (schema.type === "boolean") return "switch";
   if (schema.type === "integer" || schema.type === "number") return "number";
@@ -250,12 +251,16 @@ function FieldControl({
         <input {...commonProps} type="number" min={resolved.minimum} max={resolved.maximum} value={currentValue} onChange={(event) => onChange(event.target.value === "" ? "" : Number(event.target.value))} className={inputClass} />
       ) : selectedWidget === "color" ? (
         <input {...commonProps} type="color" value={currentValue || "#000000"} onChange={(event) => onChange(event.target.value)} className="h-10 w-16 cursor-pointer rounded border border-gray-300 bg-white p-1 dark:border-gray-700 dark:bg-gray-800" />
-      ) : selectedWidget === "image" ? (
+      ) : selectedWidget === "image" || selectedWidget === "video" ? (
         <div className="space-y-2">
-          {imagePreview && <img src={imagePreview} alt={name === "logo" ? "Gantabyaa logo preview" : name === "favicon" ? "Gantabyaa favicon preview" : ""} className={name === "logo" || name === "favicon" ? "h-12 w-12 rounded-lg border border-gray-200 bg-white p-1 object-contain dark:border-gray-700" : "max-h-36 max-w-full rounded-lg border border-gray-200 object-contain dark:border-gray-700"} />}
+          {imagePreview && (selectedWidget === "video" ? (
+            <video src={imagePreview} controls preload="metadata" className="max-h-36 max-w-full rounded-lg border border-gray-200 bg-black object-contain dark:border-gray-700" />
+          ) : (
+            <img src={imagePreview} alt={name === "logo" ? "Gantabyaa logo preview" : name === "favicon" ? "Gantabyaa favicon preview" : ""} className={name === "logo" || name === "favicon" ? "h-12 w-12 rounded-lg border border-gray-200 bg-white p-1 object-contain dark:border-gray-700" : "max-h-36 max-w-full rounded-lg border border-gray-200 object-contain dark:border-gray-700"} />
+          ))}
           <div className="flex gap-2">
             <input {...commonProps} type="url" value={currentValue} placeholder={!currentValue && name === "logo" ? "Default site logo" : !currentValue && name === "favicon" ? "Default site favicon" : undefined} onChange={(event) => onChange(event.target.value)} className={inputClass} />
-            <button type="button" onClick={() => onChooseImage(onChange)} className="shrink-0 rounded-lg border border-gray-300 px-3 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800" aria-label={`Choose ${labelFor(name)}`}>
+            <button type="button" onClick={() => onChooseImage(onChange, selectedWidget)} className="shrink-0 rounded-lg border border-gray-300 px-3 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800" aria-label={`Choose ${labelFor(name)}`}>
               <ImagePlus size={18} />
             </button>
           </div>
@@ -337,6 +342,7 @@ export default function HomePageEditor() {
   const [mediaLoading, setMediaLoading] = useState(false);
   const [mediaUploading, setMediaUploading] = useState(false);
   const [mediaError, setMediaError] = useState("");
+  const [mediaType, setMediaType] = useState("image");
   const uploadRef = useRef(null);
 
   const sortedSections = useMemo(
@@ -453,6 +459,7 @@ export default function HomePageEditor() {
   };
 
   const openMediaPicker = async (target, setValue) => {
+    setMediaType(target.mediaType || "image");
     setMediaTarget({ target, setValue });
     setMediaOpen(true);
     setMediaError("");
@@ -460,7 +467,7 @@ export default function HomePageEditor() {
     setMediaLoading(true);
     try {
       const result = await requestData("/media?page=1&page_size=100");
-      setMediaAssets((result.items || []).filter((asset) => asset.mimeType?.startsWith("image/")));
+      setMediaAssets(result.items || []);
     } catch (mediaRequestError) {
       setMediaError(mediaRequestError.message);
     } finally {
@@ -680,6 +687,8 @@ export default function HomePageEditor() {
     );
   }
 
+  const filteredMediaAssets = mediaAssets.filter((asset) => asset.mimeType?.startsWith(`${mediaType}/`));
+
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 pb-10">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:flex-row md:items-center">
@@ -827,7 +836,7 @@ export default function HomePageEditor() {
                                 value={section.props?.[name]}
                                 widget={definition.widgets?.[name]}
                                 onChange={(value) => updateSectionProps(section.id, [name], value)}
-                                onChooseImage={(setValue) => openMediaPicker({ sectionId: section.id }, setValue)}
+                                onChooseImage={(setValue, mediaType) => openMediaPicker({ sectionId: section.id, mediaType }, setValue)}
                               />
                             ))}
                           </>
@@ -872,7 +881,7 @@ export default function HomePageEditor() {
                   widget={field.type}
                   value={draft.config.theme?.[field.name]}
                   onChange={(value) => updateTheme(field.name, value)}
-                  onChooseImage={(setValue) => openMediaPicker({ themeKey: field.name }, setValue)}
+                  onChooseImage={(setValue, mediaType) => openMediaPicker({ themeKey: field.name, mediaType }, setValue)}
                 />
               ))}
             </div>
@@ -888,7 +897,7 @@ export default function HomePageEditor() {
                   widget={field.type}
                   value={draft.config.seo?.[field.name]}
                   onChange={(value) => updateSeo(field.name, value)}
-                  onChooseImage={(setValue) => openMediaPicker({ themeKey: field.name, seo: true }, setValue)}
+                  onChooseImage={(setValue, mediaType) => openMediaPicker({ themeKey: field.name, seo: true, mediaType }, setValue)}
                 />
               ))}
             </div>
@@ -1124,25 +1133,29 @@ export default function HomePageEditor() {
             </div>
             <ErrorBanner message={mediaError} onDismiss={() => setMediaError("")} />
             <div className="mb-4 flex items-center gap-3">
-              <input ref={uploadRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+              <input ref={uploadRef} type="file" accept={`${mediaType}/*`} className="hidden" onChange={handleUpload} />
               <button type="button" onClick={() => uploadRef.current?.click()} disabled={mediaUploading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
-                <Upload size={16} /> {mediaUploading ? "Uploading…" : "Upload image"}
+                <Upload size={16} /> {mediaUploading ? "Uploading…" : `Upload ${mediaType}`}
               </button>
               <p className="text-xs text-gray-500">Uploads use the authenticated, scanned home page media service.</p>
             </div>
             {mediaLoading ? (
               <p className="py-8 text-center text-sm text-gray-500">Loading media…</p>
-            ) : mediaAssets.length ? (
+            ) : filteredMediaAssets.length ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {mediaAssets.map((asset) => (
+                {filteredMediaAssets.map((asset) => (
                   <button type="button" key={asset.id} onClick={() => selectMedia(asset)} className="overflow-hidden rounded-xl border border-gray-200 text-left hover:border-blue-500 dark:border-gray-700">
-                    <img src={asset.url} alt={asset.altText || ""} className="h-32 w-full object-cover" loading="lazy" />
+                    {mediaType === "video" ? (
+                      <video src={asset.url} className="h-32 w-full bg-black object-cover" preload="metadata" />
+                    ) : (
+                      <img src={asset.url} alt={asset.altText || ""} className="h-32 w-full object-cover" loading="lazy" />
+                    )}
                     <span className="block truncate p-2 text-xs text-gray-600 dark:text-gray-300">{asset.altText || asset.mimeType}</span>
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="py-8 text-center text-sm text-gray-500">No uploaded home page images found.</p>
+              <p className="py-8 text-center text-sm text-gray-500">No uploaded home page {mediaType === "video" ? "videos" : "images"} found.</p>
             )}
           </section>
         </div>

@@ -67,6 +67,24 @@ describe("HomePageEditor", () => {
               },
             },
           },
+          {
+            type: "image_text",
+            label: "Image and story",
+            defaultProps: { image: "", video: "" },
+            widgets: { image: "image", video: "text" },
+            schema: {
+              type: "object",
+              properties: {
+                props: {
+                  type: "object",
+                  properties: {
+                    image: { type: "string" },
+                    video: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
         ]));
       }
       if (path.endsWith("/versions?page=1&page_size=50")) {
@@ -87,6 +105,16 @@ describe("HomePageEditor", () => {
       }
       if (path.endsWith("/preview-token") && method === "POST") {
         return Promise.resolve(response({ token: "signed-preview" }));
+      }
+      if (path.endsWith("/media") && method === "GET") {
+        return Promise.resolve(response({ items: [], total: 0 }));
+      }
+      if (path.endsWith("/media") && method === "POST") {
+        return Promise.resolve(response({
+          id: "video-1",
+          url: "https://cdn.example/story.mp4",
+          mimeType: "video/mp4",
+        }));
       }
       throw new Error(`Unexpected API request: ${method} ${path}`);
     });
@@ -159,6 +187,32 @@ describe("HomePageEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use the site favicon" }));
 
     expect(screen.getByRole("textbox", { name: "Favicon" }).value).toBe("https://gantabyaa.com/favicon.png");
+  });
+
+  it("adds a video file upload control to the image and story section", async () => {
+    render(<HomePageEditor />);
+
+    const sectionType = await screen.findByRole("combobox", { name: "Section type" });
+    fireEvent.keyDown(sectionType, { key: "ArrowDown", code: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Image and story" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add section" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Choose Video" }));
+
+    const videoInput = await waitFor(() => document.querySelector('input[type="file"][accept="video/*"]'));
+    expect(videoInput).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Upload video" })).toBeTruthy();
+
+    const videoFile = new File(["video"], "story.mp4", { type: "video/mp4" });
+    fireEvent.change(videoInput, { target: { files: [videoFile] } });
+
+    await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
+      "/api/v1/admin/home-page/media",
+      "POST",
+      expect.any(FormData),
+      {},
+      {},
+    ));
   });
 
   it("uses an in-page modal to confirm and cancel restoring a version", async () => {
