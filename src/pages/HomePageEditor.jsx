@@ -3,7 +3,7 @@ import {
   AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { apiCall } from "../utils/apiCall";
+import { apiCall, uploadFile } from "../utils/apiCall";
 import { useAuth } from "../context/AuthContext";
 import SelectField from "../component/common/SelectField";
 import Modal from "../component/common/Modal";
@@ -338,8 +338,6 @@ export default function HomePageEditor() {
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTarget, setMediaTarget] = useState(null);
-  const [mediaAssets, setMediaAssets] = useState([]);
-  const [mediaLoading, setMediaLoading] = useState(false);
   const [mediaUploading, setMediaUploading] = useState(false);
   const [mediaError, setMediaError] = useState("");
   const [mediaType, setMediaType] = useState("image");
@@ -458,39 +456,25 @@ export default function HomePageEditor() {
     updateConfig((config) => ({ ...config, seo: { ...config.seo, [name]: value } }));
   };
 
-  const openMediaPicker = async (target, setValue) => {
+  const openMediaPicker = (target, setValue) => {
     setMediaType(target.mediaType || "image");
     setMediaTarget({ target, setValue });
     setMediaOpen(true);
     setMediaError("");
-    if (mediaAssets.length) return;
-    setMediaLoading(true);
-    try {
-      const result = await requestData("/media?page=1&page_size=100");
-      setMediaAssets(result.items || []);
-    } catch (mediaRequestError) {
-      setMediaError(mediaRequestError.message);
-    } finally {
-      setMediaLoading(false);
-    }
-  };
-
-  const selectMedia = (asset) => {
-    mediaTarget?.setValue(asset.url);
-    setMediaOpen(false);
   };
 
   const handleUpload = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    const formData = new FormData();
-    formData.append("file", file);
     setMediaUploading(true);
     setMediaError("");
     try {
-      const asset = await requestData("/media", "POST", formData);
-      setMediaAssets((current) => [asset, ...current]);
+      const uploadResult = await uploadFile(file);
+      const uploadedUrl = uploadResult?.url || uploadResult?.data?.url || "";
+      if (!uploadedUrl) throw new Error("Upload response did not include a file URL.");
+      mediaTarget?.setValue(uploadedUrl);
+      setMediaOpen(false);
     } catch (uploadError) {
       setMediaError(uploadError.message);
     } finally {
@@ -686,8 +670,6 @@ export default function HomePageEditor() {
       </div>
     );
   }
-
-  const filteredMediaAssets = mediaAssets.filter((asset) => asset.mimeType?.startsWith(`${mediaType}/`));
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 pb-10">
@@ -1126,7 +1108,7 @@ export default function HomePageEditor() {
 
       {mediaOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMediaOpen(false); }}>
-          <section className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-gray-900" role="dialog" aria-modal="true" aria-labelledby="homepage-media-title">
+          <section className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-gray-900" role="dialog" aria-modal="true" aria-labelledby="homepage-media-title">
             <div className="mb-4 flex items-center justify-between">
               <h2 id="homepage-media-title" className="text-lg font-bold text-gray-900 dark:text-white">Home page media</h2>
               <button type="button" onClick={() => setMediaOpen(false)} aria-label="Close media picker"><X size={20} /></button>
@@ -1137,26 +1119,13 @@ export default function HomePageEditor() {
               <button type="button" onClick={() => uploadRef.current?.click()} disabled={mediaUploading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
                 <Upload size={16} /> {mediaUploading ? "Uploading…" : `Upload ${mediaType}`}
               </button>
-              <p className="text-xs text-gray-500">Uploads use the authenticated, scanned home page media service.</p>
+              <p className="text-xs text-gray-500">Uploads use the configured file upload API.</p>
             </div>
-            {mediaLoading ? (
-              <p className="py-8 text-center text-sm text-gray-500">Loading media…</p>
-            ) : filteredMediaAssets.length ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {filteredMediaAssets.map((asset) => (
-                  <button type="button" key={asset.id} onClick={() => selectMedia(asset)} className="overflow-hidden rounded-xl border border-gray-200 text-left hover:border-blue-500 dark:border-gray-700">
-                    {mediaType === "video" ? (
-                      <video src={asset.url} className="h-32 w-full bg-black object-cover" preload="metadata" />
-                    ) : (
-                      <img src={asset.url} alt={asset.altText || ""} className="h-32 w-full object-cover" loading="lazy" />
-                    )}
-                    <span className="block truncate p-2 text-xs text-gray-600 dark:text-gray-300">{asset.altText || asset.mimeType}</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="py-8 text-center text-sm text-gray-500">No uploaded home page {mediaType === "video" ? "videos" : "images"} found.</p>
-            )}
+            <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
+              <Upload size={28} className="mx-auto text-gray-400" />
+              <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-200">Choose a {mediaType} file to upload</p>
+              <p className="mt-1 text-xs text-gray-500">The uploaded URL will be added to this field automatically.</p>
+            </div>
           </section>
         </div>
       )}
