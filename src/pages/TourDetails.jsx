@@ -1111,7 +1111,10 @@ const TourDetails = () => {
                 <SelectField
                   options={[{ value: 'image', label: 'Image' }, { value: 'video', label: 'Video' }]}
                   value={{ value: editItemForm.type || 'image', label: editItemForm.type === 'video' ? 'Video' : 'Image' }}
-                  onChange={(selected) => setEditItemForm((current) => ({ ...current, type: selected?.value || 'image' }))}
+                  onChange={(selected) => setEditItemForm((current) => {
+                    const type = selected?.value || 'image';
+                    return { ...current, type, url: current.type === type ? current.url : '' };
+                  })}
                   isSearchable={false}
                   menuPlacement="bottom"
                 />
@@ -1122,9 +1125,9 @@ const TourDetails = () => {
               <DragDropUpload
                 label="Media file"
                 value={editItemForm.url || ''}
-                accept="image/*,video/*"
+                accept={editItemForm.type === 'video' ? 'video/*' : 'image/*'}
                 onChange={(url) => setEditItemForm((current) => ({ ...current, url }))}
-                helperText="Upload image or video file"
+                helperText={editItemForm.type === 'video' ? 'Upload video file' : 'Upload image file'}
               />
             </>
           )}
@@ -1205,7 +1208,10 @@ const TourDetails = () => {
                 { value: 'video', label: 'Video' },
               ]}
               value={{ value: mediaForm.type, label: mediaForm.type === 'video' ? 'Video' : 'Image' }}
-              onChange={(selected) => setMediaForm((current) => ({ ...current, type: selected?.value || 'image' }))}
+              onChange={(selected) => setMediaForm((current) => {
+                const type = selected?.value || 'image';
+                return { ...current, type, url: current.type === type ? current.url : '' };
+              })}
               isSearchable={false}
               menuPlacement="bottom"
               classNamePrefix="react-select"
@@ -1223,9 +1229,9 @@ const TourDetails = () => {
           <DragDropUpload
             label={mediaModalContext === 'banner' ? 'Banner media file' : 'Gallery media file'}
             value={mediaForm.url}
-            accept="image/*,video/*"
+            accept={mediaForm.type === 'video' ? 'video/*' : 'image/*'}
             onChange={(url) => setMediaForm((current) => ({ ...current, url }))}
-            helperText="Upload image or video file"
+            helperText={mediaForm.type === 'video' ? 'Upload video file' : 'Upload image file'}
           />
         </div>
       </Modal>
