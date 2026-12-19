@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import HomePageEditor from "./HomePageEditor";
-import { apiCall } from "../utils/apiCall";
+import { apiCall, uploadFile } from "../utils/apiCall";
 
 jest.mock("../context/AuthContext", () => ({
   useAuth: () => ({ user: { role: "ADMIN" } }),
@@ -9,6 +9,7 @@ jest.mock("../context/AuthContext", () => ({
 
 jest.mock("../utils/apiCall", () => ({
   apiCall: jest.fn(),
+  uploadFile: jest.fn(),
 }));
 
 jest.mock("../context/ThemeContext", () => ({
@@ -41,6 +42,7 @@ describe("HomePageEditor", () => {
 
   beforeEach(() => {
     process.env.REACT_APP_CLIENT_BASE = "https://client.example";
+    uploadFile.mockResolvedValue({ url: "https://cdn.example/story.mp4" });
     apiCall.mockImplementation((path, method) => {
       if (path.endsWith("/draft") && method === "GET") {
         return Promise.resolve(response({
@@ -206,13 +208,7 @@ describe("HomePageEditor", () => {
     const videoFile = new File(["video"], "story.mp4", { type: "video/mp4" });
     fireEvent.change(videoInput, { target: { files: [videoFile] } });
 
-    await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
-      "/api/v1/admin/home-page/media",
-      "POST",
-      expect.any(FormData),
-      {},
-      {},
-    ));
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledWith(videoFile));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Home page media" })).toBeNull());
     expect(screen.getByRole("textbox", { name: "Video" }).value).toBe("https://cdn.example/story.mp4");
   });
