@@ -3,7 +3,7 @@ import {
   AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { apiCall, uploadFile } from "../utils/apiCall";
+import { apiCall } from "../utils/apiCall";
 import { useAuth } from "../context/AuthContext";
 import SelectField from "../component/common/SelectField";
 import Modal from "../component/common/Modal";
@@ -470,8 +470,10 @@ export default function HomePageEditor() {
     setMediaUploading(true);
     setMediaError("");
     try {
-      const uploadResult = await uploadFile(file);
-      const uploadedUrl = uploadResult?.url || uploadResult?.data?.url || "";
+      const formData = new FormData();
+      formData.append("file", file);
+      const uploadResult = await requestData("/media", "POST", formData);
+      const uploadedUrl = uploadResult?.url || "";
       if (!uploadedUrl) throw new Error("Upload response did not include a file URL.");
       mediaTarget?.setValue(uploadedUrl);
       setMediaOpen(false);
