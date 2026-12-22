@@ -25,7 +25,7 @@ const DEFAULT_CONFIG = {
     fontFamily: "Poppins",
     borderRadius: 16,
     logo: "https://gantabyaa.com/gantabyaa-transparent-192.png",
-    favicon: "https://gantabyaa.com/favicon.png",
+    favicon: "https://gantabyaa.com/favicon.ico",
     buttonStyle: "rounded",
     defaultMode: "light",
   },
@@ -180,7 +180,7 @@ describe("HomePageEditor", () => {
     expect(screen.getByRole("img", { name: "Gantabyaa logo preview" }).getAttribute("src"))
       .toBe("https://gantabyaa.com/gantabyaa-transparent-192.png");
     expect(screen.getByRole("img", { name: "Gantabyaa favicon preview" }).getAttribute("src"))
-      .toBe("https://gantabyaa.com/favicon.png");
+      .toBe("https://gantabyaa.com/favicon.ico");
 
     fireEvent.click(screen.getByRole("button", { name: "Use the site logo" }));
 
@@ -188,7 +188,7 @@ describe("HomePageEditor", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Use the site favicon" }));
 
-    expect(screen.getByRole("textbox", { name: "Favicon" }).value).toBe("https://gantabyaa.com/favicon.png");
+    expect(screen.getByRole("textbox", { name: "Favicon" }).value).toBe("https://gantabyaa.com/favicon.ico");
   });
 
   it("adds a video file upload control to the image and story section", async () => {

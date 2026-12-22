@@ -10,7 +10,7 @@ import Modal from "../component/common/Modal";
 
 const API_ROOT = "/api/v1/admin/home-page";
 const DEFAULT_HOME_PAGE_LOGO = "https://gantabyaa.com/gantabyaa-transparent-192.png";
-const DEFAULT_HOME_PAGE_FAVICON = "https://gantabyaa.com/favicon.png";
+const DEFAULT_HOME_PAGE_FAVICON = "https://gantabyaa.com/favicon.ico";
 const INTERNAL_LINKS = [
   "/tours",
   "/tours?is_featured=true",
