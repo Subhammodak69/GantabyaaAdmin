@@ -39,6 +39,7 @@ const SEO_FIELDS = [
 const HERO_IMAGE_FIELDS = [
   { name: "tours", label: "Tours page" },
   { name: "destinations", label: "Destinations page" },
+  { name: "contact", label: "Contact Us page" },
   { name: "wishlist", label: "Wishlist page" },
   { name: "referrals", label: "Referrals page" },
   { name: "invite", label: "Invite page" },
