@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, GripVertical, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
+  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Clock3, Eye, FileText, GripVertical, ImagePlus, Layers3, Maximize2, Minimize2, Monitor, Palette, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiCall, uploadFile } from "../utils/apiCall";
@@ -778,11 +778,11 @@ export default function HomePageEditor() {
   };
 
   const tabs = [
-    ["sections", "Sections"],
-    ["theme", "Theme"],
-    ["seo", "SEO"],
-    ["hero-images", "Hero backgrounds"],
-    ["versions", "Versions"],
+    ["sections", "Sections", Layers3],
+    ["theme", "Theme", Palette],
+    ["seo", "SEO", FileText],
+    ["hero-images", "Hero backgrounds", ImagePlus],
+    ["versions", "Versions", Clock3],
   ];
 
   if (!canEdit) {
@@ -839,15 +839,26 @@ export default function HomePageEditor() {
       />
       {isDirty && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200" role="status">Your changes are only in this editor. Save the draft before publishing or refreshing its preview.</p>}
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex gap-1 overflow-x-auto border-b border-gray-200 px-3 pt-3 dark:border-gray-800" role="tablist" aria-label="Home page editor sections">
-            {tabs.map(([tab, label]) => (
-              <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={`shrink-0 rounded-t-lg px-4 py-2 text-sm font-semibold ${activeTab === tab ? "border-b-2 border-blue-600 text-blue-700 dark:text-blue-300" : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"}`}>
-                {label}
-              </button>
-            ))}
-          </div>
+      <div className="grid items-start gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
+        <section className="order-2 min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-1">
+          <div className="flex flex-col md:flex-row">
+            <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 bg-gray-50/80 p-2 dark:border-gray-800 dark:bg-gray-950/40 md:w-16 md:flex-col md:border-b-0 md:border-r" role="tablist" aria-label="Home page editor sections">
+              {tabs.map(([tab, label, Icon]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-label={label}
+                  aria-selected={activeTab === tab}
+                  title={label}
+                  onClick={() => setActiveTab(tab)}
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition ${activeTab === tab ? "bg-blue-600 text-white shadow-sm" : "text-gray-500 hover:bg-white hover:text-blue-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-blue-300"}`}
+                >
+                  <Icon size={19} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <div className="min-w-0 flex-1">
 
           {activeTab === "sections" && (
             <div className="space-y-4 p-4">
@@ -916,7 +927,7 @@ export default function HomePageEditor() {
                     onDrop={(event) => handleSectionDrop(event, section.id)}
                     className={`group overflow-hidden rounded-xl border bg-white transition hover:border-blue-300 hover:shadow-sm dark:bg-gray-900 dark:hover:border-blue-800 ${dragOverSectionId === section.id && draggingSectionId !== section.id ? "border-blue-500 ring-2 ring-blue-100 dark:border-blue-500 dark:ring-blue-950" : "border-gray-200 dark:border-gray-700"} ${draggingSectionId === section.id ? "opacity-50" : ""}`}
                   >
-                    <div className="flex items-center gap-2 bg-gray-50/80 p-3 dark:bg-gray-800/70">
+                    <div className="flex items-center gap-1 bg-gray-50/80 p-2 dark:bg-gray-800/70">
                       <span
                         draggable
                         onDragStart={(event) => handleSectionDragStart(event, section.id)}
@@ -926,28 +937,28 @@ export default function HomePageEditor() {
                         }}
                         title="Drag to reorder"
                         aria-label={`Drag ${definition?.label || section.type} to reorder`}
-                        className="cursor-grab rounded-lg p-1 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 active:cursor-grabbing dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                        className="cursor-grab rounded p-0.5 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 active:cursor-grabbing dark:hover:bg-gray-700 dark:hover:text-gray-200"
                       >
-                        <GripVertical size={18} aria-hidden="true" />
+                        <GripVertical size={14} aria-hidden="true" />
                       </span>
                       <button type="button" onClick={() => {
                         setExpandedSectionId(isExpanded ? "" : section.id);
                         setFocusedSectionId(section.id);
                       }} aria-expanded={isExpanded} aria-controls={isExpanded ? `section-details-${section.id}` : undefined} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                        <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                        <ChevronDown size={14} aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-gray-800 dark:text-white">{definition?.label || section.type}</span>
-                          <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">{section.enabled ? "Visible on the home page" : "Hidden from the home page"} · {section.type}</span>
+                          <span className="block whitespace-normal break-words text-xs font-semibold leading-4 text-gray-800 dark:text-white">{definition?.label || section.type}</span>
+                          <span className="mt-0.5 block whitespace-normal break-words text-[11px] leading-4 text-gray-500 dark:text-gray-400">{section.enabled ? "Visible on the home page" : "Hidden from the home page"} · {section.type}</span>
                         </span>
                       </button>
-                      <label className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
-                        <input type="checkbox" checked={section.enabled} onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))} aria-label={`Enable ${definition?.label || section.type}`} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                      <label className={`flex shrink-0 cursor-pointer items-center gap-1 rounded px-1 py-1 text-[11px] font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
+                        <input type="checkbox" checked={section.enabled} onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))} aria-label={`Enable ${definition?.label || section.type}`} className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                         {section.enabled ? "On" : "Off"}
                       </label>
                       <div className="flex shrink-0 items-center gap-0.5 border-l border-gray-200 pl-1 dark:border-gray-700">
-                        <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} title="Move section up" className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section up"><ArrowUp size={15} /></button>
-                        <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sortedSections.length - 1} title="Move section down" className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section down"><ArrowDown size={15} /></button>
-                        <button type="button" onClick={() => removeSection(section.id)} title="Remove section" className="rounded-lg p-2 text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30" aria-label="Remove section"><Trash2 size={15} /></button>
+                        <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} title="Move section up" className="rounded p-1 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section up"><ArrowUp size={13} /></button>
+                        <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sortedSections.length - 1} title="Move section down" className="rounded p-1 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section down"><ArrowDown size={13} /></button>
+                        <button type="button" onClick={() => removeSection(section.id)} title="Remove section" className="rounded p-1 text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30" aria-label="Remove section"><Trash2 size={13} /></button>
                       </div>
                     </div>
                     {isExpanded && (
@@ -1079,12 +1090,14 @@ export default function HomePageEditor() {
               {!versions.some((version) => version.status !== "draft") && <p className="text-sm text-gray-500">No published versions yet.</p>}
             </div>
           )}
+            </div>
+          </div>
         </section>
 
         <section
           className={previewFullscreen
             ? "fixed inset-0 z-[120] flex min-h-0 flex-col bg-white dark:bg-gray-950"
-            : "flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:sticky xl:top-4 xl:max-h-[calc(100vh-6rem)]"}
+            : "order-1 flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-2 xl:sticky xl:top-4 xl:h-[calc(100vh-12rem)] xl:min-h-[560px]"}
           role={previewFullscreen ? "dialog" : undefined}
           aria-modal={previewFullscreen ? "true" : undefined}
           aria-labelledby="homepage-preview-title"
@@ -1159,8 +1172,8 @@ export default function HomePageEditor() {
           <div className="flex min-h-0 flex-1 overflow-auto bg-slate-100 p-3 dark:bg-slate-950/60 sm:p-5">
             {previewOpen && previewUrl ? (
               <div className={`m-auto overflow-hidden bg-white ${previewDevice === "mobile"
-                ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px]"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
-                : `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px]"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
+                ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px] xl:h-full xl:min-h-0"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
+                : `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px] xl:h-full xl:min-h-0"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
               >
                 <iframe
                   ref={previewFrameRef}
