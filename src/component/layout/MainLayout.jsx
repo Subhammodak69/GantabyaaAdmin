@@ -40,6 +40,23 @@ const MainLayout = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    if (!isMobile || !sidebarOpen) return undefined;
+
+    const { overflow, overscrollBehavior } = document.body.style;
+    const rootOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = overflow;
+      document.body.style.overscrollBehavior = overscrollBehavior;
+      document.documentElement.style.overflow = rootOverflow;
+    };
+  }, [isMobile, sidebarOpen]);
+
+  useEffect(() => {
     const sidebarOffset = isMobile ? '0px' : (desktopSidebarCollapsed ? '64px' : '256px');
     document.documentElement.style.setProperty('--sidebar-offset', sidebarOffset);
     window.dispatchEvent(new Event('sidebar-offset-change'));
@@ -116,7 +133,7 @@ const MainLayout = ({ children }) => {
 
   return (
     <ThemeProvider>
-      <div className="h-screen flex flex-col bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-950 dark:to-gray-900 transition-colors duration-300 overflow-hidden">
+      <div className="h-[100dvh] flex flex-col bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-950 dark:to-gray-900 transition-colors duration-300 overflow-hidden">
         <Navbar
           toggleSidebar={toggleSidebar}
           isMobile={isMobile}
