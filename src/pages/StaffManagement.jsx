@@ -60,6 +60,7 @@ const StaffManagement = () => {
   const [deleting, setDeleting] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
   const [otpCooldown, setOtpCooldown] = useState(0);
+  const [otpSent, setOtpSent] = useState(false);
 
   useEffect(() => {
     let timer;
@@ -171,6 +172,7 @@ const StaffManagement = () => {
     setDeleteIdentifier(defaultId);
     setDeleteOtp('');
     setOtpCooldown(0);
+    setOtpSent(false);
     setIsDeleteModalOpen(true);
   };
 
@@ -190,6 +192,7 @@ const StaffManagement = () => {
       if (response.ok) {
         toast.success(data?.message || 'OTP sent successfully!');
         setOtpCooldown(60);
+        setOtpSent(true);
       } else {
         toast.error(data?.detail || data?.message || 'Failed to send OTP');
       }
@@ -656,24 +659,26 @@ const StaffManagement = () => {
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              form="delete-staff-form"
-              disabled={deleting}
-              className="rounded-2xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60 shadow-md shadow-rose-500/20"
-            >
-              {deleting ? (
-                <>
-                  <RefreshCw className="h-4 w-4 animate-spin" />
-                  <span>Deleting...</span>
-                </>
-              ) : (
-                <>
-                  <Trash2 className="h-4 w-4" />
-                  <span>Confirm Delete</span>
-                </>
-              )}
-            </button>
+            {otpSent ? (
+              <button
+                type="submit"
+                form="delete-staff-form"
+                disabled={deleting}
+                className="rounded-2xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60 shadow-md shadow-rose-500/20"
+              >
+                {deleting ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-4 w-4" />
+                    <span>Confirm Delete</span>
+                  </>
+                )}
+              </button>
+            ) : null}
           </div>
         )}
       >
@@ -696,7 +701,11 @@ const StaffManagement = () => {
               <input
                 type="text"
                 value={deleteIdentifier}
-                onChange={(e) => setDeleteIdentifier(e.target.value)}
+                onChange={(e) => {
+                  setDeleteIdentifier(e.target.value);
+                  setOtpSent(false);
+                  setDeleteOtp('');
+                }}
                 placeholder="Enter email or mobile"
                 required
                 className="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -718,23 +727,26 @@ const StaffManagement = () => {
             </p>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-              OTP Verification Code
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                <KeyRound className="w-4 h-4" />
+          {otpSent ? (
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                OTP Verification Code
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <input
+                  type="text"
+                  value={deleteOtp}
+                  onChange={(e) => setDeleteOtp(e.target.value)}
+                  placeholder="Enter 6-digit OTP passcode"
+                  required
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-mono tracking-widest text-gray-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                />
               </div>
-              <input
-                type="text"
-                value={deleteOtp}
-                onChange={(e) => setDeleteOtp(e.target.value)}
-                placeholder="Enter 6-digit OTP passcode"
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-mono tracking-widest text-gray-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-              />
             </div>
-          </div>
+          ) : null}
         </form>
       </Modal>
     </div>
