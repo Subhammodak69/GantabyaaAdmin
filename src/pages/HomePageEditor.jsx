@@ -840,8 +840,8 @@ export default function HomePageEditor() {
       {isDirty && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200" role="status">Your changes are only in this editor. Save the draft before publishing or refreshing its preview.</p>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
-        <section className="order-2 min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-1">
-          <div className="flex flex-col md:flex-row">
+        <section className="order-2 min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-1 xl:h-[calc(100vh-12rem+40px)] xl:min-h-[560px]">
+          <div className="flex h-full flex-col md:flex-row">
             <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 bg-gray-50/80 p-2 dark:border-gray-800 dark:bg-gray-950/40 md:w-16 md:flex-col md:border-b-0 md:border-r" role="tablist" aria-label="Home page editor sections">
               {tabs.map(([tab, label, Icon]) => (
                 <button
@@ -858,7 +858,7 @@ export default function HomePageEditor() {
                 </button>
               ))}
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 overflow-y-auto">
 
           {activeTab === "sections" && (
             <div className="space-y-4 p-4">
@@ -1097,7 +1097,7 @@ export default function HomePageEditor() {
         <section
           className={previewFullscreen
             ? "fixed inset-0 z-[120] flex min-h-0 flex-col bg-white dark:bg-gray-950"
-            : "order-1 flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-2 xl:sticky xl:top-4 xl:h-[calc(100vh-12rem)] xl:min-h-[560px]"}
+            : "order-1 flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-2 xl:sticky xl:top-4 xl:h-[calc(100vh-12rem+40px)] xl:min-h-[560px]"}
           role={previewFullscreen ? "dialog" : undefined}
           aria-modal={previewFullscreen ? "true" : undefined}
           aria-labelledby="homepage-preview-title"
@@ -1172,7 +1172,7 @@ export default function HomePageEditor() {
           <div className="flex min-h-0 flex-1 overflow-auto bg-slate-100 p-3 dark:bg-slate-950/60 sm:p-5">
             {previewOpen && previewUrl ? (
               <div className={`m-auto overflow-hidden bg-white ${previewDevice === "mobile"
-                ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px] xl:h-full xl:min-h-0"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
+                ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(78vh,780px)] min-h-[360px] xl:h-full xl:min-h-0"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
                 : `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px] xl:h-full xl:min-h-0"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
               >
                 <iframe
