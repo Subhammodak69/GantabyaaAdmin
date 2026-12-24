@@ -164,6 +164,37 @@ describe("HomePageEditor", () => {
     expect(screen.getByText("Visible on the home page · hero")).toBeTruthy();
   });
 
+  it("reorders sections by dragging a section onto another section", async () => {
+    render(<HomePageEditor />);
+    await screen.findByTitle("Home page draft preview (desktop)");
+
+    const addSection = screen.getByRole("button", { name: "Add section" });
+    fireEvent.click(addSection);
+    fireEvent.click(addSection);
+    fireEvent.click(addSection);
+
+    await waitFor(() => expect(document.querySelectorAll("[data-section-id]")).toHaveLength(3));
+    const initialArticles = Array.from(document.querySelectorAll("[data-section-id]"));
+    const initialIds = initialArticles.map((article) => article.dataset.sectionId);
+    const dataTransfer = {
+      effectAllowed: "move",
+      dropEffect: "move",
+      setData: jest.fn(),
+      getData: jest.fn(() => ""),
+    };
+
+    const dragHandle = initialArticles[0].querySelector('[aria-label^="Drag "]');
+    fireEvent.dragStart(dragHandle, { dataTransfer });
+    fireEvent.dragOver(initialArticles[2], { dataTransfer });
+    fireEvent.drop(initialArticles[2], { dataTransfer });
+
+    await waitFor(() => {
+      const reorderedIds = Array.from(document.querySelectorAll("[data-section-id]"))
+        .map((article) => article.dataset.sectionId);
+      expect(reorderedIds).toEqual([initialIds[1], initialIds[2], initialIds[0]]);
+    });
+  });
+
   it("uses custom theme dropdowns and keeps default logo controls usable", async () => {
     render(<HomePageEditor />);
     await screen.findByTitle("Home page draft preview (desktop)");

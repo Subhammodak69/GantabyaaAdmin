@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
+  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, GripVertical, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiCall, uploadFile } from "../utils/apiCall";
@@ -351,6 +351,8 @@ export default function HomePageEditor() {
   const [mediaUploading, setMediaUploading] = useState(false);
   const [mediaError, setMediaError] = useState("");
   const [mediaType, setMediaType] = useState("image");
+  const [draggingSectionId, setDraggingSectionId] = useState("");
+  const [dragOverSectionId, setDragOverSectionId] = useState("");
   const uploadRef = useRef(null);
 
   const sortedSections = useMemo(
@@ -656,6 +658,35 @@ export default function HomePageEditor() {
     }));
   };
 
+  const reorderSections = (sourceId, targetId) => {
+    if (!sourceId || sourceId === targetId) return;
+    const next = [...sortedSections];
+    const sourceIndex = next.findIndex((section) => section.id === sourceId);
+    const targetIndex = next.findIndex((section) => section.id === targetId);
+    if (sourceIndex < 0 || targetIndex < 0) return;
+    const [movedSection] = next.splice(sourceIndex, 1);
+    next.splice(targetIndex, 0, movedSection);
+    updateConfig((config) => ({
+      ...config,
+      sections: next.map((section, order) => ({ ...section, order })),
+    }));
+  };
+
+  const handleSectionDragStart = (event, sectionId) => {
+    setDraggingSectionId(sectionId);
+    setDragOverSectionId("");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", sectionId);
+  };
+
+  const handleSectionDrop = (event, targetId) => {
+    event.preventDefault();
+    const sourceId = event.dataTransfer?.getData("text/plain") || draggingSectionId;
+    reorderSections(sourceId, targetId);
+    setDraggingSectionId("");
+    setDragOverSectionId("");
+  };
+
   const removeSection = (sectionId) => {
     updateConfig((config) => ({
       ...config,
@@ -794,8 +825,31 @@ export default function HomePageEditor() {
                 const schema = resolveSchema(definition?.schema?.properties?.props, definition?.schema);
                 const isExpanded = expandedSectionId === section.id;
                 return (
-                  <article key={section.id} className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-blue-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:hover:border-blue-800">
+                  <article
+                    key={section.id}
+                    data-section-id={section.id}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      setDragOverSectionId(section.id);
+                    }}
+                    onDrop={(event) => handleSectionDrop(event, section.id)}
+                    className={`group overflow-hidden rounded-xl border bg-white transition hover:border-blue-300 hover:shadow-sm dark:bg-gray-900 dark:hover:border-blue-800 ${dragOverSectionId === section.id && draggingSectionId !== section.id ? "border-blue-500 ring-2 ring-blue-100 dark:border-blue-500 dark:ring-blue-950" : "border-gray-200 dark:border-gray-700"} ${draggingSectionId === section.id ? "opacity-50" : ""}`}
+                  >
                     <div className="flex items-center gap-2 bg-gray-50/80 p-3 dark:bg-gray-800/70">
+                      <span
+                        draggable
+                        onDragStart={(event) => handleSectionDragStart(event, section.id)}
+                        onDragEnd={() => {
+                          setDraggingSectionId("");
+                          setDragOverSectionId("");
+                        }}
+                        title="Drag to reorder"
+                        aria-label={`Drag ${definition?.label || section.type} to reorder`}
+                        className="cursor-grab rounded-lg p-1 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 active:cursor-grabbing dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                      >
+                        <GripVertical size={18} aria-hidden="true" />
+                      </span>
                       <button type="button" onClick={() => setExpandedSectionId(isExpanded ? "" : section.id)} aria-expanded={isExpanded} aria-controls={isExpanded ? `section-details-${section.id}` : undefined} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                         <span className="min-w-0 flex-1">
