@@ -18,11 +18,11 @@ const JOURNEY_MEDIA_SECTION_TYPE = {
     eyebrow: "About Our Journey",
     title: "Travel should change the way you feel.",
     highlight: "feel.",
-    body: "",
-    image: "",
-    imageAlt: "",
+    body: "We create thoughtful journeys that bring you closer to the places, people, and moments that matter.",
+    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=90",
+    imageAlt: "A scenic Gantabyaa travel journey",
     video: "",
-    imageLabel: "",
+    imageLabel: "Curated travel experiences",
     badges: [],
     actions: [],
   },
@@ -731,6 +731,7 @@ export default function HomePageEditor() {
     const target = index + offset;
     if (target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
+    setFocusedSectionId(next[index].id);
     updateConfig((config) => ({
       ...config,
       sections: next.map((section, order) => ({ ...section, order })),

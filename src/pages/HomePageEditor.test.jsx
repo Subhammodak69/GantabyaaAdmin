@@ -282,6 +282,12 @@ describe("HomePageEditor", () => {
 
     expect(await screen.findByRole("button", { name: "Choose Image" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Choose Video" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Body" }).value)
+      .toBe("We create thoughtful journeys that bring you closer to the places, people, and moments that matter.");
+    expect(screen.getByRole("textbox", { name: "Image Alt" }).value)
+      .toBe("A scenic Gantabyaa travel journey");
+    expect(screen.getByRole("textbox", { name: "Image Label" }).value)
+      .toBe("Curated travel experiences");
   });
 
   it("uses an in-page modal to confirm and cancel restoring a version", async () => {
