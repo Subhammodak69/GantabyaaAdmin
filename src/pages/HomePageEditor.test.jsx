@@ -134,6 +134,7 @@ describe("HomePageEditor", () => {
     render(<HomePageEditor />);
 
     const preview = await screen.findByTitle("Home page draft preview (desktop)");
+    const postMessage = jest.spyOn(preview.contentWindow, "postMessage");
 
     expect(preview.getAttribute("src")).toBe("https://client.example/?preview=signed-preview");
     expect(apiCall).toHaveBeenCalledWith(
@@ -143,6 +144,15 @@ describe("HomePageEditor", () => {
       {},
       {},
     );
+
+    fireEvent.load(preview);
+    await waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "GANTABYAA_HOME_PREVIEW_UPDATE",
+        config: expect.objectContaining({ sections: [] }),
+      }),
+      "https://client.example",
+    ));
   });
 
   it("adds a section with the custom dropdown and filters the section list", async () => {

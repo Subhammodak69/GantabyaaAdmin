@@ -401,6 +401,8 @@ export default function HomePageEditor() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewDevice, setPreviewDevice] = useState("desktop");
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
+  const [focusedSectionId, setFocusedSectionId] = useState("");
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTarget, setMediaTarget] = useState(null);
   const [mediaUploading, setMediaUploading] = useState(false);
@@ -409,6 +411,7 @@ export default function HomePageEditor() {
   const [draggingSectionId, setDraggingSectionId] = useState("");
   const [dragOverSectionId, setDragOverSectionId] = useState("");
   const uploadRef = useRef(null);
+  const previewFrameRef = useRef(null);
 
   const sortedSections = useMemo(
     () => [...(draft?.config?.sections || [])].sort((left, right) => left.order - right.order),
@@ -438,10 +441,28 @@ export default function HomePageEditor() {
     if (!clientBase) throw new Error("Set REACT_APP_CLIENT_BASE in the admin app environment to enable previews.");
     const result = await requestData("/preview-token", "POST", { rowVersion });
     const base = clientBase.replace(/\/+$/, "");
+    setPreviewReady(false);
     setPreviewUrl(`${base}/?preview=${encodeURIComponent(result.token)}`);
     setPreviewOpen(true);
     setPreviewError("");
   }, []);
+
+  useEffect(() => {
+    if (!previewOpen || !previewReady || !previewUrl || !draft?.config) return;
+    const frame = previewFrameRef.current;
+    if (!frame?.contentWindow) return;
+    let targetOrigin = window.location.origin;
+    try {
+      targetOrigin = new URL(previewUrl).origin;
+    } catch {
+      targetOrigin = window.location.origin;
+    }
+    frame.contentWindow.postMessage({
+      type: "GANTABYAA_HOME_PREVIEW_UPDATE",
+      config: draft.config,
+      focusSectionId: focusedSectionId || undefined,
+    }, targetOrigin);
+  }, [draft?.config, focusedSectionId, previewOpen, previewReady, previewUrl]);
 
   const loadVersions = useCallback(async () => {
     const result = await requestData("/versions?page=1&page_size=50");
@@ -498,6 +519,7 @@ export default function HomePageEditor() {
   }, []);
 
   const updateSectionProps = useCallback((sectionId, path, value) => {
+    setFocusedSectionId(sectionId);
     updateConfig((config) => ({
       ...config,
       sections: config.sections.map((section) => (
@@ -509,6 +531,7 @@ export default function HomePageEditor() {
   }, [updateConfig]);
 
   const updateSection = (sectionId, updater) => {
+    setFocusedSectionId(sectionId);
     updateConfig((config) => ({
       ...config,
       sections: config.sections.map((section) => section.id === sectionId ? updater(section) : section),
@@ -699,6 +722,7 @@ export default function HomePageEditor() {
       props: JSON.parse(JSON.stringify(definition.defaultProps)),
     };
     updateConfig((config) => ({ ...config, sections: [...config.sections, section] }));
+    setFocusedSectionId(id);
     setExpandedSectionId(id);
   };
 
@@ -905,7 +929,10 @@ export default function HomePageEditor() {
                       >
                         <GripVertical size={18} aria-hidden="true" />
                       </span>
-                      <button type="button" onClick={() => setExpandedSectionId(isExpanded ? "" : section.id)} aria-expanded={isExpanded} aria-controls={isExpanded ? `section-details-${section.id}` : undefined} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                      <button type="button" onClick={() => {
+                        setExpandedSectionId(isExpanded ? "" : section.id);
+                        setFocusedSectionId(section.id);
+                      }} aria-expanded={isExpanded} aria-controls={isExpanded ? `section-details-${section.id}` : undefined} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-gray-800 dark:text-white">{definition?.label || section.type}</span>
@@ -1135,9 +1162,11 @@ export default function HomePageEditor() {
                 : `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px]"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
               >
                 <iframe
+                  ref={previewFrameRef}
                   key={previewUrl}
                   title={`Home page draft preview (${previewDevice})`}
                   src={previewUrl}
+                  onLoad={() => setPreviewReady(true)}
                   className="h-full w-full bg-white"
                   sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                 />
