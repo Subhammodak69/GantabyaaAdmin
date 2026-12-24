@@ -11,6 +11,43 @@ import Modal from "../component/common/Modal";
 const API_ROOT = "/api/v1/admin/home-page";
 const DEFAULT_HOME_PAGE_LOGO = "https://gantabyaa.com/gantabyaa-transparent-192.png";
 const DEFAULT_HOME_PAGE_FAVICON = "https://gantabyaa.com/favicon.ico";
+const JOURNEY_MEDIA_SECTION_TYPE = {
+  type: "image_text",
+  label: "Image and story",
+  defaultProps: {
+    eyebrow: "About Our Journey",
+    title: "Travel should change the way you feel.",
+    highlight: "feel.",
+    body: "",
+    image: "",
+    imageAlt: "",
+    video: "",
+    imageLabel: "",
+    badges: [],
+    actions: [],
+  },
+  widgets: { image: "image", video: "video" },
+  schema: {
+    type: "object",
+    properties: {
+      props: {
+        type: "object",
+        properties: {
+          eyebrow: { type: "string" },
+          title: { type: "string" },
+          highlight: { type: "string" },
+          body: { type: "string" },
+          image: { type: "string" },
+          imageAlt: { type: "string" },
+          video: { type: "string" },
+          imageLabel: { type: "string" },
+          badges: { type: "array", items: { type: "string" } },
+          actions: { type: "array", items: { type: "object" } },
+        },
+      },
+    },
+  },
+};
 const INTERNAL_LINKS = [
   "/tours",
   "/tours?is_featured=true",
@@ -45,6 +82,24 @@ const HERO_IMAGE_FIELDS = [
   { name: "invite", label: "Invite page" },
   { name: "leaderboard", label: "Leaderboard page" },
 ];
+
+function ensureJourneyMediaSection(types) {
+  const existing = types.find((item) => item.type === "image_text");
+  if (existing) {
+    return types.map((item) => item.type === "image_text"
+      ? {
+        ...item,
+        label: item.label || JOURNEY_MEDIA_SECTION_TYPE.label,
+        widgets: {
+          ...item.widgets,
+          image: "image",
+          video: "video",
+        },
+      }
+      : item);
+  }
+  return [...types, JOURNEY_MEDIA_SECTION_TYPE];
+}
 
 function resolveSchema(schema, rootSchema) {
   let resolved = schema || {};
@@ -406,7 +461,7 @@ export default function HomePageEditor() {
         ...nextDraft,
         savedConfig: JSON.stringify(nextDraft.config),
       });
-      setSectionTypes(nextTypes);
+      setSectionTypes(ensureJourneyMediaSection(nextTypes));
       setVersions(versionResult.items || []);
       setSelectedSectionType(nextTypes[0]?.type || "");
       try {

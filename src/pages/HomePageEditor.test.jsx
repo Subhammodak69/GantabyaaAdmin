@@ -39,10 +39,45 @@ const DEFAULT_CONFIG = {
 
 describe("HomePageEditor", () => {
   const originalClientBase = process.env.REACT_APP_CLIENT_BASE;
+  let sectionTypesResponse;
 
   beforeEach(() => {
     process.env.REACT_APP_CLIENT_BASE = "https://client.example";
     uploadFile.mockResolvedValue({ url: "https://cdn.example/story.mp4" });
+    sectionTypesResponse = [
+      {
+        type: "hero",
+        label: "Hero and tour search",
+        defaultProps: { link: "/tours" },
+        schema: {
+          type: "object",
+          properties: {
+            props: {
+              type: "object",
+              properties: { link: { type: "string" } },
+            },
+          },
+        },
+      },
+      {
+        type: "image_text",
+        label: "Image and story",
+        defaultProps: { image: "", video: "" },
+        widgets: { image: "image", video: "text" },
+        schema: {
+          type: "object",
+          properties: {
+            props: {
+              type: "object",
+              properties: {
+                image: { type: "string" },
+                video: { type: "string" },
+              },
+            },
+          },
+        },
+      },
+    ];
     apiCall.mockImplementation((path, method) => {
       if (path.endsWith("/draft") && method === "GET") {
         return Promise.resolve(response({
@@ -54,40 +89,7 @@ describe("HomePageEditor", () => {
         return Promise.resolve(response(DEFAULT_CONFIG));
       }
       if (path.endsWith("/section-types")) {
-        return Promise.resolve(response([
-          {
-            type: "hero",
-            label: "Hero and tour search",
-            defaultProps: { link: "/tours" },
-            schema: {
-              type: "object",
-              properties: {
-                props: {
-                  type: "object",
-                  properties: { link: { type: "string" } },
-                },
-              },
-            },
-          },
-          {
-            type: "image_text",
-            label: "Image and story",
-            defaultProps: { image: "", video: "" },
-            widgets: { image: "image", video: "text" },
-            schema: {
-              type: "object",
-              properties: {
-                props: {
-                  type: "object",
-                  properties: {
-                    image: { type: "string" },
-                    video: { type: "string" },
-                  },
-                },
-              },
-            },
-          },
-        ]));
+        return Promise.resolve(response(sectionTypesResponse));
       }
       if (path.endsWith("/versions?page=1&page_size=50")) {
         return Promise.resolve(response({
@@ -242,6 +244,34 @@ describe("HomePageEditor", () => {
     await waitFor(() => expect(uploadFile).toHaveBeenCalledWith(videoFile));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Home page media" })).toBeNull());
     expect(screen.getByRole("textbox", { name: "Video" }).value).toBe("https://cdn.example/story.mp4");
+  });
+
+  it("adds the journey image and video section when the server omits it", async () => {
+    sectionTypesResponse = [{
+      type: "hero",
+      label: "Hero and tour search",
+      defaultProps: { link: "/tours" },
+      schema: {
+        type: "object",
+        properties: {
+          props: {
+            type: "object",
+            properties: { link: { type: "string" } },
+          },
+        },
+      },
+    }];
+
+    render(<HomePageEditor />);
+
+    const sectionType = await screen.findByRole("combobox", { name: "Section type" });
+    fireEvent.keyDown(sectionType, { key: "ArrowDown", code: "ArrowDown" });
+    expect(await screen.findByRole("option", { name: "Image and story" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("option", { name: "Image and story" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add section" }));
+
+    expect(await screen.findByRole("button", { name: "Choose Image" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Choose Video" })).toBeTruthy();
   });
 
   it("uses an in-page modal to confirm and cancel restoring a version", async () => {
