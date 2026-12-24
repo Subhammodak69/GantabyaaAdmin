@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { apiCall } from '../utils/apiCall';
+import { apiCall, refreshAccessTokenSilently } from '../utils/apiCall';
 import toast from 'react-hot-toast';
 
 const AuthContext = createContext();
@@ -101,48 +101,21 @@ export const AuthProvider = ({ children }) => {
   };
 
   const refreshAccessToken = useCallback(async () => {
-    const { parsed, accessToken, refreshToken } = readStoredSession();
+    const { accessToken, refreshToken } = readStoredSession();
 
     if (!accessToken && !refreshToken) {
       return { ok: false, reason: 'missing_tokens' };
     }
 
-    const payload = {
-      refresh_token: refreshToken || ''
-    };
-
     try {
-      const response = await authApiCall('/api/v1/sessions/refresh', 'POST', payload);
-      const resPayload = await response.json().catch(() => ({}));
-      const data = resPayload?.data && typeof resPayload.data === 'object' ? resPayload.data : resPayload;
-
-      if (response.ok && (data?.access_token || data?.token)) {
-        const renewedAccessToken = data.access_token || data.token;
-        const renewedRefreshToken = data.refresh_token || resPayload?.refresh_token || refreshToken;
-        const expiresInSec = Number(data?.expires_in ?? data?.expires_in_sec ?? resPayload?.expires_in ?? resPayload?.expires_in_sec ?? 900) || 900;
-        const nextSession = {
-          ...(parsed || {}),
-          access_token: renewedAccessToken,
-          refresh_token: renewedRefreshToken,
-          token: renewedAccessToken,
-          token_type: data?.token_type || resPayload?.token_type || parsed?.token_type || 'bearer',
-          expires_in: expiresInSec,
-          expires_in_sec: expiresInSec,
-          expires_at: new Date(Date.now() + expiresInSec * 1000).toISOString(),
-          profile: parsed?.profile || parsed?.user || null
-        };
-
-        localStorage.setItem(USER_DATA_KEY, JSON.stringify(nextSession));
-        localStorage.setItem(ACCESS_TOKEN_KEY, renewedAccessToken);
-        if (renewedRefreshToken) {
-          localStorage.setItem(REFRESH_TOKEN_KEY, renewedRefreshToken);
-        }
-
-        setTokenInfo(nextSession);
-        return { ok: true, data: resPayload };
+      const renewedAccessToken = await refreshAccessTokenSilently();
+      if (!renewedAccessToken) {
+        return { ok: false, reason: 'refresh_failed' };
       }
 
-      return { ok: false, status: response.status, data: resPayload };
+      const { parsed } = readStoredSession();
+      setTokenInfo(parsed);
+      return { ok: true, data: parsed };
     } catch (error) {
       console.error('Refresh token request failed:', error);
       return { ok: false, error };
