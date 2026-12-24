@@ -36,6 +36,14 @@ const SEO_FIELDS = [
   { name: "description", label: "Description", type: "textarea", maxLength: 320 },
   { name: "ogImage", label: "Social sharing image", type: "image" },
 ];
+const HERO_IMAGE_FIELDS = [
+  { name: "tours", label: "Tours page" },
+  { name: "destinations", label: "Destinations page" },
+  { name: "wishlist", label: "Wishlist page" },
+  { name: "referrals", label: "Referrals page" },
+  { name: "invite", label: "Invite page" },
+  { name: "leaderboard", label: "Leaderboard page" },
+];
 
 function resolveSchema(schema, rootSchema) {
   let resolved = schema || {};
@@ -120,6 +128,7 @@ async function requestData(path, method = "GET", body = null, options = {}) {
 
 function FieldControl({
   name,
+  label,
   schema,
   rootSchema,
   value,
@@ -230,7 +239,7 @@ function FieldControl({
 
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">{labelFor(name)}</span>
+      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">{label || labelFor(name)}</span>
       {selectedWidget === "switch" ? (
         <span className="flex items-center gap-2">
           <input {...commonProps} type="checkbox" checked={Boolean(currentValue)} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
@@ -456,6 +465,13 @@ export default function HomePageEditor() {
     updateConfig((config) => ({ ...config, seo: { ...config.seo, [name]: value } }));
   };
 
+  const updateHeroImage = (name, value) => {
+    updateConfig((config) => ({
+      ...config,
+      heroImages: { ...config.heroImages, [name]: value },
+    }));
+  };
+
   const openMediaPicker = (target, setValue) => {
     setMediaType(target.mediaType || "image");
     setMediaTarget({ target, setValue });
@@ -653,6 +669,7 @@ export default function HomePageEditor() {
     ["sections", "Sections"],
     ["theme", "Theme"],
     ["seo", "SEO"],
+    ["hero-images", "Hero backgrounds"],
     ["versions", "Versions"],
   ];
 
@@ -880,6 +897,26 @@ export default function HomePageEditor() {
                   value={draft.config.seo?.[field.name]}
                   onChange={(value) => updateSeo(field.name, value)}
                   onChooseImage={(setValue, mediaType) => openMediaPicker({ themeKey: field.name, seo: true, mediaType }, setValue)}
+                />
+              ))}
+            </div>
+          )}
+
+          {activeTab === "hero-images" && (
+            <div className="space-y-4 p-4">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Choose the background image shown in each public page hero.
+              </p>
+              {HERO_IMAGE_FIELDS.map((field) => (
+                <FieldControl
+                  key={field.name}
+                  name={field.name}
+                  label={field.label}
+                  schema={{ type: "string", maxLength: 1000 }}
+                  widget="image"
+                  value={draft.config.heroImages?.[field.name]}
+                  onChange={(value) => updateHeroImage(field.name, value)}
+                  onChooseImage={(setValue, mediaType) => openMediaPicker({ heroImageKey: field.name, mediaType }, setValue)}
                 />
               ))}
             </div>
