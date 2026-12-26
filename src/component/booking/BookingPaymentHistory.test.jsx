@@ -91,4 +91,36 @@ describe('BookingPaymentHistory', () => {
 
     expect(downloadInvoice).toHaveBeenCalledTimes(1);
   });
+
+  it('offers individual receipts only for completed payments', async () => {
+    const downloadPaymentReceipt = jest.fn();
+    apiCall.mockResolvedValue(response({
+      data: [
+        makePayment(1),
+        { ...makePayment(2), status: 'PENDING' },
+      ],
+      pagination: { current_page: 1, page_size: 20, total_items: 2, total_pages: 1 },
+    }));
+
+    render(
+      <BookingPaymentHistory
+        bookingId="booking-123"
+        onDownloadPaymentReceipt={downloadPaymentReceipt}
+      />,
+    );
+
+    const completedReceipt = await screen.findByRole('button', {
+      name: 'Download receipt for payment payment-1',
+    });
+    const pendingReceipt = screen.getByRole('button', {
+      name: 'Download receipt for payment payment-2',
+    });
+    expect(completedReceipt.disabled).toBe(false);
+    expect(pendingReceipt.disabled).toBe(true);
+
+    fireEvent.click(completedReceipt);
+    expect(downloadPaymentReceipt).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'payment-1',
+    }));
+  });
 });

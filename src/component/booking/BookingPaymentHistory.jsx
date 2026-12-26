@@ -44,6 +44,8 @@ const BookingPaymentHistory = ({
   onRefreshBooking,
   onDownloadInvoice,
   invoiceDownloading = false,
+  onDownloadPaymentReceipt,
+  downloadingPaymentId = null,
 }) => {
   const [payments, setPayments] = useState([]);
   const [page, setPage] = useState(1);
@@ -179,6 +181,7 @@ const BookingPaymentHistory = ({
                   <th scope="col" className="whitespace-nowrap py-3 pr-4">Status</th>
                   <th scope="col" className="whitespace-nowrap py-3 pr-4">Transaction ID</th>
                   <th scope="col" className="min-w-40 py-3">Notes</th>
+                  <th scope="col" className="whitespace-nowrap py-3 pl-4">Receipt</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-gray-700">
@@ -196,6 +199,27 @@ const BookingPaymentHistory = ({
                     </td>
                     <td className="max-w-48 break-all py-3 pr-4 font-mono text-[10px]">{payment.transaction_id || '—'}</td>
                     <td className="min-w-40 whitespace-pre-wrap py-3">{payment.notes || '—'}</td>
+                    <td className="whitespace-nowrap py-3 pl-4">
+                      <button
+                        type="button"
+                        onClick={() => onDownloadPaymentReceipt?.(payment)}
+                        disabled={
+                          !['COMPLETED', 'SUCCESS'].includes(payment.status)
+                          || !onDownloadPaymentReceipt
+                          || downloadingPaymentId !== null
+                        }
+                        aria-label={`Download receipt for payment ${payment.id}`}
+                        title={
+                          ['COMPLETED', 'SUCCESS'].includes(payment.status)
+                            ? 'Download payment receipt'
+                            : 'Receipt available only for completed payments'
+                        }
+                        className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1.5 text-[10px] font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-200"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        {downloadingPaymentId === payment.id ? 'Preparing...' : 'Download'}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

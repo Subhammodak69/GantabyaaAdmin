@@ -96,6 +96,7 @@ const BookingDetails = () => {
   const [documents, setDocuments] = useState([]);
   const [documentsLoading, setDocumentsLoading] = useState(false);
   const [invoiceDownloading, setInvoiceDownloading] = useState(false);
+  const [downloadingPaymentId, setDownloadingPaymentId] = useState(null);
   const [isDocumentUploadOpen, setIsDocumentUploadOpen] = useState(false);
   const [documentSaving, setDocumentSaving] = useState(false);
   const [previewDocument, setPreviewDocument] = useState(null);
@@ -182,6 +183,29 @@ const BookingDetails = () => {
       handleApiError(error, 'Unable to generate booking invoice');
     } finally {
       setInvoiceDownloading(false);
+    }
+  };
+
+  const downloadPaymentReceipt = async (payment) => {
+    setDownloadingPaymentId(payment.id);
+    try {
+      const response = await apiCall(
+        `/api/v1/admin/bookings/${bookingId}/payments/${payment.id}/receipt.pdf`,
+        'GET',
+      );
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result?.message || result?.detail || 'Unable to generate payment receipt');
+      }
+      await downloadPdfResponse(
+        response,
+        `${booking.booking_code || 'booking'}-payment-${payment.id}-receipt.pdf`,
+      );
+      toast.success('Payment receipt downloaded');
+    } catch (error) {
+      handleApiError(error, 'Unable to generate payment receipt');
+    } finally {
+      setDownloadingPaymentId(null);
     }
   };
 
@@ -511,6 +535,8 @@ const BookingDetails = () => {
                   onRefreshBooking={loadBooking}
                   onDownloadInvoice={downloadInvoice}
                   invoiceDownloading={invoiceDownloading}
+                  onDownloadPaymentReceipt={downloadPaymentReceipt}
+                  downloadingPaymentId={downloadingPaymentId}
                 />
               </div>
               )}
