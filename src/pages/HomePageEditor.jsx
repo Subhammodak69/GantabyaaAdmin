@@ -437,6 +437,12 @@ export default function HomePageEditor() {
     [sectionTypes],
   );
   const isDirty = Boolean(draft?.savedConfig && JSON.stringify(draft.config) !== draft.savedConfig);
+  const archivedVersionIds = useMemo(
+    () => versions.filter((version) => version.status === "archived").map((version) => version.id),
+    [versions],
+  );
+  const allArchivedVersionsSelected = archivedVersionIds.length > 0
+    && archivedVersionIds.every((versionId) => selectedVersionIds.includes(versionId));
 
   const createPreview = useCallback(async (rowVersion) => {
     if (rowVersion === undefined || rowVersion === null) {
@@ -1114,6 +1120,16 @@ export default function HomePageEditor() {
                 <div className="flex items-center gap-1">
                   {isAdmin && selectingVersions ? (
                     <>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedVersionIds(
+                          allArchivedVersionsSelected ? [] : archivedVersionIds,
+                        )}
+                        disabled={!archivedVersionIds.length}
+                        className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                      >
+                        {allArchivedVersionsSelected ? "Deselect all" : "Select all"}
+                      </button>
                       <button
                         type="button"
                         onClick={confirmDeleteSelectedVersions}

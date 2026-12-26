@@ -357,6 +357,14 @@ describe("HomePageEditor", () => {
     const firstArchivedCheckbox = await screen.findByRole("checkbox", { name: "Select archived version version-2" });
     expect(screen.getByRole("checkbox", { name: "Select archived version version-3" })).toBeTruthy();
     expect(screen.queryByRole("checkbox", { name: "Select archived version version-1" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Select all" }));
+    expect(firstArchivedCheckbox.checked).toBe(true);
+    expect(screen.getByRole("checkbox", { name: "Select archived version version-3" }).checked).toBe(true);
+    expect(screen.getByRole("button", { name: "Delete selected (2)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Deselect all" }));
+    expect(firstArchivedCheckbox.checked).toBe(false);
+    expect(screen.getByRole("checkbox", { name: "Select archived version version-3" }).checked).toBe(false);
+
     fireEvent.click(firstArchivedCheckbox);
     fireEvent.click(screen.getByRole("button", { name: "Delete selected (1)" }));
 
