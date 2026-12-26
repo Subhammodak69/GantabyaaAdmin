@@ -84,4 +84,56 @@ describe('FinancialManagement transaction flows', () => {
     expect(screen.getByText('Customer')).toBeTruthy();
     expect(screen.getByText(/New expenses require admin approval/)).toBeTruthy();
   });
+
+  it('shows net expense totals while keeping reversal details in transaction history', async () => {
+    apiCall.mockImplementation(endpoint => {
+      if (endpoint.startsWith('/api/v1/admin/financial/reports?')) {
+        const expenses = endpoint.includes('report_type=expenses');
+        return apiResponse({
+          rows: expenses
+            ? [{
+                id: 'net-payment',
+                transaction_code: 'FT-NET-001',
+                category: 'vendor_payment',
+                amount: '12500.00',
+                status: 'COMPLETED',
+              }]
+            : [],
+          totals: expenses ? { expenses: '12500.00' } : { income: '0' },
+        });
+      }
+      return apiResponse([]);
+    });
+
+    render(<FinancialManagement />);
+    fireEvent.click(screen.getByRole('button', { name: 'Reports', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Expenses', exact: true }));
+
+    expect(await screen.findByText('Net expenses')).toBeTruthy();
+    expect(screen.getAllByText(/12,500/)).toHaveLength(2);
+    expect(screen.getByText(/Reversed vendor payments remain visible in transaction history/)).toBeTruthy();
+    expect(screen.getByText('FT-NET-001')).toBeTruthy();
+  });
+
+  it('shows zero net expenses for a fully reversed vendor payment', async () => {
+    apiCall.mockImplementation(endpoint => {
+      if (endpoint.startsWith('/api/v1/admin/financial/reports?report_type=expenses')) {
+        return apiResponse({
+          rows: [],
+          totals: { expenses: '0.00' },
+        });
+      }
+      if (endpoint.startsWith('/api/v1/admin/financial/statistics')) {
+        return apiResponse({ total_expenses: '0.00' });
+      }
+      return apiResponse([]);
+    });
+
+    render(<FinancialManagement />);
+    fireEvent.click(screen.getByRole('button', { name: 'Reports', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Expenses', exact: true }));
+
+    expect(await screen.findByText('Net expenses')).toBeTruthy();
+    expect(screen.getAllByText(/₹0|0\.00/).length).toBeGreaterThan(0);
+  });
 });

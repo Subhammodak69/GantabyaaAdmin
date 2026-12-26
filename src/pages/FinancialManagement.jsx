@@ -529,6 +529,10 @@ const FinancialManagement = () => {
     if (Array.isArray(report?.items)) return report.items;
     return [];
   }, [report]);
+  const reportTotal = report?.totals?.expenses
+    ?? report?.totals?.income
+    ?? report?.totals?.referral_income
+    ?? report?.totals?.amount;
 
   const filteredReportRows = useMemo(() => {
     if (!reportSearchTerm.trim()) return reportRows;
@@ -1354,6 +1358,21 @@ const FinancialManagement = () => {
           {/* Report Data display */}
           {report && !loadingReport && (
             <div className="space-y-5">
+              {reportTotal !== undefined && (
+                <div className="rounded-2xl border border-cyan-100 bg-cyan-50 p-4 dark:border-cyan-900/50 dark:bg-cyan-950/30">
+                  <p className="text-sm font-medium text-cyan-800 dark:text-cyan-200">
+                    {reportType === 'expenses' ? 'Net expenses' : 'Report total'}
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-cyan-950 dark:text-white">
+                    {formatAmount(reportTotal)}
+                  </p>
+                  {reportType === 'expenses' && (
+                    <p className="mt-1 text-xs text-cyan-700 dark:text-cyan-300">
+                      Reversed vendor payments remain visible in transaction history and are excluded from net expenses.
+                    </p>
+                  )}
+                </div>
+              )}
               {/* Table Card */}
               <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <div className="flex flex-col gap-3 border-b border-gray-100 p-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
