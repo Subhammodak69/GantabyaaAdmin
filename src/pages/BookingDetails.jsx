@@ -11,6 +11,7 @@ import MediaViewerModal from '../component/common/MediaViewerModal';
 import DocumentListItem from '../component/common/DocumentListItem';
 import PrivateDocumentPreview from '../component/common/PrivateDocumentPreview';
 import SelectField from '../component/common/SelectField';
+import BookingPaymentHistory from '../component/booking/BookingPaymentHistory';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { downloadPdfResponse } from '../utils/downloadPdf';
 import { downloadPrivateDocument } from '../hooks/usePrivateDocumentFile';
@@ -94,6 +95,7 @@ const BookingDetails = () => {
   const [tripItemSaving, setTripItemSaving] = useState(false);
   const [documents, setDocuments] = useState([]);
   const [documentsLoading, setDocumentsLoading] = useState(false);
+  const [invoiceDownloading, setInvoiceDownloading] = useState(false);
   const [isDocumentUploadOpen, setIsDocumentUploadOpen] = useState(false);
   const [documentSaving, setDocumentSaving] = useState(false);
   const [previewDocument, setPreviewDocument] = useState(null);
@@ -164,6 +166,23 @@ const BookingDetails = () => {
       await downloadPdfResponse(response, `${booking.booking_code || 'booking'}.pdf`);
       toast.success('Booking PDF downloaded');
     } catch (error) { handleApiError(error, 'Unable to generate booking PDF'); }
+  };
+
+  const downloadInvoice = async () => {
+    setInvoiceDownloading(true);
+    try {
+      const response = await apiCall(`/api/v1/admin/bookings/${bookingId}/invoice.pdf`, 'GET');
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result?.message || result?.detail || 'Unable to generate booking invoice');
+      }
+      await downloadPdfResponse(response, `${booking.booking_code || 'booking'}-invoice.pdf`);
+      toast.success('Booking invoice downloaded');
+    } catch (error) {
+      handleApiError(error, 'Unable to generate booking invoice');
+    } finally {
+      setInvoiceDownloading(false);
+    }
   };
 
   const downloadVoucher = async (voucherType) => {
@@ -481,10 +500,19 @@ const BookingDetails = () => {
               </section>
               )}
               {activeStep === 3 && (
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-                <div className="mb-4 flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white">04</span><div><h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Guests & payment</h2><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Passenger counts and booking totals.</p></div></div>
-                <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3"><BookingField label="Adults" value={booking.adult_count ?? 0} /><BookingField label="Children" value={booking.child_count ?? 0} /><BookingField label="Seniors" value={booking.senior_count ?? 0} /><BookingField label="Subtotal" value={formatAmount(booking.subtotal)} /><BookingField label="Discount" value={formatAmount(booking.discount_amount)} /><BookingField label="Gross profit" value={formatAmount(booking.gross_profit)} /></dl>
-              </section>
+              <div className="space-y-5">
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div className="mb-4 flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white">04</span><div><h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Guests & payment</h2><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Passenger counts, booking totals and payment history.</p></div></div>
+                  <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3"><BookingField label="Adults" value={booking.adult_count ?? 0} /><BookingField label="Children" value={booking.child_count ?? 0} /><BookingField label="Seniors" value={booking.senior_count ?? 0} /><BookingField label="Total amount" value={formatAmount(booking.total_amount)} /><BookingField label="Paid amount" value={formatAmount(booking.paid_amount)} /><BookingField label="Due amount" value={formatAmount(booking.due_amount)} /><BookingField label="Subtotal" value={formatAmount(booking.subtotal)} /><BookingField label="Discount" value={formatAmount(booking.discount_amount)} /><BookingField label="Gross profit" value={formatAmount(booking.gross_profit)} /></dl>
+                </section>
+                <BookingPaymentHistory
+                  key={bookingId}
+                  bookingId={bookingId}
+                  onRefreshBooking={loadBooking}
+                  onDownloadInvoice={downloadInvoice}
+                  invoiceDownloading={invoiceDownloading}
+                />
+              </div>
               )}
               {activeStep === 4 && (
               <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
