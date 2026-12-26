@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Clock3, Eye, FileText, GripVertical, ImagePlus, Layers3, Maximize2, Minimize2, Monitor, Palette, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
+  AlertCircle, ArrowDown, ArrowUp, Check, CheckCircle2, ChevronDown, Clock3, Eye, FileText, GripVertical, ImagePlus, Layers3, Maximize2, Minimize2, Monitor, Palette, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiCall, uploadFile } from "../utils/apiCall";
@@ -9,6 +9,8 @@ import SelectField from "../component/common/SelectField";
 import Modal from "../component/common/Modal";
 
 const API_ROOT = "/api/v1/admin/home-page";
+const LOCAL_CLIENT_PREVIEW_BASE = "http://localhost:3001";
+const LOCAL_DEVELOPMENT_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const DEFAULT_HOME_PAGE_LOGO = "https://gantabyaa.com/gantabyaa-transparent-192.png";
 const DEFAULT_HOME_PAGE_FAVICON = "https://gantabyaa.com/favicon.ico";
 const JOURNEY_MEDIA_SECTION_TYPE = {
@@ -162,6 +164,18 @@ function updateAtPath(value, path, nextValue) {
     ...(value || {}),
     [key]: updateAtPath(value?.[key], remaining, nextValue),
   };
+}
+
+export function resolveClientPreviewBase(configuredBase, hostname, nodeEnv) {
+  if (nodeEnv !== "development" || !LOCAL_DEVELOPMENT_HOSTS.has(hostname)) {
+    return configuredBase;
+  }
+  if (!configuredBase) return LOCAL_CLIENT_PREVIEW_BASE;
+
+  const configuredHostname = new URL(configuredBase).hostname;
+  return LOCAL_DEVELOPMENT_HOSTS.has(configuredHostname)
+    ? configuredBase
+    : LOCAL_CLIENT_PREVIEW_BASE;
 }
 
 async function requestData(path, method = "GET", body = null, options = {}) {
@@ -448,7 +462,11 @@ export default function HomePageEditor() {
     if (rowVersion === undefined || rowVersion === null) {
       throw new Error("The draft must be loaded before creating a preview.");
     }
-    const clientBase = process.env.REACT_APP_CLIENT_BASE;
+    const clientBase = resolveClientPreviewBase(
+      process.env.REACT_APP_CLIENT_BASE,
+      window.location.hostname,
+      process.env.NODE_ENV,
+    );
     if (!clientBase) throw new Error("Set REACT_APP_CLIENT_BASE in the admin app environment to enable previews.");
     const result = await requestData("/preview-token", "POST", { rowVersion });
     const base = clientBase.replace(/\/+$/, "");
@@ -994,7 +1012,19 @@ export default function HomePageEditor() {
                         </span>
                       </button>
                       <label className={`flex shrink-0 cursor-pointer items-center gap-1 rounded px-1 py-1 text-[11px] font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
-                        <input type="checkbox" checked={section.enabled} onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))} aria-label={`Enable ${definition?.label || section.type}`} className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <input
+                          type="checkbox"
+                          checked={section.enabled}
+                          onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))}
+                          aria-label={`Enable ${definition?.label || section.type}`}
+                          className="peer sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`grid h-4 w-4 place-items-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 ${section.enabled ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-800"}`}
+                        >
+                          {section.enabled && <Check size={10} strokeWidth={3} />}
+                        </span>
                         {section.enabled ? "On" : "Off"}
                       </label>
                       <div className="flex shrink-0 items-center gap-0.5 border-l border-gray-200 pl-1 dark:border-gray-700">
@@ -1118,38 +1148,7 @@ export default function HomePageEditor() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold text-gray-800 dark:text-white">Version history</h2>
                 <div className="flex items-center gap-1">
-                  {isAdmin && selectingVersions ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedVersionIds(
-                          allArchivedVersionsSelected ? [] : archivedVersionIds,
-                        )}
-                        disabled={!archivedVersionIds.length}
-                        className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                      >
-                        {allArchivedVersionsSelected ? "Deselect all" : "Select all"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={confirmDeleteSelectedVersions}
-                        disabled={!selectedVersionIds.length}
-                        className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <Trash2 size={14} /> Delete selected ({selectedVersionIds.length})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectingVersions(false);
-                          setSelectedVersionIds([]);
-                        }}
-                        className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                      >
-                        Cancel selection
-                      </button>
-                    </>
-                  ) : isAdmin && versions.some((version) => version.status === "archived") ? (
+                  {isAdmin && !selectingVersions && archivedVersionIds.length > 0 ? (
                     <button
                       type="button"
                       onClick={() => setSelectingVersions(true)}
@@ -1161,21 +1160,64 @@ export default function HomePageEditor() {
                   <button type="button" onClick={() => loadVersions().catch((loadError) => setError({ message: loadError.message, details: loadError.details }))} className="rounded p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Refresh version history"><RefreshCw size={16} /></button>
                 </div>
               </div>
+              {isAdmin && selectingVersions && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVersionIds(
+                      allArchivedVersionsSelected ? [] : archivedVersionIds,
+                    )}
+                    disabled={!archivedVersionIds.length}
+                    className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-lg border border-gray-300 px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                  >
+                    {allArchivedVersionsSelected ? "Deselect all" : "Select all"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectingVersions(false);
+                      setSelectedVersionIds([]);
+                    }}
+                    className="w-full whitespace-nowrap rounded-lg border border-gray-300 px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                  >
+                    Cancel selection
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmDeleteSelectedVersions}
+                    disabled={!selectedVersionIds.length}
+                    aria-label={`Delete ${selectedVersionIds.length} selected version${selectedVersionIds.length === 1 ? "" : "s"}`}
+                    className="col-span-2 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Trash2 size={14} />
+                    <span>Delete selected</span>
+                    <span className="rounded-full bg-white/20 px-1.5 py-0.5">{selectedVersionIds.length}</span>
+                  </button>
+                </div>
+              )}
               {versions.filter((version) => version.status !== "draft").map((version) => (
                 <div key={version.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
                   <div className="flex min-w-0 items-start gap-2">
                     {isAdmin && selectingVersions && version.status === "archived" && (
-                      <input
-                        type="checkbox"
-                        checked={selectedVersionIds.includes(version.id)}
-                        onChange={(event) => setSelectedVersionIds((current) => (
-                          event.target.checked
-                            ? [...current, version.id]
-                            : current.filter((versionId) => versionId !== version.id)
-                        ))}
-                        aria-label={`Select archived version ${version.id}`}
-                        className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
+                      <label className="mt-0.5 grid h-6 w-6 shrink-0 cursor-pointer place-items-center">
+                        <input
+                          type="checkbox"
+                          checked={selectedVersionIds.includes(version.id)}
+                          onChange={(event) => setSelectedVersionIds((current) => (
+                            event.target.checked
+                              ? [...current, version.id]
+                              : current.filter((versionId) => versionId !== version.id)
+                          ))}
+                          aria-label={`Select archived version ${version.id}`}
+                          className="peer sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`grid h-5 w-5 place-items-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 ${selectedVersionIds.includes(version.id) ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-800"}`}
+                        >
+                          {selectedVersionIds.includes(version.id) && <Check size={12} strokeWidth={3} />}
+                        </span>
+                      </label>
                     )}
                     <div>
                       <p className="text-sm font-semibold capitalize text-gray-800 dark:text-white">{version.status} version</p>

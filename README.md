@@ -83,6 +83,12 @@ images are uploaded through the authenticated
 `/api/v1/admin/home-page/media` endpoint, which applies the backend scanner,
 validation, and rate limits.
 
+For local admin development, run `GantabyaWeb` on port `3001` (PowerShell:
+`$env:PORT = "3001"; $env:REACT_APP_API_BASE = "http://localhost:3001"; npm start`).
+The local API base keeps browser requests same-origin and uses the CRA
+dev-server proxy. The editor automatically targets that client when opened on
+localhost, avoiding the production site's frame policy blocking local previews.
+
 Copy `.env.example` to a local `.env.local` and replace its placeholder values
 before starting the development server. Never commit populated environment
 files.

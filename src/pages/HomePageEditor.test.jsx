@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import HomePageEditor from "./HomePageEditor";
+import HomePageEditor, { resolveClientPreviewBase } from "./HomePageEditor";
 import { apiCall, uploadFile } from "../utils/apiCall";
 
 jest.mock("../context/AuthContext", () => ({
@@ -137,6 +137,15 @@ describe("HomePageEditor", () => {
     jest.clearAllMocks();
   });
 
+  it("uses the local client app for local development previews", () => {
+    expect(resolveClientPreviewBase("https://gantabyaa.com", "localhost", "development"))
+      .toBe("http://localhost:3001");
+    expect(resolveClientPreviewBase("http://localhost:3002", "localhost", "development"))
+      .toBe("http://localhost:3002");
+    expect(resolveClientPreviewBase("https://gantabyaa.com", "admin.gantabyaa.com", "production"))
+      .toBe("https://gantabyaa.com");
+  });
+
   it("opens a draft preview automatically after loading the editor", async () => {
     render(<HomePageEditor />);
 
@@ -174,6 +183,11 @@ describe("HomePageEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add section" }));
     expect(await screen.findByText("Visible on the home page · hero")).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Link" })).toBeTruthy();
+
+    const enabledCheckbox = screen.getByRole("checkbox", { name: "Enable Hero and tour search" });
+    fireEvent.click(enabledCheckbox);
+    expect(screen.getByText("Hidden from the home page · hero")).toBeTruthy();
+    fireEvent.click(enabledCheckbox);
 
     const search = screen.getByRole("searchbox", { name: "Search sections" });
     fireEvent.change(search, { target: { value: "not-a-section" } });
@@ -360,13 +374,13 @@ describe("HomePageEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select all" }));
     expect(firstArchivedCheckbox.checked).toBe(true);
     expect(screen.getByRole("checkbox", { name: "Select archived version version-3" }).checked).toBe(true);
-    expect(screen.getByRole("button", { name: "Delete selected (2)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete 2 selected versions" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Deselect all" }));
     expect(firstArchivedCheckbox.checked).toBe(false);
     expect(screen.getByRole("checkbox", { name: "Select archived version version-3" }).checked).toBe(false);
 
     fireEvent.click(firstArchivedCheckbox);
-    fireEvent.click(screen.getByRole("button", { name: "Delete selected (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete 1 selected version" }));
 
     expect(await screen.findByRole("dialog", { name: "Delete selected versions?" })).toBeTruthy();
     expect(screen.getByText(/Permanently delete the 1 selected archived version/)).toBeTruthy();
@@ -382,7 +396,7 @@ describe("HomePageEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete selected versions?" })).toBeNull());
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete selected (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete 1 selected version" }));
     fireEvent.click(await screen.findByRole("button", { name: "Delete 1 version(s)" }));
     await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
       "/api/v1/admin/home-page/versions",
