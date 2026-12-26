@@ -9,6 +9,8 @@ import Modal from '../component/common/Modal';
 import Pagination from '../component/common/PaginationComponent';
 import SelectField from '../component/common/SelectField';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import { downloadPdfResponse } from '../utils/downloadPdf';
+import { useAuth } from '../context/AuthContext';
 
 const inputClass = 'w-full h-[42px] rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
 const today = new Date().toISOString().slice(0, 10);
@@ -21,11 +23,23 @@ const getCurrentMonthRange = () => {
   const end_date = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
   return { start_date, end_date };
 };
-const emptyFilters = { transaction_type: '', category: '', status: '', booking_id: '', customer_id: '', vendor_id: '', start_date: '', end_date: '', search: '', payment_method: '' };
-const emptyTransaction = { transaction_type: 'INCOME', category: '', amount: '', description: '', transaction_date: today, payment_method: '', booking_id: '', customer_id: '', vendor_id: '', status: 'PENDING' };
+const emptyFilters = { transaction_type: '', category: '', status: '', approval_status: '', booking_id: '', customer_id: '', vendor_id: '', start_date: '', end_date: '', search: '', payment_method: '' };
+const emptyTransaction = { transaction_type: 'INCOME', category: 'BOOKING_PAYMENT', expense_type: 'OFFICE_EXPENDITURE', amount: '', description: '', transaction_date: today, payment_method: '', booking_id: '', customer_id: '', vendor_id: '', hotel_id: '', vehicle_id: '', status: 'COMPLETED' };
 const periodOptions = [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }];
 const transactionTypeOptions = [{ value: '', label: 'All types' }, { value: 'INCOME', label: 'Income' }, { value: 'EXPENSE', label: 'Expense' }];
-const transactionDirectionOptions = transactionTypeOptions.filter(option => option.value);
+const incomeCategoryOptions = [
+  { value: 'BOOKING_PAYMENT', label: 'Booking payment' },
+  { value: 'REFERRAL_REWARD', label: 'Referral reward' },
+  { value: 'REFERRAL_INCOME', label: 'Referral income' },
+  { value: 'WALLET_CREDIT', label: 'Wallet credit' },
+];
+const expenseTypeOptions = [
+  { value: 'VENDOR_PAYMENT', label: 'Vendor payment' },
+  { value: 'HOTEL', label: 'Hotel expense' },
+  { value: 'VEHICLE', label: 'Vehicle expense' },
+  { value: 'OFFICE_EXPENDITURE', label: 'Office expenditure' },
+  { value: 'OTHER', label: 'Other expense' },
+];
 
 const paymentMethodOptions = [
   { value: 'WALLET', label: 'Wallet' },
@@ -56,6 +70,11 @@ const transactionEditStatusOptions = [
 const transactionStatusOptions = [
   { value: '', label: 'All statuses' },
   ...transactionEditStatusOptions,
+];
+const approvalFilterOptions = [
+  { value: '', label: 'All approval states' },
+  { value: 'PENDING', label: 'Pending admin approval' },
+  { value: 'APPROVED', label: 'Approved' },
 ];
 
 const views = [
@@ -97,6 +116,8 @@ const statusClass = status => {
 };
 
 const FinancialManagement = () => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [activeView, setActiveView] = useState('transactions');
   const [transactions, setTransactions] = useState([]);
   const [loadingTransactions, setLoadingTransactions] = useState(false);
@@ -112,17 +133,21 @@ const FinancialManagement = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [totalItems, setTotalItems] = useState(0);
-  const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
+  const [transactionModalType, setTransactionModalType] = useState(null);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [transactionForm, setTransactionForm] = useState(emptyTransaction);
   const [savingTransaction, setSavingTransaction] = useState(false);
   const [bookingOptions, setBookingOptions] = useState([]);
   const [customerOptions, setCustomerOptions] = useState([]);
   const [vendorOptions, setVendorOptions] = useState([]);
+  const [hotelOptions, setHotelOptions] = useState([]);
+  const [vehicleOptions, setVehicleOptions] = useState([]);
   const [loadingReferences, setLoadingReferences] = useState(false);
   const [referencesLoaded, setReferencesLoaded] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [approvingTransactionId, setApprovingTransactionId] = useState(null);
+  const [downloadingVoucherId, setDownloadingVoucherId] = useState(null);
 
   const [period, setPeriod] = useState('monthly');
   const [reportType, setReportType] = useState('income');
@@ -211,6 +236,8 @@ const FinancialManagement = () => {
         '/api/v1/admin/bookings?page=1&page_size=100',
         '/api/v1/admin/customers?page=1&page_size=100',
         '/api/v1/admin/vendors?page=1&page_size=100',
+        '/api/v1/admin/hotels?page=1&page_size=100',
+        '/api/v1/admin/vehicles?page=1&page_size=100',
       ];
       const responses = await Promise.all(endpoints.map(endpoint => apiCall(endpoint, 'GET')));
       const payloads = await Promise.all(responses.map(response => response.json().catch(() => ({}))));
@@ -219,7 +246,7 @@ const FinancialManagement = () => {
         throw new Error(payloads[failedIndex]?.message || payloads[failedIndex]?.detail || 'Unable to load reference options');
       }
 
-      const [bookings, customers, vendors] = payloads.map(getRows);
+      const [bookings, customers, vendors, hotels, vehicles] = payloads.map(getRows);
       setBookingOptions(bookings.map(booking => ({
         value: booking.id,
         label: [booking.booking_code || booking.code, booking.customer_name || booking.customer?.name, booking.travel_date ? formatDate(booking.travel_date) : null].filter(Boolean).join(' · ') || 'Booking',
@@ -233,26 +260,39 @@ const FinancialManagement = () => {
         value: vendor.id,
         label: [vendor.company_name || vendor.name || vendor.vendor_name || 'Vendor', vendor.vendor_code || vendor.code, vendor.email].filter(Boolean).join(' · '),
       })).filter(option => option.value));
+      setHotelOptions(hotels.map(hotel => ({
+        value: hotel.id,
+        label: [hotel.name || 'Hotel', hotel.category, hotel.address].filter(Boolean).join(' · '),
+      })).filter(option => option.value));
+      setVehicleOptions(vehicles.map(vehicle => ({
+        value: vehicle.id,
+        label: [vehicle.name || 'Vehicle', vehicle.vehicle_type, vehicle.registration_number].filter(Boolean).join(' · '),
+      })).filter(option => option.value));
       setReferencesLoaded(true);
     } catch (error) {
-      handleApiError(error, 'Unable to load booking, customer, and vendor options');
+      handleApiError(error, 'Unable to load booking, customer, vendor, hotel, and vehicle options');
     } finally {
       setLoadingReferences(false);
     }
   }, [referencesLoaded, loadingReferences]);
 
-  const openCreateTransaction = () => {
+  const openCreateTransaction = transactionType => {
     setEditingTransaction(null);
-    setTransactionForm({ ...emptyTransaction, transaction_date: today });
+    setTransactionForm({
+      ...emptyTransaction,
+      transaction_type: transactionType,
+      transaction_date: today,
+    });
     loadReferenceOptions();
-    setIsTransactionModalOpen(true);
+    setTransactionModalType(transactionType);
   };
 
   const openEditTransaction = transaction => {
     setEditingTransaction(transaction);
     setTransactionForm({
       transaction_type: transaction.transaction_type || 'INCOME',
-      category: transaction.category || '',
+      category: transaction.category || 'BOOKING_PAYMENT',
+      expense_type: transaction.expense_type || 'OFFICE_EXPENDITURE',
       amount: transaction.amount ?? '',
       description: transaction.description || '',
       transaction_date: String(transaction.transaction_date || transaction.date || today).slice(0, 10),
@@ -260,29 +300,54 @@ const FinancialManagement = () => {
       booking_id: transaction.booking_id || '',
       customer_id: transaction.customer_id || '',
       vendor_id: transaction.vendor_id || '',
+      hotel_id: transaction.hotel_id || '',
+      vehicle_id: transaction.vehicle_id || '',
       status: transaction.status || '',
     });
     loadReferenceOptions();
-    setIsTransactionModalOpen(true);
+    setTransactionModalType(transaction.transaction_type || 'INCOME');
   };
 
   const saveTransaction = async event => {
     event.preventDefault();
+    if (transactionForm.transaction_type === 'INCOME' && !transactionForm.category) {
+      toast.error('Select a transaction category');
+      return;
+    }
+    if (transactionForm.transaction_type === 'EXPENSE') {
+      if (transactionForm.expense_type === 'VENDOR_PAYMENT' && !transactionForm.vendor_id) {
+        toast.error('Select a vendor for this expense');
+        return;
+      }
+      if (transactionForm.expense_type === 'HOTEL' && !transactionForm.hotel_id) {
+        toast.error('Select a hotel for this expense');
+        return;
+      }
+      if (transactionForm.expense_type === 'VEHICLE' && !transactionForm.vehicle_id) {
+        toast.error('Select a vehicle for this expense');
+        return;
+      }
+    }
     setSavingTransaction(true);
+    const transactionType = transactionForm.transaction_type;
+    const expenseType = transactionForm.expense_type;
     const body = {
-      transaction_type: transactionForm.transaction_type,
-      category: transactionForm.category.trim(),
+      transaction_type: transactionType,
+      category: transactionType === 'EXPENSE'
+        ? expenseType === 'VENDOR_PAYMENT' ? 'VENDOR_PAYMENT' : 'ADJUSTMENT'
+        : transactionForm.category,
       amount: Number(transactionForm.amount),
       description: transactionForm.description.trim(),
       transaction_date: transactionForm.transaction_date,
+      status: transactionForm.status || 'COMPLETED',
       payment_method: transactionForm.payment_method ? String(transactionForm.payment_method).trim() : null,
       booking_id: transactionForm.booking_id ? String(transactionForm.booking_id).trim() : null,
       customer_id: transactionForm.customer_id ? String(transactionForm.customer_id).trim() : null,
       vendor_id: transactionForm.vendor_id ? String(transactionForm.vendor_id).trim() : null,
+      expense_type: transactionType === 'EXPENSE' ? expenseType : null,
+      hotel_id: transactionType === 'EXPENSE' && transactionForm.hotel_id ? transactionForm.hotel_id : null,
+      vehicle_id: transactionType === 'EXPENSE' && transactionForm.vehicle_id ? transactionForm.vehicle_id : null,
     };
-    if (editingTransaction) {
-      body.status = transactionForm.status || null;
-    }
     try {
       const endpoint = editingTransaction
         ? `/api/v1/admin/financial/transactions/${editingTransaction.id}`
@@ -291,7 +356,7 @@ const FinancialManagement = () => {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload?.message || payload?.detail || `Unable to ${editingTransaction ? 'update' : 'create'} transaction`);
       toast.success(payload?.message || `Transaction ${editingTransaction ? 'updated' : 'created'} successfully`);
-      setIsTransactionModalOpen(false);
+      setTransactionModalType(null);
       await loadTransactions(currentPage, pageSize);
     } catch (error) {
       handleApiError(error, `Unable to ${editingTransaction ? 'update' : 'create'} transaction`);
@@ -314,6 +379,44 @@ const FinancialManagement = () => {
       handleApiError(error, 'Unable to delete transaction');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const approveExpense = async transaction => {
+    setApprovingTransactionId(transaction.id);
+    try {
+      const response = await apiCall(
+        `/api/v1/admin/financial/transactions/${transaction.id}/approve`,
+        'POST',
+      );
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload?.message || payload?.detail || 'Unable to approve expense');
+      toast.success(payload?.message || 'Expense approved');
+      await loadTransactions(currentPage, pageSize);
+    } catch (error) {
+      handleApiError(error, 'Unable to approve expense');
+    } finally {
+      setApprovingTransactionId(null);
+    }
+  };
+
+  const downloadVoucher = async transaction => {
+    setDownloadingVoucherId(transaction.id);
+    try {
+      const response = await apiCall(
+        `/api/v1/admin/financial/transactions/${transaction.id}/voucher.pdf`,
+        'GET',
+      );
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload?.message || payload?.detail || 'Unable to download voucher');
+      }
+      await downloadPdfResponse(response, `${transaction.transaction_code || 'financial'}-voucher.pdf`);
+      toast.success('Voucher downloaded');
+    } catch (error) {
+      handleApiError(error, 'Unable to download voucher');
+    } finally {
+      setDownloadingVoucherId(null);
     }
   };
 
@@ -532,6 +635,186 @@ const FinancialManagement = () => {
 
   const activeFilterCount = Object.entries(filters).filter(([key, value]) => key !== 'search' && Boolean(value)).length;
 
+  const renderTransactionForm = (transactionType, formId) => {
+    const isExpense = transactionType === 'EXPENSE';
+    return (
+      <form id={formId} onSubmit={saveTransaction} className="grid gap-4 p-1 sm:grid-cols-2">
+        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          {isExpense ? 'Expense type' : 'Income category'}
+          <SelectField
+            required
+            options={isExpense ? expenseTypeOptions : incomeCategoryOptions}
+            value={(isExpense ? expenseTypeOptions : incomeCategoryOptions).find(option => (
+              option.value === (isExpense ? transactionForm.expense_type : transactionForm.category)
+            )) || null}
+            onChange={option => setTransactionForm(current => ({
+              ...current,
+              [isExpense ? 'expense_type' : 'category']: option?.value || '',
+            }))}
+            isSearchable={false}
+            className="mt-1"
+            menuPlacement="auto"
+            classNamePrefix="react-select"
+          />
+        </label>
+        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          Amount
+          <input
+            required
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={transactionForm.amount}
+            onChange={event => setTransactionForm(current => ({ ...current, amount: event.target.value }))}
+            className={`${inputClass} mt-1`}
+          />
+        </label>
+        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          Transaction date
+          <input
+            required
+            type="date"
+            value={transactionForm.transaction_date}
+            onChange={event => setTransactionForm(current => ({ ...current, transaction_date: event.target.value }))}
+            className={`${inputClass} mt-1`}
+          />
+        </label>
+        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          Payment method
+          <SelectField
+            options={paymentMethodOptions}
+            value={paymentMethodOptions.find(option => option.value === transactionForm.payment_method) || null}
+            onChange={option => setTransactionForm(current => ({ ...current, payment_method: option?.value || '' }))}
+            isSearchable
+            isClearable
+            placeholder="Select payment method..."
+            className="mt-1"
+            menuPlacement="auto"
+            classNamePrefix="react-select"
+          />
+        </label>
+        {editingTransaction && (
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Transaction status
+            <SelectField
+              options={transactionEditStatusOptions}
+              value={transactionEditStatusOptions.find(option => option.value === transactionForm.status) || null}
+              onChange={option => setTransactionForm(current => ({ ...current, status: option?.value || '' }))}
+              isSearchable={false}
+              className="mt-1"
+              menuPlacement="auto"
+              classNamePrefix="react-select"
+            />
+          </label>
+        )}
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Booking</label>
+          <SelectField
+            options={bookingOptions}
+            value={bookingOptions.find(option => option.value === transactionForm.booking_id)
+              || (transactionForm.booking_id ? { value: transactionForm.booking_id, label: editingTransaction?.booking_code || 'Selected booking' } : null)}
+            onChange={option => setTransactionForm(current => ({
+              ...current,
+              booking_id: option?.value || '',
+              customer_id: option?.raw?.customer_id || option?.raw?.customer?.id || current.customer_id,
+            }))}
+            isSearchable
+            isClearable
+            isLoading={loadingReferences}
+            placeholder="Search bookings..."
+            noOptionsMessage={() => loadingReferences ? 'Loading bookings...' : 'No bookings found'}
+            menuPlacement="auto"
+            classNamePrefix="react-select"
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Customer</label>
+          <SelectField
+            options={customerOptions}
+            value={customerOptions.find(option => option.value === transactionForm.customer_id)
+              || (transactionForm.customer_id ? { value: transactionForm.customer_id, label: 'Selected customer' } : null)}
+            onChange={option => setTransactionForm(current => ({ ...current, customer_id: option?.value || '' }))}
+            isSearchable
+            isClearable
+            isLoading={loadingReferences}
+            placeholder="Search customers..."
+            noOptionsMessage={() => loadingReferences ? 'Loading customers...' : 'No customers found'}
+            menuPlacement="auto"
+            classNamePrefix="react-select"
+          />
+        </div>
+        {isExpense && (
+          <>
+            <div>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Vendor (optional)</label>
+              <SelectField
+                options={vendorOptions}
+                value={vendorOptions.find(option => option.value === transactionForm.vendor_id)
+                  || (transactionForm.vendor_id ? { value: transactionForm.vendor_id, label: editingTransaction?.vendor_name || 'Selected vendor' } : null)}
+                onChange={option => setTransactionForm(current => ({ ...current, vendor_id: option?.value || '' }))}
+                isSearchable
+                isClearable
+                isLoading={loadingReferences}
+                placeholder="Search vendors..."
+                noOptionsMessage={() => loadingReferences ? 'Loading vendors...' : 'No vendors found'}
+                menuPlacement="auto"
+                classNamePrefix="react-select"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Hotel (optional)</label>
+              <SelectField
+                options={hotelOptions}
+                value={hotelOptions.find(option => option.value === transactionForm.hotel_id)
+                  || (transactionForm.hotel_id ? { value: transactionForm.hotel_id, label: editingTransaction?.hotel_name || 'Selected hotel' } : null)}
+                onChange={option => setTransactionForm(current => ({ ...current, hotel_id: option?.value || '' }))}
+                isSearchable
+                isClearable
+                isLoading={loadingReferences}
+                placeholder="Search hotels..."
+                noOptionsMessage={() => loadingReferences ? 'Loading hotels...' : 'No hotels found'}
+                menuPlacement="auto"
+                classNamePrefix="react-select"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Vehicle (optional)</label>
+              <SelectField
+                options={vehicleOptions}
+                value={vehicleOptions.find(option => option.value === transactionForm.vehicle_id)
+                  || (transactionForm.vehicle_id ? { value: transactionForm.vehicle_id, label: editingTransaction?.vehicle_name || 'Selected vehicle' } : null)}
+                onChange={option => setTransactionForm(current => ({ ...current, vehicle_id: option?.value || '' }))}
+                isSearchable
+                isClearable
+                isLoading={loadingReferences}
+                placeholder="Search vehicles..."
+                noOptionsMessage={() => loadingReferences ? 'Loading vehicles...' : 'No vehicles found'}
+                menuPlacement="auto"
+                classNamePrefix="react-select"
+              />
+            </div>
+          </>
+        )}
+        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">
+          Description
+          <textarea
+            required
+            rows={3}
+            value={transactionForm.description}
+            onChange={event => setTransactionForm(current => ({ ...current, description: event.target.value }))}
+            className="mt-1 w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            placeholder={isExpense ? 'e.g. Tea and office supplies' : 'Describe the income'}
+          />
+        </label>
+        {isExpense && (
+          <p className="sm:col-span-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+            New expenses require admin approval. Staff cannot edit or delete an expense after it is approved.
+          </p>
+        )}
+      </form>
+    );
+  };
+
   const metrics = statistics ? [
     { key: 'total_income', label: 'Total income', icon: ArrowDownLeft, color: 'emerald' },
     { key: 'total_expenses', label: 'Total expenses', icon: ArrowUpRight, color: 'rose' },
@@ -566,14 +849,24 @@ const FinancialManagement = () => {
             </button>
           )}
           {activeView === 'transactions' && (
-            <button
-              type="button"
-              onClick={openCreateTransaction}
-              className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white hover:bg-cyan-700"
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">New transaction</span>
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => openCreateTransaction('INCOME')}
+                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                <Plus className="h-4 w-4" />
+                <span>New income</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openCreateTransaction('EXPENSE')}
+                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700"
+              >
+                <Plus className="h-4 w-4" />
+                <span>New expense</span>
+              </button>
+            </div>
           )}
           {activeView === 'outstanding' && (
             <button
@@ -796,7 +1089,84 @@ const FinancialManagement = () => {
           <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
             {loadingTransactions ? <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-gray-500"><RefreshCw className="h-4 w-4 animate-spin" />Loading transactions...</div> : transactions.length === 0 ? <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center"><Wallet className="h-9 w-9 text-gray-300" /><p className="text-sm font-semibold text-gray-700 dark:text-gray-200">No transactions found</p><p className="text-xs text-gray-500">Adjust filters or add a financial transaction.</p></div> : <div className="overflow-x-auto"><ManagementTable><table className="min-w-full text-left text-sm">
               <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-800/70 dark:text-gray-400"><tr><th className="px-4 py-3">Transaction</th><th className="px-4 py-3">Type / Category</th><th className="px-4 py-3">Related record</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">{transactions.map((transaction, index) => <tr key={transaction.id || index} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/40"><td className="max-w-xs px-4 py-3"><p className="truncate font-semibold text-gray-900 dark:text-white">{transaction.description || transaction.reference_number || `Transaction ${index + 1}`}</p><p className="mt-0.5 truncate font-mono text-[10px] text-gray-400">{transaction.transaction_code || transaction.reference_number || '—'}</p></td><td className="px-4 py-3"><p className="font-medium text-gray-800 dark:text-gray-200">{prettyLabel(transaction.transaction_type || 'Transaction')}</p><p className="text-xs text-gray-500">{prettyLabel(transaction.category || 'Uncategorized')}</p></td><td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">{transaction.booking_code || transaction.vendor_name || transaction.customer_name || '—'}</td><td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500 dark:text-gray-400">{formatDate(transaction.transaction_date || transaction.created_at)}</td><td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900 dark:text-white">{formatAmount(transaction.amount, transaction.currency)}</td><td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(transaction.status)}`}>{prettyLabel(transaction.status || 'Unknown')}</span></td><td className="px-4 py-3 text-right"><ActionMenu menuId={`financial-${transaction.id || index}`} actions={[{ label: 'Edit transaction', icon: <Pencil className="h-4 w-4 text-blue-600" />, onClick: () => openEditTransaction(transaction) }, { label: 'Delete transaction', icon: <Trash2 className="h-4 w-4 text-rose-600" />, onClick: () => setDeleteTarget(transaction), className: 'text-rose-600 dark:text-rose-400' }]} /></td></tr>)}</tbody>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {transactions.map((transaction, index) => {
+                  const isExpense = transaction.transaction_type === 'EXPENSE';
+                  const isApprovedExpense = isExpense && transaction.expense_approval_status !== 'PENDING';
+                  const canManage = isAdmin || !isApprovedExpense;
+                  const actions = [{
+                    label: downloadingVoucherId === transaction.id ? 'Downloading voucher...' : 'Download voucher',
+                    icon: <Download className="h-4 w-4 text-cyan-600" />,
+                    onClick: () => downloadVoucher(transaction),
+                  }];
+                  if (isAdmin && isExpense && transaction.expense_approval_status === 'PENDING') {
+                    actions.push({
+                      label: approvingTransactionId === transaction.id ? 'Approving expense...' : 'Approve expense',
+                      icon: <Wallet className="h-4 w-4 text-emerald-600" />,
+                      onClick: () => approveExpense(transaction),
+                    });
+                  }
+                  if (canManage) {
+                    actions.push(
+                      {
+                        label: 'Edit transaction',
+                        icon: <Pencil className="h-4 w-4 text-blue-600" />,
+                        onClick: () => openEditTransaction(transaction),
+                      },
+                      {
+                        label: 'Delete transaction',
+                        icon: <Trash2 className="h-4 w-4 text-rose-600" />,
+                        onClick: () => setDeleteTarget(transaction),
+                        className: 'text-rose-600 dark:text-rose-400',
+                      },
+                    );
+                  }
+                  return (
+                    <tr key={transaction.id || index} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/40">
+                      <td className="max-w-xs px-4 py-3">
+                        <p className="truncate font-semibold text-gray-900 dark:text-white">
+                          {transaction.description || transaction.reference_number || `Transaction ${index + 1}`}
+                        </p>
+                        <p className="mt-0.5 truncate font-mono text-[10px] text-gray-400">
+                          {transaction.transaction_code || transaction.reference_number || '—'}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-medium text-gray-800 dark:text-gray-200">
+                          {prettyLabel(transaction.transaction_type || 'Transaction')}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {prettyLabel(transaction.expense_type || transaction.category || 'Uncategorized')}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
+                        {[transaction.booking_code, transaction.customer_name, transaction.vendor_name, transaction.hotel_name, transaction.vehicle_name].filter(Boolean).join(' · ') || '—'}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500 dark:text-gray-400">
+                        {formatDate(transaction.transaction_date || transaction.created_at)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900 dark:text-white">
+                        {formatAmount(transaction.amount, transaction.currency)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(transaction.status)}`}>
+                          {prettyLabel(transaction.status || 'Unknown')}
+                        </span>
+                        {isExpense && (
+                          <span className={`mt-1 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(transaction.expense_approval_status || 'APPROVED')}`}>
+                            {transaction.expense_approval_status
+                              ? `${prettyLabel(transaction.expense_approval_status)} approval`
+                              : 'Approved (legacy)'}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <ActionMenu menuId={`financial-${transaction.id || index}`} actions={actions} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
             </table></ManagementTable></div>}
           </section>
 
@@ -1056,6 +1426,7 @@ const FinancialManagement = () => {
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">Search<div className="relative mt-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" /><input autoFocus value={filterDraft.search} onChange={event => setFilterDraft({ ...filterDraft, search: event.target.value })} className={`${inputClass} pl-9`} placeholder="Search transactions" /></div></label>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Transaction type<SelectField options={transactionTypeOptions} value={transactionTypeOptions.find(option => option.value === filterDraft.transaction_type) || transactionTypeOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, transaction_type: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Status<SelectField options={transactionStatusOptions} value={transactionStatusOptions.find(option => option.value === filterDraft.status) || transactionStatusOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, status: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Expense approval<SelectField options={approvalFilterOptions} value={approvalFilterOptions.find(option => option.value === filterDraft.approval_status) || approvalFilterOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, approval_status: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Payment method<SelectField options={paymentMethodFilterOptions} value={paymentMethodFilterOptions.find(option => option.value === filterDraft.payment_method) || paymentMethodFilterOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, payment_method: option?.value || '' })} isSearchable className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Category<input value={filterDraft.category} onChange={event => setFilterDraft({ ...filterDraft, category: event.target.value })} className={`${inputClass} mt-1`} placeholder="Category" /></label>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Booking<SelectField options={bookingOptions} value={bookingOptions.find(option => option.value === filterDraft.booking_id) || (filterDraft.booking_id ? { value: filterDraft.booking_id, label: 'Selected booking' } : null)} onChange={option => setFilterDraft({ ...filterDraft, booking_id: option?.value || '' })} isSearchable isClearable isLoading={loadingReferences} className="mt-1" placeholder="Search bookings..." noOptionsMessage={() => loadingReferences ? 'Loading bookings...' : 'No bookings found'} menuPlacement="auto" classNamePrefix="react-select" /></label>
@@ -1068,59 +1439,43 @@ const FinancialManagement = () => {
         </form>
       </Modal>
 
-      <Modal isOpen={isTransactionModalOpen} onClose={() => !savingTransaction && setIsTransactionModalOpen(false)} title={editingTransaction ? 'Edit transaction' : 'New transaction'} icon={Wallet} size="lg" footer={<div className="flex justify-end gap-2"><button type="button" onClick={() => setIsTransactionModalOpen(false)} disabled={savingTransaction} className="inline-flex h-[42px] items-center justify-center rounded-xl border border-gray-300 px-4 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200">Cancel</button><button type="submit" form="financial-transaction-form" disabled={savingTransaction} className="inline-flex h-[42px] items-center justify-center rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white disabled:opacity-60">{savingTransaction ? 'Saving...' : editingTransaction ? 'Save changes' : 'Create transaction'}</button></div>}>
-        <form id="financial-transaction-form" onSubmit={saveTransaction} className="grid gap-4 p-1 sm:grid-cols-2">
-          <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Transaction type</label>
-            <SelectField
-              options={transactionDirectionOptions}
-              value={transactionDirectionOptions.find(option => option.value === transactionForm.transaction_type) || transactionDirectionOptions[0]}
-              onChange={option => setTransactionForm({ ...transactionForm, transaction_type: option?.value || 'INCOME' })}
-              isSearchable={false}
-              className="mt-1"
-              menuPlacement="auto"
-              classNamePrefix="react-select"
-            />
-          </div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Category<input required value={transactionForm.category} onChange={event => setTransactionForm({ ...transactionForm, category: event.target.value })} className={`${inputClass} mt-1`} placeholder="e.g. booking, refund, vendor payment" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Amount<input required type="number" min="0.01" step="0.01" value={transactionForm.amount} onChange={event => setTransactionForm({ ...transactionForm, amount: event.target.value })} className={`${inputClass} mt-1`} /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Transaction date<input required type="date" value={transactionForm.transaction_date} onChange={event => setTransactionForm({ ...transactionForm, transaction_date: event.target.value })} className={`${inputClass} mt-1`} /></label>
-          <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Payment method</label>
-            <SelectField
-              options={paymentMethodOptions}
-              value={paymentMethodOptions.find(option => option.value === transactionForm.payment_method) || (transactionForm.payment_method ? { value: transactionForm.payment_method, label: prettyLabel(transactionForm.payment_method) } : null)}
-              onChange={option => setTransactionForm({ ...transactionForm, payment_method: option?.value || '' })}
-              isSearchable
-              isClearable
-              placeholder="Select payment method..."
-              className="mt-1"
-              menuPlacement="auto"
-              classNamePrefix="react-select"
-            />
-          </div>
-          {editingTransaction && (
-            <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-              <SelectField
-                options={transactionEditStatusOptions}
-                value={transactionEditStatusOptions.find(option => option.value === transactionForm.status) || (transactionForm.status ? { value: transactionForm.status, label: prettyLabel(transactionForm.status) } : null)}
-                onChange={option => setTransactionForm({ ...transactionForm, status: option?.value || '' })}
-                isSearchable={false}
-                isClearable
-                placeholder="Select status..."
-                className="mt-1"
-                menuPlacement="auto"
-                classNamePrefix="react-select"
-              />
-            </div>
-          )}
-          <div><label className="text-sm font-medium text-gray-700 dark:text-gray-300">Booking</label><SelectField options={bookingOptions} value={bookingOptions.find(option => option.value === transactionForm.booking_id) || (transactionForm.booking_id ? { value: transactionForm.booking_id, label: editingTransaction?.booking_code || 'Selected booking' } : null)} onChange={option => setTransactionForm(current => ({ ...current, booking_id: option?.value || '', customer_id: option?.raw?.customer_id || option?.raw?.customer?.id || current.customer_id }))} isSearchable isClearable isLoading={loadingReferences} placeholder="Search bookings..." noOptionsMessage={() => loadingReferences ? 'Loading bookings...' : 'No bookings found'} menuPlacement="auto" classNamePrefix="react-select" /></div>
-          <div><label className="text-sm font-medium text-gray-700 dark:text-gray-300">Customer</label><SelectField options={customerOptions} value={customerOptions.find(option => option.value === transactionForm.customer_id) || (transactionForm.customer_id ? { value: transactionForm.customer_id, label: 'Selected customer' } : null)} onChange={option => setTransactionForm(current => ({ ...current, customer_id: option?.value || '' }))} isSearchable isClearable isLoading={loadingReferences} placeholder="Search customers..." noOptionsMessage={() => loadingReferences ? 'Loading customers...' : 'No customers found'} menuPlacement="auto" classNamePrefix="react-select" /></div>
-          <div><label className="text-sm font-medium text-gray-700 dark:text-gray-300">Vendor</label><SelectField options={vendorOptions} value={vendorOptions.find(option => option.value === transactionForm.vendor_id) || (transactionForm.vendor_id ? { value: transactionForm.vendor_id, label: editingTransaction?.vendor_name || 'Selected vendor' } : null)} onChange={option => setTransactionForm(current => ({ ...current, vendor_id: option?.value || '' }))} isSearchable isClearable isLoading={loadingReferences} placeholder="Search vendors..." noOptionsMessage={() => loadingReferences ? 'Loading vendors...' : 'No vendors found'} menuPlacement="auto" classNamePrefix="react-select" /></div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">Description<textarea required rows={3} value={transactionForm.description} onChange={event => setTransactionForm({ ...transactionForm, description: event.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" /></label>
-        </form>
-      </Modal>
+      {['INCOME', 'EXPENSE'].map(transactionType => {
+        const formId = `${transactionType.toLowerCase()}-transaction-form`;
+        const label = transactionType === 'INCOME' ? 'income' : 'expense';
+        const isOpen = transactionModalType === transactionType;
+        return (
+          <Modal
+            key={transactionType}
+            isOpen={isOpen}
+            onClose={() => !savingTransaction && setTransactionModalType(null)}
+            title={editingTransaction ? `Edit ${label} transaction` : `New ${label}`}
+            icon={Wallet}
+            size="lg"
+            footer={(
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTransactionModalType(null)}
+                  disabled={savingTransaction}
+                  className="inline-flex h-[42px] items-center justify-center rounded-xl border border-gray-300 px-4 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  form={formId}
+                  disabled={savingTransaction}
+                  className="inline-flex h-[42px] items-center justify-center rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  {savingTransaction ? 'Saving...' : editingTransaction ? 'Save changes' : `Create ${label}`}
+                </button>
+              </div>
+            )}
+          >
+            {renderTransactionForm(transactionType, formId)}
+          </Modal>
+        );
+      })}
       <ConfirmDeleteModal isOpen={Boolean(deleteTarget)} onClose={() => !deleting && setDeleteTarget(null)} onConfirm={removeTransaction} confirming={deleting} itemLabel={deleteTarget?.description || deleteTarget?.transaction_code || 'this transaction'} title="Delete transaction" message="This transaction and its associated ledger entries will be permanently deleted when permitted." />
     </div>
   );
