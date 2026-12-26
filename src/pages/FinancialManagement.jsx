@@ -853,7 +853,7 @@ const FinancialManagement = () => {
               <button
                 type="button"
                 onClick={() => openCreateTransaction('INCOME')}
-                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-700 shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:border-emerald-800 dark:bg-gray-800 dark:text-emerald-300 dark:hover:bg-emerald-900/30 dark:focus-visible:ring-offset-gray-900"
               >
                 <Plus className="h-4 w-4" />
                 <span>New income</span>
@@ -861,7 +861,7 @@ const FinancialManagement = () => {
               <button
                 type="button"
                 onClick={() => openCreateTransaction('EXPENSE')}
-                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700"
+                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 shadow-sm transition-colors hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:border-rose-800 dark:bg-gray-800 dark:text-rose-300 dark:hover:bg-rose-900/30 dark:focus-visible:ring-offset-gray-900"
               >
                 <Plus className="h-4 w-4" />
                 <span>New expense</span>
