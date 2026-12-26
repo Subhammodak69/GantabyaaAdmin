@@ -97,10 +97,10 @@ const Sidebar = ({
       <>
         <div
           className={`
-          fixed left-0 top-16 z-30 w-72 h-[calc(100vh-4rem)]
+          fixed left-0 top-16 z-30 w-72 h-[calc(100dvh-4rem)]
           bg-white dark:bg-gray-900 transform transition-transform duration-300 ease-out
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-          overflow-y-auto overflow-x-hidden shadow-2xl
+          overflow-y-auto overflow-x-hidden overscroll-contain shadow-2xl
         `}
         >
           <div className="p-4">
@@ -220,7 +220,7 @@ const Sidebar = ({
         fixed left-0 top-16 z-20 bg-white dark:bg-gray-900
         transition-all duration-300 ease-out
         ${isSidebarExpanded ? "w-64" : "w-16"}
-        h-[calc(100vh-4rem)]
+        h-[calc(100dvh-4rem)]
         shadow-lg dark:shadow-black/30 border-r border-gray-200 dark:border-gray-800
         overflow-y-auto overflow-x-hidden
       `}

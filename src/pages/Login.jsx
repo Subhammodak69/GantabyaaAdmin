@@ -193,7 +193,7 @@ const Login = () => {
         <div className="admin-showcase-grid" />
 
         <div className="relative z-10 flex items-center gap-3 admin-enter">
-          <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
+          <div className="grid h-12 w-12 place-items-center bg-white overflow-hidden rounded-2xl ring-1 ring-white/15 backdrop-blur">
             <img src="/gantabyaa-transparent.png" alt="" className="h-10 w-10 object-contain" />
           </div>
           <div>

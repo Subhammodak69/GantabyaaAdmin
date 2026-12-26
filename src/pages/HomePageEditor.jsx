@@ -1,16 +1,53 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, ImagePlus, Maximize2, Minimize2, Monitor, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
+  AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Clock3, Eye, FileText, GripVertical, ImagePlus, Layers3, Maximize2, Minimize2, Monitor, Palette, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { apiCall } from "../utils/apiCall";
+import { apiCall, uploadFile } from "../utils/apiCall";
 import { useAuth } from "../context/AuthContext";
 import SelectField from "../component/common/SelectField";
 import Modal from "../component/common/Modal";
 
 const API_ROOT = "/api/v1/admin/home-page";
 const DEFAULT_HOME_PAGE_LOGO = "https://gantabyaa.com/gantabyaa-transparent-192.png";
-const DEFAULT_HOME_PAGE_FAVICON = "https://gantabyaa.com/favicon.png";
+const DEFAULT_HOME_PAGE_FAVICON = "https://gantabyaa.com/favicon.ico";
+const JOURNEY_MEDIA_SECTION_TYPE = {
+  type: "image_text",
+  label: "Image and story",
+  defaultProps: {
+    eyebrow: "About Our Journey",
+    title: "Travel should change the way you feel.",
+    highlight: "feel.",
+    body: "We create thoughtful journeys that bring you closer to the places, people, and moments that matter.",
+    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=90",
+    imageAlt: "A scenic Gantabyaa travel journey",
+    video: "",
+    imageLabel: "Curated travel experiences",
+    badges: [],
+    actions: [],
+  },
+  widgets: { image: "image", video: "video" },
+  schema: {
+    type: "object",
+    properties: {
+      props: {
+        type: "object",
+        properties: {
+          eyebrow: { type: "string" },
+          title: { type: "string" },
+          highlight: { type: "string" },
+          body: { type: "string" },
+          image: { type: "string" },
+          imageAlt: { type: "string" },
+          video: { type: "string" },
+          imageLabel: { type: "string" },
+          badges: { type: "array", items: { type: "string" } },
+          actions: { type: "array", items: { type: "object" } },
+        },
+      },
+    },
+  },
+};
 const INTERNAL_LINKS = [
   "/tours",
   "/tours?is_featured=true",
@@ -36,6 +73,33 @@ const SEO_FIELDS = [
   { name: "description", label: "Description", type: "textarea", maxLength: 320 },
   { name: "ogImage", label: "Social sharing image", type: "image" },
 ];
+const HERO_IMAGE_FIELDS = [
+  { name: "tours", label: "Tours page" },
+  { name: "destinations", label: "Destinations page" },
+  { name: "contact", label: "Contact Us page" },
+  { name: "wishlist", label: "Wishlist page" },
+  { name: "referrals", label: "Referrals page" },
+  { name: "invite", label: "Invite page" },
+  { name: "leaderboard", label: "Leaderboard page" },
+];
+
+function ensureJourneyMediaSection(types) {
+  const existing = types.find((item) => item.type === "image_text");
+  if (existing) {
+    return types.map((item) => item.type === "image_text"
+      ? {
+        ...item,
+        label: item.label || JOURNEY_MEDIA_SECTION_TYPE.label,
+        widgets: {
+          ...item.widgets,
+          image: "image",
+          video: "video",
+        },
+      }
+      : item);
+  }
+  return [...types, JOURNEY_MEDIA_SECTION_TYPE];
+}
 
 function resolveSchema(schema, rootSchema) {
   let resolved = schema || {};
@@ -74,6 +138,7 @@ function labelFor(name) {
 }
 
 function widgetFor(name, schema, explicitWidget) {
+  if (name === "video") return "video";
   if (explicitWidget) return explicitWidget;
   if (schema.type === "boolean") return "switch";
   if (schema.type === "integer" || schema.type === "number") return "number";
@@ -119,6 +184,7 @@ async function requestData(path, method = "GET", body = null, options = {}) {
 
 function FieldControl({
   name,
+  label,
   schema,
   rootSchema,
   value,
@@ -229,7 +295,7 @@ function FieldControl({
 
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">{labelFor(name)}</span>
+      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">{label || labelFor(name)}</span>
       {selectedWidget === "switch" ? (
         <span className="flex items-center gap-2">
           <input {...commonProps} type="checkbox" checked={Boolean(currentValue)} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
@@ -250,12 +316,16 @@ function FieldControl({
         <input {...commonProps} type="number" min={resolved.minimum} max={resolved.maximum} value={currentValue} onChange={(event) => onChange(event.target.value === "" ? "" : Number(event.target.value))} className={inputClass} />
       ) : selectedWidget === "color" ? (
         <input {...commonProps} type="color" value={currentValue || "#000000"} onChange={(event) => onChange(event.target.value)} className="h-10 w-16 cursor-pointer rounded border border-gray-300 bg-white p-1 dark:border-gray-700 dark:bg-gray-800" />
-      ) : selectedWidget === "image" ? (
+      ) : selectedWidget === "image" || selectedWidget === "video" ? (
         <div className="space-y-2">
-          {imagePreview && <img src={imagePreview} alt={name === "logo" ? "Gantabyaa logo preview" : name === "favicon" ? "Gantabyaa favicon preview" : ""} className={name === "logo" || name === "favicon" ? "h-12 w-12 rounded-lg border border-gray-200 bg-white p-1 object-contain dark:border-gray-700" : "max-h-36 max-w-full rounded-lg border border-gray-200 object-contain dark:border-gray-700"} />}
+          {imagePreview && (selectedWidget === "video" ? (
+            <video src={imagePreview} controls preload="metadata" className="max-h-36 max-w-full rounded-lg border border-gray-200 bg-black object-contain dark:border-gray-700" />
+          ) : (
+            <img src={imagePreview} alt={name === "logo" ? "Gantabyaa logo preview" : name === "favicon" ? "Gantabyaa favicon preview" : ""} className={name === "logo" || name === "favicon" ? "h-12 w-12 rounded-lg border border-gray-200 bg-white p-1 object-contain dark:border-gray-700" : "max-h-36 max-w-full rounded-lg border border-gray-200 object-contain dark:border-gray-700"} />
+          ))}
           <div className="flex gap-2">
             <input {...commonProps} type="url" value={currentValue} placeholder={!currentValue && name === "logo" ? "Default site logo" : !currentValue && name === "favicon" ? "Default site favicon" : undefined} onChange={(event) => onChange(event.target.value)} className={inputClass} />
-            <button type="button" onClick={() => onChooseImage(onChange)} className="shrink-0 rounded-lg border border-gray-300 px-3 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800" aria-label={`Choose ${labelFor(name)}`}>
+            <button type="button" onClick={() => onChooseImage(onChange, selectedWidget)} className="shrink-0 rounded-lg border border-gray-300 px-3 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800" aria-label={`Choose ${labelFor(name)}`}>
               <ImagePlus size={18} />
             </button>
           </div>
@@ -331,13 +401,17 @@ export default function HomePageEditor() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewDevice, setPreviewDevice] = useState("desktop");
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
+  const [focusedSectionId, setFocusedSectionId] = useState("");
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTarget, setMediaTarget] = useState(null);
-  const [mediaAssets, setMediaAssets] = useState([]);
-  const [mediaLoading, setMediaLoading] = useState(false);
   const [mediaUploading, setMediaUploading] = useState(false);
   const [mediaError, setMediaError] = useState("");
+  const [mediaType, setMediaType] = useState("image");
+  const [draggingSectionId, setDraggingSectionId] = useState("");
+  const [dragOverSectionId, setDragOverSectionId] = useState("");
   const uploadRef = useRef(null);
+  const previewFrameRef = useRef(null);
 
   const sortedSections = useMemo(
     () => [...(draft?.config?.sections || [])].sort((left, right) => left.order - right.order),
@@ -367,10 +441,28 @@ export default function HomePageEditor() {
     if (!clientBase) throw new Error("Set REACT_APP_CLIENT_BASE in the admin app environment to enable previews.");
     const result = await requestData("/preview-token", "POST", { rowVersion });
     const base = clientBase.replace(/\/+$/, "");
+    setPreviewReady(false);
     setPreviewUrl(`${base}/?preview=${encodeURIComponent(result.token)}`);
     setPreviewOpen(true);
     setPreviewError("");
   }, []);
+
+  useEffect(() => {
+    if (!previewOpen || !previewReady || !previewUrl || !draft?.config) return;
+    const frame = previewFrameRef.current;
+    if (!frame?.contentWindow) return;
+    let targetOrigin = window.location.origin;
+    try {
+      targetOrigin = new URL(previewUrl).origin;
+    } catch {
+      targetOrigin = window.location.origin;
+    }
+    frame.contentWindow.postMessage({
+      type: "GANTABYAA_HOME_PREVIEW_UPDATE",
+      config: draft.config,
+      focusSectionId: focusedSectionId || undefined,
+    }, targetOrigin);
+  }, [draft?.config, focusedSectionId, previewOpen, previewReady, previewUrl]);
 
   const loadVersions = useCallback(async () => {
     const result = await requestData("/versions?page=1&page_size=50");
@@ -390,7 +482,7 @@ export default function HomePageEditor() {
         ...nextDraft,
         savedConfig: JSON.stringify(nextDraft.config),
       });
-      setSectionTypes(nextTypes);
+      setSectionTypes(ensureJourneyMediaSection(nextTypes));
       setVersions(versionResult.items || []);
       setSelectedSectionType(nextTypes[0]?.type || "");
       try {
@@ -427,6 +519,7 @@ export default function HomePageEditor() {
   }, []);
 
   const updateSectionProps = useCallback((sectionId, path, value) => {
+    setFocusedSectionId(sectionId);
     updateConfig((config) => ({
       ...config,
       sections: config.sections.map((section) => (
@@ -438,6 +531,7 @@ export default function HomePageEditor() {
   }, [updateConfig]);
 
   const updateSection = (sectionId, updater) => {
+    setFocusedSectionId(sectionId);
     updateConfig((config) => ({
       ...config,
       sections: config.sections.map((section) => section.id === sectionId ? updater(section) : section),
@@ -452,38 +546,32 @@ export default function HomePageEditor() {
     updateConfig((config) => ({ ...config, seo: { ...config.seo, [name]: value } }));
   };
 
-  const openMediaPicker = async (target, setValue) => {
+  const updateHeroImage = (name, value) => {
+    updateConfig((config) => ({
+      ...config,
+      heroImages: { ...config.heroImages, [name]: value },
+    }));
+  };
+
+  const openMediaPicker = (target, setValue) => {
+    setMediaType(target.mediaType || "image");
     setMediaTarget({ target, setValue });
     setMediaOpen(true);
     setMediaError("");
-    if (mediaAssets.length) return;
-    setMediaLoading(true);
-    try {
-      const result = await requestData("/media?page=1&page_size=100");
-      setMediaAssets((result.items || []).filter((asset) => asset.mimeType?.startsWith("image/")));
-    } catch (mediaRequestError) {
-      setMediaError(mediaRequestError.message);
-    } finally {
-      setMediaLoading(false);
-    }
-  };
-
-  const selectMedia = (asset) => {
-    mediaTarget?.setValue(asset.url);
-    setMediaOpen(false);
   };
 
   const handleUpload = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    const formData = new FormData();
-    formData.append("file", file);
     setMediaUploading(true);
     setMediaError("");
     try {
-      const asset = await requestData("/media", "POST", formData);
-      setMediaAssets((current) => [asset, ...current]);
+      const uploadResult = await uploadFile(file);
+      const uploadedUrl = uploadResult?.url || uploadResult?.data?.url || "";
+      if (!uploadedUrl) throw new Error("Upload response did not include a file URL.");
+      mediaTarget?.setValue(uploadedUrl);
+      setMediaOpen(false);
     } catch (uploadError) {
       setMediaError(uploadError.message);
     } finally {
@@ -634,6 +722,7 @@ export default function HomePageEditor() {
       props: JSON.parse(JSON.stringify(definition.defaultProps)),
     };
     updateConfig((config) => ({ ...config, sections: [...config.sections, section] }));
+    setFocusedSectionId(id);
     setExpandedSectionId(id);
   };
 
@@ -642,10 +731,40 @@ export default function HomePageEditor() {
     const target = index + offset;
     if (target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
+    setFocusedSectionId(next[index].id);
     updateConfig((config) => ({
       ...config,
       sections: next.map((section, order) => ({ ...section, order })),
     }));
+  };
+
+  const reorderSections = (sourceId, targetId) => {
+    if (!sourceId || sourceId === targetId) return;
+    const next = [...sortedSections];
+    const sourceIndex = next.findIndex((section) => section.id === sourceId);
+    const targetIndex = next.findIndex((section) => section.id === targetId);
+    if (sourceIndex < 0 || targetIndex < 0) return;
+    const [movedSection] = next.splice(sourceIndex, 1);
+    next.splice(targetIndex, 0, movedSection);
+    updateConfig((config) => ({
+      ...config,
+      sections: next.map((section, order) => ({ ...section, order })),
+    }));
+  };
+
+  const handleSectionDragStart = (event, sectionId) => {
+    setDraggingSectionId(sectionId);
+    setDragOverSectionId("");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", sectionId);
+  };
+
+  const handleSectionDrop = (event, targetId) => {
+    event.preventDefault();
+    const sourceId = event.dataTransfer?.getData("text/plain") || draggingSectionId;
+    reorderSections(sourceId, targetId);
+    setDraggingSectionId("");
+    setDragOverSectionId("");
   };
 
   const removeSection = (sectionId) => {
@@ -659,10 +778,11 @@ export default function HomePageEditor() {
   };
 
   const tabs = [
-    ["sections", "Sections"],
-    ["theme", "Theme"],
-    ["seo", "SEO"],
-    ["versions", "Versions"],
+    ["sections", "Sections", Layers3],
+    ["theme", "Theme", Palette],
+    ["seo", "SEO", FileText],
+    ["hero-images", "Hero backgrounds", ImagePlus],
+    ["versions", "Versions", Clock3],
   ];
 
   if (!canEdit) {
@@ -719,15 +839,26 @@ export default function HomePageEditor() {
       />
       {isDirty && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200" role="status">Your changes are only in this editor. Save the draft before publishing or refreshing its preview.</p>}
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex gap-1 overflow-x-auto border-b border-gray-200 px-3 pt-3 dark:border-gray-800" role="tablist" aria-label="Home page editor sections">
-            {tabs.map(([tab, label]) => (
-              <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={`shrink-0 rounded-t-lg px-4 py-2 text-sm font-semibold ${activeTab === tab ? "border-b-2 border-blue-600 text-blue-700 dark:text-blue-300" : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"}`}>
-                {label}
-              </button>
-            ))}
-          </div>
+      <div className="grid items-start gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
+        <section className="order-2 min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-1 xl:h-[calc(100vh-12rem+40px)] xl:min-h-[560px]">
+          <div className="flex h-full flex-col md:flex-row">
+            <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 bg-gray-50/80 p-2 dark:border-gray-800 dark:bg-gray-950/40 md:w-16 md:flex-col md:border-b-0 md:border-r" role="tablist" aria-label="Home page editor sections">
+              {tabs.map(([tab, label, Icon]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-label={label}
+                  aria-selected={activeTab === tab}
+                  title={label}
+                  onClick={() => setActiveTab(tab)}
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition ${activeTab === tab ? "bg-blue-600 text-white shadow-sm" : "text-gray-500 hover:bg-white hover:text-blue-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-blue-300"}`}
+                >
+                  <Icon size={19} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <div className="min-w-0 flex-1 overflow-y-auto">
 
           {activeTab === "sections" && (
             <div className="space-y-4 p-4">
@@ -785,23 +916,49 @@ export default function HomePageEditor() {
                 const schema = resolveSchema(definition?.schema?.properties?.props, definition?.schema);
                 const isExpanded = expandedSectionId === section.id;
                 return (
-                  <article key={section.id} className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-blue-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:hover:border-blue-800">
-                    <div className="flex items-center gap-2 bg-gray-50/80 p-3 dark:bg-gray-800/70">
-                      <button type="button" onClick={() => setExpandedSectionId(isExpanded ? "" : section.id)} aria-expanded={isExpanded} aria-controls={isExpanded ? `section-details-${section.id}` : undefined} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                        <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                  <article
+                    key={section.id}
+                    data-section-id={section.id}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      setDragOverSectionId(section.id);
+                    }}
+                    onDrop={(event) => handleSectionDrop(event, section.id)}
+                    className={`group overflow-hidden rounded-xl border bg-white transition hover:border-blue-300 hover:shadow-sm dark:bg-gray-900 dark:hover:border-blue-800 ${dragOverSectionId === section.id && draggingSectionId !== section.id ? "border-blue-500 ring-2 ring-blue-100 dark:border-blue-500 dark:ring-blue-950" : "border-gray-200 dark:border-gray-700"} ${draggingSectionId === section.id ? "opacity-50" : ""}`}
+                  >
+                    <div className="flex items-center gap-1 bg-gray-50/80 p-2 dark:bg-gray-800/70">
+                      <span
+                        draggable
+                        onDragStart={(event) => handleSectionDragStart(event, section.id)}
+                        onDragEnd={() => {
+                          setDraggingSectionId("");
+                          setDragOverSectionId("");
+                        }}
+                        title="Drag to reorder"
+                        aria-label={`Drag ${definition?.label || section.type} to reorder`}
+                        className="cursor-grab rounded p-0.5 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 active:cursor-grabbing dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                      >
+                        <GripVertical size={14} aria-hidden="true" />
+                      </span>
+                      <button type="button" onClick={() => {
+                        setExpandedSectionId(isExpanded ? "" : section.id);
+                        setFocusedSectionId(section.id);
+                      }} aria-expanded={isExpanded} aria-controls={isExpanded ? `section-details-${section.id}` : undefined} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                        <ChevronDown size={14} aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-gray-800 dark:text-white">{definition?.label || section.type}</span>
-                          <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">{section.enabled ? "Visible on the home page" : "Hidden from the home page"} · {section.type}</span>
+                          <span className="block whitespace-normal break-words text-xs font-semibold leading-4 text-gray-800 dark:text-white">{definition?.label || section.type}</span>
+                          <span className="mt-0.5 block whitespace-normal break-words text-[11px] leading-4 text-gray-500 dark:text-gray-400">{section.enabled ? "Visible on the home page" : "Hidden from the home page"} · {section.type}</span>
                         </span>
                       </button>
-                      <label className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
-                        <input type="checkbox" checked={section.enabled} onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))} aria-label={`Enable ${definition?.label || section.type}`} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                      <label className={`flex shrink-0 cursor-pointer items-center gap-1 rounded px-1 py-1 text-[11px] font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
+                        <input type="checkbox" checked={section.enabled} onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))} aria-label={`Enable ${definition?.label || section.type}`} className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                         {section.enabled ? "On" : "Off"}
                       </label>
                       <div className="flex shrink-0 items-center gap-0.5 border-l border-gray-200 pl-1 dark:border-gray-700">
-                        <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} title="Move section up" className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section up"><ArrowUp size={15} /></button>
-                        <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sortedSections.length - 1} title="Move section down" className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section down"><ArrowDown size={15} /></button>
-                        <button type="button" onClick={() => removeSection(section.id)} title="Remove section" className="rounded-lg p-2 text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30" aria-label="Remove section"><Trash2 size={15} /></button>
+                        <button type="button" onClick={() => moveSection(index, -1)} disabled={index === 0} title="Move section up" className="rounded p-1 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section up"><ArrowUp size={13} /></button>
+                        <button type="button" onClick={() => moveSection(index, 1)} disabled={index === sortedSections.length - 1} title="Move section down" className="rounded p-1 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" aria-label="Move section down"><ArrowDown size={13} /></button>
+                        <button type="button" onClick={() => removeSection(section.id)} title="Remove section" className="rounded p-1 text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30" aria-label="Remove section"><Trash2 size={13} /></button>
                       </div>
                     </div>
                     {isExpanded && (
@@ -827,7 +984,7 @@ export default function HomePageEditor() {
                                 value={section.props?.[name]}
                                 widget={definition.widgets?.[name]}
                                 onChange={(value) => updateSectionProps(section.id, [name], value)}
-                                onChooseImage={(setValue) => openMediaPicker({ sectionId: section.id }, setValue)}
+                                onChooseImage={(setValue, mediaType) => openMediaPicker({ sectionId: section.id, mediaType }, setValue)}
                               />
                             ))}
                           </>
@@ -872,7 +1029,7 @@ export default function HomePageEditor() {
                   widget={field.type}
                   value={draft.config.theme?.[field.name]}
                   onChange={(value) => updateTheme(field.name, value)}
-                  onChooseImage={(setValue) => openMediaPicker({ themeKey: field.name }, setValue)}
+                  onChooseImage={(setValue, mediaType) => openMediaPicker({ themeKey: field.name, mediaType }, setValue)}
                 />
               ))}
             </div>
@@ -888,7 +1045,27 @@ export default function HomePageEditor() {
                   widget={field.type}
                   value={draft.config.seo?.[field.name]}
                   onChange={(value) => updateSeo(field.name, value)}
-                  onChooseImage={(setValue) => openMediaPicker({ themeKey: field.name, seo: true }, setValue)}
+                  onChooseImage={(setValue, mediaType) => openMediaPicker({ themeKey: field.name, seo: true, mediaType }, setValue)}
+                />
+              ))}
+            </div>
+          )}
+
+          {activeTab === "hero-images" && (
+            <div className="space-y-4 p-4">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Choose the background image shown in each public page hero.
+              </p>
+              {HERO_IMAGE_FIELDS.map((field) => (
+                <FieldControl
+                  key={field.name}
+                  name={field.name}
+                  label={field.label}
+                  schema={{ type: "string", maxLength: 1000 }}
+                  widget="image"
+                  value={draft.config.heroImages?.[field.name]}
+                  onChange={(value) => updateHeroImage(field.name, value)}
+                  onChooseImage={(setValue, mediaType) => openMediaPicker({ heroImageKey: field.name, mediaType }, setValue)}
                 />
               ))}
             </div>
@@ -913,12 +1090,14 @@ export default function HomePageEditor() {
               {!versions.some((version) => version.status !== "draft") && <p className="text-sm text-gray-500">No published versions yet.</p>}
             </div>
           )}
+            </div>
+          </div>
         </section>
 
         <section
           className={previewFullscreen
             ? "fixed inset-0 z-[120] flex min-h-0 flex-col bg-white dark:bg-gray-950"
-            : "flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:sticky xl:top-4 xl:max-h-[calc(100vh-6rem)]"}
+            : "order-1 flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-2 xl:sticky xl:top-4 xl:h-[calc(100vh-12rem+40px)] xl:min-h-[560px]"}
           role={previewFullscreen ? "dialog" : undefined}
           aria-modal={previewFullscreen ? "true" : undefined}
           aria-labelledby="homepage-preview-title"
@@ -993,13 +1172,15 @@ export default function HomePageEditor() {
           <div className="flex min-h-0 flex-1 overflow-auto bg-slate-100 p-3 dark:bg-slate-950/60 sm:p-5">
             {previewOpen && previewUrl ? (
               <div className={`m-auto overflow-hidden bg-white ${previewDevice === "mobile"
-                ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px]"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
-                : `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px]"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
+                ? `${previewFullscreen ? "h-full max-h-full" : "h-[min(78vh,780px)] min-h-[360px] xl:h-full xl:min-h-0"} w-[min(100%,390px)] rounded-[2rem] border-[8px] border-slate-900 shadow-2xl`
+                : `${previewFullscreen ? "h-full max-h-full" : "h-[min(66vh,700px)] min-h-[360px] xl:h-full xl:min-h-0"} w-full rounded-xl border border-slate-300 shadow-lg dark:border-slate-700`}`}
               >
                 <iframe
+                  ref={previewFrameRef}
                   key={previewUrl}
                   title={`Home page draft preview (${previewDevice})`}
                   src={previewUrl}
+                  onLoad={() => setPreviewReady(true)}
                   className="h-full w-full bg-white"
                   sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                 />
@@ -1117,33 +1298,24 @@ export default function HomePageEditor() {
 
       {mediaOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMediaOpen(false); }}>
-          <section className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-gray-900" role="dialog" aria-modal="true" aria-labelledby="homepage-media-title">
+          <section className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-gray-900" role="dialog" aria-modal="true" aria-labelledby="homepage-media-title">
             <div className="mb-4 flex items-center justify-between">
               <h2 id="homepage-media-title" className="text-lg font-bold text-gray-900 dark:text-white">Home page media</h2>
               <button type="button" onClick={() => setMediaOpen(false)} aria-label="Close media picker"><X size={20} /></button>
             </div>
             <ErrorBanner message={mediaError} onDismiss={() => setMediaError("")} />
             <div className="mb-4 flex items-center gap-3">
-              <input ref={uploadRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+              <input ref={uploadRef} type="file" accept={`${mediaType}/*`} className="hidden" onChange={handleUpload} />
               <button type="button" onClick={() => uploadRef.current?.click()} disabled={mediaUploading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
-                <Upload size={16} /> {mediaUploading ? "Uploading…" : "Upload image"}
+                <Upload size={16} /> {mediaUploading ? "Uploading…" : `Upload ${mediaType}`}
               </button>
-              <p className="text-xs text-gray-500">Uploads use the authenticated, scanned home page media service.</p>
+              <p className="text-xs text-gray-500">Uploads use the configured file upload API.</p>
             </div>
-            {mediaLoading ? (
-              <p className="py-8 text-center text-sm text-gray-500">Loading media…</p>
-            ) : mediaAssets.length ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {mediaAssets.map((asset) => (
-                  <button type="button" key={asset.id} onClick={() => selectMedia(asset)} className="overflow-hidden rounded-xl border border-gray-200 text-left hover:border-blue-500 dark:border-gray-700">
-                    <img src={asset.url} alt={asset.altText || ""} className="h-32 w-full object-cover" loading="lazy" />
-                    <span className="block truncate p-2 text-xs text-gray-600 dark:text-gray-300">{asset.altText || asset.mimeType}</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="py-8 text-center text-sm text-gray-500">No uploaded home page images found.</p>
-            )}
+            <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
+              <Upload size={28} className="mx-auto text-gray-400" />
+              <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-200">Choose a {mediaType} file to upload</p>
+              <p className="mt-1 text-xs text-gray-500">The uploaded URL will be added to this field automatically.</p>
+            </div>
           </section>
         </div>
       )}

@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import HomePageEditor from "./HomePageEditor";
-import { apiCall } from "../utils/apiCall";
+import { apiCall, uploadFile } from "../utils/apiCall";
 
 jest.mock("../context/AuthContext", () => ({
   useAuth: () => ({ user: { role: "ADMIN" } }),
@@ -9,6 +9,7 @@ jest.mock("../context/AuthContext", () => ({
 
 jest.mock("../utils/apiCall", () => ({
   apiCall: jest.fn(),
+  uploadFile: jest.fn(),
 }));
 
 jest.mock("../context/ThemeContext", () => ({
@@ -24,7 +25,7 @@ const DEFAULT_CONFIG = {
     fontFamily: "Poppins",
     borderRadius: 16,
     logo: "https://gantabyaa.com/gantabyaa-transparent-192.png",
-    favicon: "https://gantabyaa.com/favicon.png",
+    favicon: "https://gantabyaa.com/favicon.ico",
     buttonStyle: "rounded",
     defaultMode: "light",
   },
@@ -38,9 +39,45 @@ const DEFAULT_CONFIG = {
 
 describe("HomePageEditor", () => {
   const originalClientBase = process.env.REACT_APP_CLIENT_BASE;
+  let sectionTypesResponse;
 
   beforeEach(() => {
     process.env.REACT_APP_CLIENT_BASE = "https://client.example";
+    uploadFile.mockResolvedValue({ url: "https://cdn.example/story.mp4" });
+    sectionTypesResponse = [
+      {
+        type: "hero",
+        label: "Hero and tour search",
+        defaultProps: { link: "/tours" },
+        schema: {
+          type: "object",
+          properties: {
+            props: {
+              type: "object",
+              properties: { link: { type: "string" } },
+            },
+          },
+        },
+      },
+      {
+        type: "image_text",
+        label: "Image and story",
+        defaultProps: { image: "", video: "" },
+        widgets: { image: "image", video: "text" },
+        schema: {
+          type: "object",
+          properties: {
+            props: {
+              type: "object",
+              properties: {
+                image: { type: "string" },
+                video: { type: "string" },
+              },
+            },
+          },
+        },
+      },
+    ];
     apiCall.mockImplementation((path, method) => {
       if (path.endsWith("/draft") && method === "GET") {
         return Promise.resolve(response({
@@ -52,22 +89,7 @@ describe("HomePageEditor", () => {
         return Promise.resolve(response(DEFAULT_CONFIG));
       }
       if (path.endsWith("/section-types")) {
-        return Promise.resolve(response([
-          {
-            type: "hero",
-            label: "Hero and tour search",
-            defaultProps: { link: "/tours" },
-            schema: {
-              type: "object",
-              properties: {
-                props: {
-                  type: "object",
-                  properties: { link: { type: "string" } },
-                },
-              },
-            },
-          },
-        ]));
+        return Promise.resolve(response(sectionTypesResponse));
       }
       if (path.endsWith("/versions?page=1&page_size=50")) {
         return Promise.resolve(response({
@@ -88,6 +110,16 @@ describe("HomePageEditor", () => {
       if (path.endsWith("/preview-token") && method === "POST") {
         return Promise.resolve(response({ token: "signed-preview" }));
       }
+      if (path.endsWith("/media") && method === "GET") {
+        return Promise.resolve(response({ items: [], total: 0 }));
+      }
+      if (path.endsWith("/media") && method === "POST") {
+        return Promise.resolve(response({
+          id: "video-1",
+          url: "https://cdn.example/story.mp4",
+          mimeType: "video/mp4",
+        }));
+      }
       throw new Error(`Unexpected API request: ${method} ${path}`);
     });
   });
@@ -102,6 +134,7 @@ describe("HomePageEditor", () => {
     render(<HomePageEditor />);
 
     const preview = await screen.findByTitle("Home page draft preview (desktop)");
+    const postMessage = jest.spyOn(preview.contentWindow, "postMessage");
 
     expect(preview.getAttribute("src")).toBe("https://client.example/?preview=signed-preview");
     expect(apiCall).toHaveBeenCalledWith(
@@ -111,6 +144,15 @@ describe("HomePageEditor", () => {
       {},
       {},
     );
+
+    fireEvent.load(preview);
+    await waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "GANTABYAA_HOME_PREVIEW_UPDATE",
+        config: expect.objectContaining({ sections: [] }),
+      }),
+      "https://client.example",
+    ));
   });
 
   it("adds a section with the custom dropdown and filters the section list", async () => {
@@ -134,6 +176,37 @@ describe("HomePageEditor", () => {
     expect(screen.getByText("Visible on the home page · hero")).toBeTruthy();
   });
 
+  it("reorders sections by dragging a section onto another section", async () => {
+    render(<HomePageEditor />);
+    await screen.findByTitle("Home page draft preview (desktop)");
+
+    const addSection = screen.getByRole("button", { name: "Add section" });
+    fireEvent.click(addSection);
+    fireEvent.click(addSection);
+    fireEvent.click(addSection);
+
+    await waitFor(() => expect(document.querySelectorAll("[data-section-id]")).toHaveLength(3));
+    const initialArticles = Array.from(document.querySelectorAll("[data-section-id]"));
+    const initialIds = initialArticles.map((article) => article.dataset.sectionId);
+    const dataTransfer = {
+      effectAllowed: "move",
+      dropEffect: "move",
+      setData: jest.fn(),
+      getData: jest.fn(() => ""),
+    };
+
+    const dragHandle = initialArticles[0].querySelector('[aria-label^="Drag "]');
+    fireEvent.dragStart(dragHandle, { dataTransfer });
+    fireEvent.dragOver(initialArticles[2], { dataTransfer });
+    fireEvent.drop(initialArticles[2], { dataTransfer });
+
+    await waitFor(() => {
+      const reorderedIds = Array.from(document.querySelectorAll("[data-section-id]"))
+        .map((article) => article.dataset.sectionId);
+      expect(reorderedIds).toEqual([initialIds[1], initialIds[2], initialIds[0]]);
+    });
+  });
+
   it("uses custom theme dropdowns and keeps default logo controls usable", async () => {
     render(<HomePageEditor />);
     await screen.findByTitle("Home page draft preview (desktop)");
@@ -150,7 +223,7 @@ describe("HomePageEditor", () => {
     expect(screen.getByRole("img", { name: "Gantabyaa logo preview" }).getAttribute("src"))
       .toBe("https://gantabyaa.com/gantabyaa-transparent-192.png");
     expect(screen.getByRole("img", { name: "Gantabyaa favicon preview" }).getAttribute("src"))
-      .toBe("https://gantabyaa.com/favicon.png");
+      .toBe("https://gantabyaa.com/favicon.ico");
 
     fireEvent.click(screen.getByRole("button", { name: "Use the site logo" }));
 
@@ -158,7 +231,63 @@ describe("HomePageEditor", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Use the site favicon" }));
 
-    expect(screen.getByRole("textbox", { name: "Favicon" }).value).toBe("https://gantabyaa.com/favicon.png");
+    expect(screen.getByRole("textbox", { name: "Favicon" }).value).toBe("https://gantabyaa.com/favicon.ico");
+  });
+
+  it("adds a video file upload control to the image and story section", async () => {
+    render(<HomePageEditor />);
+
+    const sectionType = await screen.findByRole("combobox", { name: "Section type" });
+    fireEvent.keyDown(sectionType, { key: "ArrowDown", code: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Image and story" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add section" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Choose Video" }));
+
+    const videoInput = await waitFor(() => document.querySelector('input[type="file"][accept="video/*"]'));
+    expect(videoInput).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Upload video" })).toBeTruthy();
+
+    const videoFile = new File(["video"], "story.mp4", { type: "video/mp4" });
+    fireEvent.change(videoInput, { target: { files: [videoFile] } });
+
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledWith(videoFile));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Home page media" })).toBeNull());
+    expect(screen.getByRole("textbox", { name: "Video" }).value).toBe("https://cdn.example/story.mp4");
+  });
+
+  it("adds the journey image and video section when the server omits it", async () => {
+    sectionTypesResponse = [{
+      type: "hero",
+      label: "Hero and tour search",
+      defaultProps: { link: "/tours" },
+      schema: {
+        type: "object",
+        properties: {
+          props: {
+            type: "object",
+            properties: { link: { type: "string" } },
+          },
+        },
+      },
+    }];
+
+    render(<HomePageEditor />);
+
+    const sectionType = await screen.findByRole("combobox", { name: "Section type" });
+    fireEvent.keyDown(sectionType, { key: "ArrowDown", code: "ArrowDown" });
+    expect(await screen.findByRole("option", { name: "Image and story" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("option", { name: "Image and story" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add section" }));
+
+    expect(await screen.findByRole("button", { name: "Choose Image" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Choose Video" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Body" }).value)
+      .toBe("We create thoughtful journeys that bring you closer to the places, people, and moments that matter.");
+    expect(screen.getByRole("textbox", { name: "Image Alt" }).value)
+      .toBe("A scenic Gantabyaa travel journey");
+    expect(screen.getByRole("textbox", { name: "Image Label" }).value)
+      .toBe("Curated travel experiences");
   });
 
   it("uses an in-page modal to confirm and cancel restoring a version", async () => {

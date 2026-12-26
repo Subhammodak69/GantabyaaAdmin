@@ -16,6 +16,31 @@ const isVideoUrl = (url = '') => {
   );
 };
 
+const fileMatchesAccept = (file, accept) => {
+  const acceptedTypes = accept
+    .split(',')
+    .map((type) => type.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (!acceptedTypes.length) return true;
+
+  const fileName = String(file?.name || '').toLowerCase();
+  const fileType = String(file?.type || '').toLowerCase();
+
+  return acceptedTypes.some((acceptedType) => {
+    if (acceptedType.startsWith('.')) return fileName.endsWith(acceptedType);
+    if (acceptedType.endsWith('/*')) return fileType.startsWith(acceptedType.slice(0, -1));
+    return fileType === acceptedType;
+  });
+};
+
+const validationMessageFor = (accept) => {
+  const acceptedTypes = accept.toLowerCase();
+  if (acceptedTypes === 'image/*') return 'Please select an image file.';
+  if (acceptedTypes === 'video/*') return 'Please select a video file.';
+  return 'Please select a supported file type.';
+};
+
 const DragDropUpload = ({
   label = 'Upload file',
   value = '',
@@ -60,6 +85,10 @@ const DragDropUpload = ({
   const handleFiles = (files) => {
     const file = files?.[0];
     if (!file) return;
+    if (!fileMatchesAccept(file, accept)) {
+      setError(validationMessageFor(accept));
+      return;
+    }
     handleUpload(file);
   };
 
@@ -95,7 +124,10 @@ const DragDropUpload = ({
         type="file"
         accept={accept}
         className="hidden"
-        onChange={(event) => handleFiles(event.target.files)}
+        onChange={(event) => {
+          handleFiles(event.target.files);
+          event.target.value = '';
+        }}
         disabled={disabled || loading}
       />
 

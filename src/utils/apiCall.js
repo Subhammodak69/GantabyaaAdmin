@@ -67,7 +67,7 @@ const persistSessionAfterRefresh = (nextAccessToken, nextRefreshToken, expiresIn
   if (nextRefreshToken) localStorage.setItem('refresh_token', nextRefreshToken);
 };
 
-const refreshAccessTokenSilently = async (signal) => {
+export const refreshAccessTokenSilently = async (signal) => {
   const { refreshToken } = getStoredSessionSnapshot();
   if (!refreshToken) return null;
 
