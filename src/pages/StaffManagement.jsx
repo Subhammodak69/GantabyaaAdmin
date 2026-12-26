@@ -195,7 +195,7 @@ const StaffManagement = () => {
     try {
       const response = await apiCall('/api/v1/admin/auth/otp/request', 'POST', {
         identifier: id,
-        purpose: 'LOGIN',
+        purpose: 'DELETE_ACCOUNT',
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok) {
