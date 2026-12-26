@@ -107,6 +107,9 @@ describe("HomePageEditor", () => {
           config: { version: 1, theme: {}, seo: {}, sections: [] },
         }));
       }
+      if (path.endsWith("/versions/archived") && method === "DELETE") {
+        return Promise.resolve(response({ deletedCount: 3 }));
+      }
       if (path.endsWith("/preview-token") && method === "POST") {
         return Promise.resolve(response({ token: "signed-preview" }));
       }
@@ -321,6 +324,37 @@ describe("HomePageEditor", () => {
       );
     });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Restore version to draft?" })).toBeNull());
+  });
+
+  it("confirms bulk deletion of archived versions", async () => {
+    render(<HomePageEditor />);
+    await screen.findByTitle("Home page draft preview (desktop)");
+    fireEvent.click(screen.getByRole("tab", { name: "Versions" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete archived" }));
+    expect(await screen.findByRole("dialog", { name: "Delete archived versions?" })).toBeTruthy();
+    expect(screen.getByText(/current published version and draft will not be deleted/)).toBeTruthy();
+    expect(apiCall).not.toHaveBeenCalledWith(
+      "/api/v1/admin/home-page/versions/archived",
+      "DELETE",
+      null,
+      {},
+      {},
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete archived versions?" })).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete archived" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete versions" }));
+    await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
+      "/api/v1/admin/home-page/versions/archived",
+      "DELETE",
+      null,
+      {},
+      {},
+    ));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete archived versions?" })).toBeNull());
   });
 
   it("resets theme and SEO fields from the canonical default config", async () => {

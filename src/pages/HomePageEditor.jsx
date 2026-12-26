@@ -395,6 +395,8 @@ export default function HomePageEditor() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [versionToRestore, setVersionToRestore] = useState(null);
   const [restoringVersion, setRestoringVersion] = useState(false);
+  const [deleteArchivedConfirmOpen, setDeleteArchivedConfirmOpen] = useState(false);
+  const [deletingArchivedVersions, setDeletingArchivedVersions] = useState(false);
   const [error, setError] = useState(null);
   const [previewError, setPreviewError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -696,6 +698,27 @@ export default function HomePageEditor() {
       setVersionToRestore(null);
     } finally {
       setRestoringVersion(false);
+    }
+  };
+
+  const deleteArchivedVersions = async () => {
+    if (!isAdmin || deletingArchivedVersions) return;
+    setDeletingArchivedVersions(true);
+    setError(null);
+    try {
+      const result = await requestData("/versions/archived", "DELETE");
+      setDeleteArchivedConfirmOpen(false);
+      toast.success(`${result.deletedCount} archived version(s) deleted`);
+      try {
+        await loadVersions();
+      } catch (refreshError) {
+        setError({ message: `Archived versions deleted, but version history could not be refreshed: ${refreshError.message}` });
+      }
+    } catch (deleteError) {
+      setError({ message: deleteError.message, details: deleteError.details });
+      setDeleteArchivedConfirmOpen(false);
+    } finally {
+      setDeletingArchivedVersions(false);
     }
   };
 
@@ -1073,9 +1096,20 @@ export default function HomePageEditor() {
 
           {activeTab === "versions" && (
             <div className="space-y-3 p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold text-gray-800 dark:text-white">Version history</h2>
-                <button type="button" onClick={() => loadVersions().catch((loadError) => setError({ message: loadError.message, details: loadError.details }))} className="rounded p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Refresh version history"><RefreshCw size={16} /></button>
+                <div className="flex items-center gap-1">
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setDeleteArchivedConfirmOpen(true)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/30"
+                    >
+                      <Trash2 size={14} /> Delete archived
+                    </button>
+                  )}
+                  <button type="button" onClick={() => loadVersions().catch((loadError) => setError({ message: loadError.message, details: loadError.details }))} className="rounded p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Refresh version history"><RefreshCw size={16} /></button>
+                </div>
               </div>
               {versions.filter((version) => version.status !== "draft").map((version) => (
                 <div key={version.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
@@ -1259,6 +1293,47 @@ export default function HomePageEditor() {
             </p>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        isOpen={deleteArchivedConfirmOpen}
+        onClose={() => {
+          if (!deletingArchivedVersions) setDeleteArchivedConfirmOpen(false);
+        }}
+        title="Delete archived versions?"
+        icon={Trash2}
+        size="md"
+        contentClassName="p-5"
+        footer={(
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setDeleteArchivedConfirmOpen(false)}
+              disabled={deletingArchivedVersions}
+              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={deleteArchivedVersions}
+              disabled={deletingArchivedVersions}
+              className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Trash2 size={15} />
+              {deletingArchivedVersions ? "Deleting…" : "Delete versions"}
+            </button>
+          </div>
+        )}
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-gray-700 dark:text-gray-200">
+            Permanently delete all archived home page versions?
+          </p>
+          <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+            This cannot be undone. The current published version and draft will not be deleted.
+          </p>
+        </div>
       </Modal>
 
       {resetConfirmOpen && (
