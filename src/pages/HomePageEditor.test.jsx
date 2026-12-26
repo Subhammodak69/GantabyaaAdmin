@@ -314,7 +314,13 @@ describe("HomePageEditor", () => {
   it("uses an in-page modal to confirm and cancel restoring a version", async () => {
     render(<HomePageEditor />);
     await screen.findByTitle("Home page draft preview (desktop)");
-    fireEvent.click(screen.getByRole("tab", { name: "Versions" }));
+
+    const versionsTab = screen.getByRole("tab", { name: "Versions" });
+    const editorPanel = versionsTab.parentElement.nextElementSibling;
+    editorPanel.scrollTop = 160;
+    fireEvent.click(versionsTab);
+    await waitFor(() => expect(editorPanel.scrollTop).toBe(0));
+    expect(screen.getByRole("heading", { name: "Version history" })).toBeTruthy();
 
     fireEvent.click(await screen.findByRole("button", { name: "Restore to draft" }));
     expect(await screen.findByRole("dialog", { name: "Restore version to draft?" })).toBeTruthy();
@@ -348,18 +354,12 @@ describe("HomePageEditor", () => {
     versionsResponse = {
       items: [
         ...versionsResponse.items,
-        {
-          id: "version-2",
+        ...Array.from({ length: 38 }, (_, index) => ({
+          id: `version-${index + 2}`,
           status: "archived",
-          createdAt: "2026-12-02T10:00:00Z",
-          note: "Older version",
-        },
-        {
-          id: "version-3",
-          status: "archived",
-          createdAt: "2026-12-03T10:00:00Z",
-          note: "Another older version",
-        },
+          createdAt: new Date(Date.UTC(2026, 11, index + 2)).toISOString(),
+          note: index === 0 ? "Older version" : index === 1 ? "Another older version" : `Archived version ${index + 1}`,
+        })),
       ],
     };
     render(<HomePageEditor />);
@@ -374,12 +374,14 @@ describe("HomePageEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select all" }));
     expect(firstArchivedCheckbox.checked).toBe(true);
     expect(screen.getByRole("checkbox", { name: "Select archived version version-3" }).checked).toBe(true);
-    expect(screen.getByRole("button", { name: "Delete 2 selected versions" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete 38 selected versions" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Deselect all" }));
     expect(firstArchivedCheckbox.checked).toBe(false);
     expect(screen.getByRole("checkbox", { name: "Select archived version version-3" }).checked).toBe(false);
 
     fireEvent.click(firstArchivedCheckbox);
+    expect(screen.getByTitle("Home page draft preview (desktop)")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Home page editor" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete 1 selected version" }));
 
     expect(await screen.findByRole("dialog", { name: "Delete selected versions?" })).toBeTruthy();
@@ -408,6 +410,7 @@ describe("HomePageEditor", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete selected versions?" })).toBeNull());
     expect(screen.getByText("Another older version")).toBeTruthy();
     expect(screen.queryByText("Older version")).toBeNull();
+    expect(versionsResponse.items.filter((version) => version.status === "archived")).toHaveLength(37);
   });
 
   it("resets theme and SEO fields from the canonical default config", async () => {

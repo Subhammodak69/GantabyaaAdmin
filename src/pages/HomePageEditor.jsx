@@ -431,6 +431,7 @@ export default function HomePageEditor() {
   const [dragOverSectionId, setDragOverSectionId] = useState("");
   const uploadRef = useRef(null);
   const previewFrameRef = useRef(null);
+  const editorPanelRef = useRef(null);
 
   const sortedSections = useMemo(
     () => [...(draft?.config?.sections || [])].sort((left, right) => left.order - right.order),
@@ -538,6 +539,10 @@ export default function HomePageEditor() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [previewFullscreen]);
+
+  useEffect(() => {
+    if (editorPanelRef.current) editorPanelRef.current.scrollTop = 0;
+  }, [activeTab]);
 
   const updateConfig = useCallback((updater) => {
     setDraft((current) => {
@@ -900,7 +905,7 @@ export default function HomePageEditor() {
       {isDirty && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200" role="status">Your changes are only in this editor. Save the draft before publishing or refreshing its preview.</p>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
-        <section className="order-2 min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-1 xl:h-[calc(100vh-12rem+40px)] xl:min-h-[560px]">
+        <section className="order-2 min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-1 xl:h-[calc(100dvh-20rem)] xl:min-h-[480px]">
           <div className="flex h-full flex-col md:flex-row">
             <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 bg-gray-50/80 p-2 dark:border-gray-800 dark:bg-gray-950/40 md:w-16 md:flex-col md:border-b-0 md:border-r" role="tablist" aria-label="Home page editor sections">
               {tabs.map(([tab, label, Icon]) => (
@@ -918,7 +923,7 @@ export default function HomePageEditor() {
                 </button>
               ))}
             </div>
-            <div className="min-w-0 flex-1 overflow-y-auto">
+            <div ref={editorPanelRef} className="min-w-0 flex-1 overflow-y-auto">
 
           {activeTab === "sections" && (
             <div className="space-y-4 p-4">
@@ -1011,17 +1016,17 @@ export default function HomePageEditor() {
                           <span className="mt-0.5 block whitespace-normal break-words text-[11px] leading-4 text-gray-500 dark:text-gray-400">{section.enabled ? "Visible on the home page" : "Hidden from the home page"} · {section.type}</span>
                         </span>
                       </button>
-                      <label className={`flex shrink-0 cursor-pointer items-center gap-1 rounded px-1 py-1 text-[11px] font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
+                      <label className={`relative flex min-h-6 shrink-0 cursor-pointer items-center gap-1 rounded px-1 py-1 text-[11px] font-medium transition ${section.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>
                         <input
                           type="checkbox"
                           checked={section.enabled}
                           onChange={(event) => updateSection(section.id, (current) => ({ ...current, enabled: event.target.checked }))}
                           aria-label={`Enable ${definition?.label || section.type}`}
-                          className="peer sr-only"
+                          className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                         />
                         <span
                           aria-hidden="true"
-                          className={`grid h-4 w-4 place-items-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 ${section.enabled ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-800"}`}
+                          className={`pointer-events-none grid h-4 w-4 place-items-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 ${section.enabled ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-800"}`}
                         >
                           {section.enabled && <Check size={10} strokeWidth={3} />}
                         </span>
@@ -1199,7 +1204,7 @@ export default function HomePageEditor() {
                 <div key={version.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
                   <div className="flex min-w-0 items-start gap-2">
                     {isAdmin && selectingVersions && version.status === "archived" && (
-                      <label className="mt-0.5 grid h-6 w-6 shrink-0 cursor-pointer place-items-center">
+                      <label className="relative mt-0.5 grid h-6 w-6 shrink-0 cursor-pointer place-items-center">
                         <input
                           type="checkbox"
                           checked={selectedVersionIds.includes(version.id)}
@@ -1209,11 +1214,11 @@ export default function HomePageEditor() {
                               : current.filter((versionId) => versionId !== version.id)
                           ))}
                           aria-label={`Select archived version ${version.id}`}
-                          className="peer sr-only"
+                          className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                         />
                         <span
                           aria-hidden="true"
-                          className={`grid h-5 w-5 place-items-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 ${selectedVersionIds.includes(version.id) ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-800"}`}
+                          className={`pointer-events-none grid h-5 w-5 place-items-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 ${selectedVersionIds.includes(version.id) ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-800"}`}
                         >
                           {selectedVersionIds.includes(version.id) && <Check size={12} strokeWidth={3} />}
                         </span>
@@ -1238,7 +1243,7 @@ export default function HomePageEditor() {
         <section
           className={previewFullscreen
             ? "fixed inset-0 z-[120] flex min-h-0 flex-col bg-white dark:bg-gray-950"
-            : "order-1 flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-2 xl:sticky xl:top-4 xl:h-[calc(100vh-12rem+40px)] xl:min-h-[560px]"}
+            : "order-1 flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 xl:order-2 xl:h-[calc(100dvh-20rem)] xl:min-h-[480px]"}
           role={previewFullscreen ? "dialog" : undefined}
           aria-modal={previewFullscreen ? "true" : undefined}
           aria-labelledby="homepage-preview-title"
