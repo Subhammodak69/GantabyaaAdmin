@@ -74,9 +74,18 @@ const StaffManagement = () => {
   const loadStaff = useCallback(async (page = currentPage, limit = itemsPerPage) => {
     setLoading(true);
     try {
+      const normalizePositiveInteger = (value, fallback) => {
+        if (typeof value === 'object' || value === null || value === undefined || value === '') {
+          return fallback;
+        }
+        const parsed = Number.parseInt(String(value), 10);
+        return Number.isInteger(parsed) && parsed >= 1 ? parsed : fallback;
+      };
+      const normalizedPage = normalizePositiveInteger(page, 1);
+      const normalizedLimit = normalizePositiveInteger(limit, 10);
       const params = new URLSearchParams();
-      if (page) params.set('page', page);
-      if (limit) params.set('page_size', limit);
+      params.set('page', String(normalizedPage));
+      params.set('page_size', String(normalizedLimit));
 
       const url = `/api/v1/admin/account${params.toString() ? `?${params.toString()}` : ''}`;
       const response = await apiCall(url, 'GET');

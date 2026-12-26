@@ -19,6 +19,22 @@ const Pagination = ({
     showInfo = true,
 }) => {
     const handleLimitChange = onLimitChange || onItemsPerPageChange;
+    const normalizePage = (value, fallback = 1) => {
+        if (typeof value === 'object' || value === null || value === undefined || value === '') {
+            return fallback;
+        }
+        const parsed = Number.parseInt(String(value), 10);
+        return Number.isInteger(parsed) && parsed >= 1 ? parsed : fallback;
+    };
+    const normalizeLimit = (value) => {
+        if (typeof value === 'object' || value === null || value === undefined || value === '') {
+            return itemsPerPage;
+        }
+        const parsed = Number.parseInt(String(value), 10);
+        return Number.isInteger(parsed) && parsed >= 1 ? parsed : itemsPerPage;
+    };
+    const changePage = (value) => onPageChange(normalizePage(value, currentPage));
+    const changeLimit = (value) => handleLimitChange(normalizeLimit(value));
     const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
     const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
     const endItem = Math.min(currentPage * itemsPerPage, totalItems);
@@ -31,9 +47,9 @@ const Pagination = ({
 
     const handleJump = (e) => {
         e.preventDefault();
-        const page = Number.parseInt(jumpPage, 10);
+        const page = normalizePage(jumpPage, currentPage);
         if (page >= 1 && page <= totalPages) {
-            onPageChange(page);
+            changePage(page);
         } else {
             setJumpPage(String(currentPage));
         }
@@ -107,7 +123,7 @@ const Pagination = ({
                 <div className="flex items-center justify-center gap-1">
                     <button
                         type="button"
-                        onClick={() => onPageChange(1)}
+                        onClick={() => changePage(1)}
                         disabled={currentPage === 1}
                         className={navBtnClass}
                         title="First page"
@@ -117,7 +133,7 @@ const Pagination = ({
                     </button>
                     <button
                         type="button"
-                        onClick={() => onPageChange(currentPage - 1)}
+                        onClick={() => changePage(currentPage - 1)}
                         disabled={currentPage === 1}
                         className={navBtnClass}
                         title="Previous page"
@@ -139,7 +155,7 @@ const Pagination = ({
                                 <button
                                     key={page}
                                     type="button"
-                                    onClick={() => onPageChange(page)}
+                                    onClick={() => changePage(page)}
                                     className={pageBtnClass(currentPage === page)}
                                     aria-label={`Page ${page}`}
                                     aria-current={currentPage === page ? 'page' : undefined}
@@ -152,7 +168,7 @@ const Pagination = ({
 
                     <button
                         type="button"
-                        onClick={() => onPageChange(currentPage + 1)}
+                        onClick={() => changePage(currentPage + 1)}
                         disabled={currentPage === totalPages}
                         className={navBtnClass}
                         title="Next page"
@@ -162,7 +178,7 @@ const Pagination = ({
                     </button>
                     <button
                         type="button"
-                        onClick={() => onPageChange(totalPages)}
+                        onClick={() => changePage(totalPages)}
                         disabled={currentPage === totalPages}
                         className={navBtnClass}
                         title="Last page"
@@ -182,7 +198,7 @@ const Pagination = ({
                             <SelectField
                                 options={limitOptions}
                                 value={limitOptions.find((option) => option.value === itemsPerPage)}
-                                onChange={(selected) => handleLimitChange(selected.value)}
+                                onChange={(selected) => changeLimit(selected?.value)}
                                 isSearchable={false}
                                 menuPlacement="top"
                                 classNamePrefix="react-select"
