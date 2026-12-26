@@ -40,10 +40,19 @@ const DEFAULT_CONFIG = {
 describe("HomePageEditor", () => {
   const originalClientBase = process.env.REACT_APP_CLIENT_BASE;
   let sectionTypesResponse;
+  let versionsResponse;
 
   beforeEach(() => {
     process.env.REACT_APP_CLIENT_BASE = "https://client.example";
     uploadFile.mockResolvedValue({ url: "https://cdn.example/story.mp4" });
+    versionsResponse = {
+      items: [{
+        id: "version-1",
+        status: "published",
+        createdAt: "2026-12-01T10:00:00Z",
+        note: "Published from draft",
+      }],
+    };
     sectionTypesResponse = [
       {
         type: "hero",
@@ -78,7 +87,7 @@ describe("HomePageEditor", () => {
         },
       },
     ];
-    apiCall.mockImplementation((path, method) => {
+    apiCall.mockImplementation((path, method, body) => {
       if (path.endsWith("/draft") && method === "GET") {
         return Promise.resolve(response({
           rowVersion: 3,
@@ -92,14 +101,7 @@ describe("HomePageEditor", () => {
         return Promise.resolve(response(sectionTypesResponse));
       }
       if (path.endsWith("/versions?page=1&page_size=50")) {
-        return Promise.resolve(response({
-          items: [{
-            id: "version-1",
-            status: "published",
-            createdAt: "2026-12-01T10:00:00Z",
-            note: "Published from draft",
-          }],
-        }));
+        return Promise.resolve(response(versionsResponse));
       }
       if (path.endsWith("/versions/version-1/restore") && method === "POST") {
         return Promise.resolve(response({
@@ -107,8 +109,10 @@ describe("HomePageEditor", () => {
           config: { version: 1, theme: {}, seo: {}, sections: [] },
         }));
       }
-      if (path.endsWith("/versions/archived") && method === "DELETE") {
-        return Promise.resolve(response({ deletedCount: 3 }));
+      if (path.endsWith("/versions") && method === "DELETE") {
+        const deletedIds = body.versionIds;
+        versionsResponse.items = versionsResponse.items.filter((version) => !deletedIds.includes(version.id));
+        return Promise.resolve(response({ deletedCount: deletedIds.length }));
       }
       if (path.endsWith("/preview-token") && method === "POST") {
         return Promise.resolve(response({ token: "signed-preview" }));
@@ -326,35 +330,62 @@ describe("HomePageEditor", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Restore version to draft?" })).toBeNull());
   });
 
-  it("confirms bulk deletion of archived versions", async () => {
+  it("only shows selection checkboxes on demand and deletes selected archived versions", async () => {
+    versionsResponse = {
+      items: [
+        ...versionsResponse.items,
+        {
+          id: "version-2",
+          status: "archived",
+          createdAt: "2026-12-02T10:00:00Z",
+          note: "Older version",
+        },
+        {
+          id: "version-3",
+          status: "archived",
+          createdAt: "2026-12-03T10:00:00Z",
+          note: "Another older version",
+        },
+      ],
+    };
     render(<HomePageEditor />);
     await screen.findByTitle("Home page draft preview (desktop)");
     fireEvent.click(screen.getByRole("tab", { name: "Versions" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete archived" }));
-    expect(await screen.findByRole("dialog", { name: "Delete archived versions?" })).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: "Select archived version version-2" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Select versions" }));
+    const firstArchivedCheckbox = await screen.findByRole("checkbox", { name: "Select archived version version-2" });
+    expect(screen.getByRole("checkbox", { name: "Select archived version version-3" })).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: "Select archived version version-1" })).toBeNull();
+    fireEvent.click(firstArchivedCheckbox);
+    fireEvent.click(screen.getByRole("button", { name: "Delete selected (1)" }));
+
+    expect(await screen.findByRole("dialog", { name: "Delete selected versions?" })).toBeTruthy();
+    expect(screen.getByText(/Permanently delete the 1 selected archived version/)).toBeTruthy();
     expect(screen.getByText(/current published version and draft will not be deleted/)).toBeTruthy();
     expect(apiCall).not.toHaveBeenCalledWith(
-      "/api/v1/admin/home-page/versions/archived",
+      "/api/v1/admin/home-page/versions",
       "DELETE",
-      null,
+      { versionIds: ["version-2"] },
       {},
       {},
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete archived versions?" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete selected versions?" })).toBeNull());
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete archived" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Delete versions" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete selected (1)" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete 1 version(s)" }));
     await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
-      "/api/v1/admin/home-page/versions/archived",
+      "/api/v1/admin/home-page/versions",
       "DELETE",
-      null,
+      { versionIds: ["version-2"] },
       {},
       {},
     ));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete archived versions?" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Delete selected versions?" })).toBeNull());
+    expect(screen.getByText("Another older version")).toBeTruthy();
+    expect(screen.queryByText("Older version")).toBeNull();
   });
 
   it("resets theme and SEO fields from the canonical default config", async () => {

@@ -395,8 +395,11 @@ export default function HomePageEditor() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [versionToRestore, setVersionToRestore] = useState(null);
   const [restoringVersion, setRestoringVersion] = useState(false);
-  const [deleteArchivedConfirmOpen, setDeleteArchivedConfirmOpen] = useState(false);
-  const [deletingArchivedVersions, setDeletingArchivedVersions] = useState(false);
+  const [selectingVersions, setSelectingVersions] = useState(false);
+  const [selectedVersionIds, setSelectedVersionIds] = useState([]);
+  const [versionsToDelete, setVersionsToDelete] = useState([]);
+  const [deleteVersionsConfirmOpen, setDeleteVersionsConfirmOpen] = useState(false);
+  const [deletingVersions, setDeletingVersions] = useState(false);
   const [error, setError] = useState(null);
   const [previewError, setPreviewError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -701,24 +704,34 @@ export default function HomePageEditor() {
     }
   };
 
-  const deleteArchivedVersions = async () => {
-    if (!isAdmin || deletingArchivedVersions) return;
-    setDeletingArchivedVersions(true);
+  const confirmDeleteSelectedVersions = () => {
+    if (!isAdmin || !selectedVersionIds.length) return;
+    setVersionsToDelete([...selectedVersionIds]);
+    setDeleteVersionsConfirmOpen(true);
+  };
+
+  const deleteSelectedVersions = async () => {
+    if (!isAdmin || !versionsToDelete.length || deletingVersions) return;
+    setDeletingVersions(true);
     setError(null);
     try {
-      const result = await requestData("/versions/archived", "DELETE");
-      setDeleteArchivedConfirmOpen(false);
+      const result = await requestData("/versions", "DELETE", { versionIds: versionsToDelete });
+      setDeleteVersionsConfirmOpen(false);
+      setVersionsToDelete([]);
+      setSelectedVersionIds([]);
+      setSelectingVersions(false);
       toast.success(`${result.deletedCount} archived version(s) deleted`);
       try {
         await loadVersions();
       } catch (refreshError) {
-        setError({ message: `Archived versions deleted, but version history could not be refreshed: ${refreshError.message}` });
+        setError({ message: `Selected versions deleted, but version history could not be refreshed: ${refreshError.message}` });
       }
     } catch (deleteError) {
       setError({ message: deleteError.message, details: deleteError.details });
-      setDeleteArchivedConfirmOpen(false);
+      setDeleteVersionsConfirmOpen(false);
+      setVersionsToDelete([]);
     } finally {
-      setDeletingArchivedVersions(false);
+      setDeletingVersions(false);
     }
   };
 
@@ -1099,24 +1112,60 @@ export default function HomePageEditor() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold text-gray-800 dark:text-white">Version history</h2>
                 <div className="flex items-center gap-1">
-                  {isAdmin && (
+                  {isAdmin && selectingVersions ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={confirmDeleteSelectedVersions}
+                        disabled={!selectedVersionIds.length}
+                        className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Trash2 size={14} /> Delete selected ({selectedVersionIds.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectingVersions(false);
+                          setSelectedVersionIds([]);
+                        }}
+                        className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                      >
+                        Cancel selection
+                      </button>
+                    </>
+                  ) : isAdmin && versions.some((version) => version.status === "archived") ? (
                     <button
                       type="button"
-                      onClick={() => setDeleteArchivedConfirmOpen(true)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/30"
+                      onClick={() => setSelectingVersions(true)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                     >
-                      <Trash2 size={14} /> Delete archived
+                      Select versions
                     </button>
-                  )}
+                  ) : null}
                   <button type="button" onClick={() => loadVersions().catch((loadError) => setError({ message: loadError.message, details: loadError.details }))} className="rounded p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Refresh version history"><RefreshCw size={16} /></button>
                 </div>
               </div>
               {versions.filter((version) => version.status !== "draft").map((version) => (
                 <div key={version.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
-                  <div>
-                    <p className="text-sm font-semibold capitalize text-gray-800 dark:text-white">{version.status} version</p>
-                    <p className="text-xs text-gray-500">{new Date(version.publishedAt || version.createdAt).toLocaleString()}</p>
-                    {version.note && <p className="mt-1 text-xs text-gray-500">{version.note}</p>}
+                  <div className="flex min-w-0 items-start gap-2">
+                    {isAdmin && selectingVersions && version.status === "archived" && (
+                      <input
+                        type="checkbox"
+                        checked={selectedVersionIds.includes(version.id)}
+                        onChange={(event) => setSelectedVersionIds((current) => (
+                          event.target.checked
+                            ? [...current, version.id]
+                            : current.filter((versionId) => versionId !== version.id)
+                        ))}
+                        aria-label={`Select archived version ${version.id}`}
+                        className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      />
+                    )}
+                    <div>
+                      <p className="text-sm font-semibold capitalize text-gray-800 dark:text-white">{version.status} version</p>
+                      <p className="text-xs text-gray-500">{new Date(version.publishedAt || version.createdAt).toLocaleString()}</p>
+                      {version.note && <p className="mt-1 text-xs text-gray-500">{version.note}</p>}
+                    </div>
                   </div>
                   {isAdmin && <button type="button" onClick={() => restoreVersion(version)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">Restore to draft</button>}
                 </div>
@@ -1296,11 +1345,14 @@ export default function HomePageEditor() {
       </Modal>
 
       <Modal
-        isOpen={deleteArchivedConfirmOpen}
+        isOpen={deleteVersionsConfirmOpen}
         onClose={() => {
-          if (!deletingArchivedVersions) setDeleteArchivedConfirmOpen(false);
+          if (!deletingVersions) {
+            setDeleteVersionsConfirmOpen(false);
+            setVersionsToDelete([]);
+          }
         }}
-        title="Delete archived versions?"
+        title="Delete selected versions?"
         icon={Trash2}
         size="md"
         contentClassName="p-5"
@@ -1308,27 +1360,30 @@ export default function HomePageEditor() {
           <div className="flex items-center justify-end gap-3">
             <button
               type="button"
-              onClick={() => setDeleteArchivedConfirmOpen(false)}
-              disabled={deletingArchivedVersions}
+              onClick={() => {
+                setDeleteVersionsConfirmOpen(false);
+                setVersionsToDelete([]);
+              }}
+              disabled={deletingVersions}
               className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
             >
               Cancel
             </button>
             <button
               type="button"
-              onClick={deleteArchivedVersions}
-              disabled={deletingArchivedVersions}
+              onClick={deleteSelectedVersions}
+              disabled={deletingVersions}
               className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 size={15} />
-              {deletingArchivedVersions ? "Deleting…" : "Delete versions"}
+              {deletingVersions ? "Deleting…" : `Delete ${versionsToDelete.length} version(s)`}
             </button>
           </div>
         )}
       >
         <div className="space-y-3">
           <p className="text-sm text-gray-700 dark:text-gray-200">
-            Permanently delete all archived home page versions?
+            Permanently delete the {versionsToDelete.length} selected archived version(s)?
           </p>
           <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
             This cannot be undone. The current published version and draft will not be deleted.
