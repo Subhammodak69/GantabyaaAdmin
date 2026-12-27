@@ -915,8 +915,8 @@ const TourDetails = () => {
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">Departure & Return Schedule</p>
                 <p className="text-xs text-content-subtle mt-0.5">Manage batch departure dates, return dates, and seat availability.</p>
               </div>
-              <button type="button" onClick={() => openExtrasModal('departure_date')} className={addBtnClass}>
-                <Plus className="h-4 w-4" /> Add departure date
+              <button type="button" onClick={() => openExtrasModal('departure_date')} className={`${addBtnClass} whitespace-nowrap`} aria-label="Add departure date">
+                <Plus className="h-4 w-4" /> <span className="sm:hidden">Add</span><span className="hidden sm:inline">Add departure date</span>
               </button>
             </div>
 
@@ -924,19 +924,19 @@ const TourDetails = () => {
 
             {(draft.departure_dates || []).length > 0 && (
               <div className="overflow-hidden rounded-xl border border-border">
-                <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
+                <div className="grid grid-cols-[minmax(0,1fr)_64px_72px] min-[400px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] gap-2 min-[400px]:gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
                   <span>Departure Date</span>
-                  <span>Return Date</span>
-                  <span>Total Seats</span>
+                  <span className="hidden min-[400px]:block">Return Date</span>
+                  <span className="hidden min-[400px]:block">Total Seats</span>
                   <span>Available</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {(draft.departure_dates || []).map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0 text-sm">
-                    <span className="font-medium text-content">{item.departure_date || item.date || 'N/A'}</span>
-                    <span className="text-content-muted">{item.return_date || '—'}</span>
-                    <span className="text-content-muted">{item.total_seats ?? 0}</span>
+                  <div key={item.id || index} className="grid grid-cols-[minmax(0,1fr)_64px_72px] min-[400px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] items-center gap-2 min-[400px]:gap-3 border-b border-border px-3 py-3 last:border-b-0 text-sm">
+                    <span className="whitespace-nowrap text-xs font-medium text-content min-[400px]:text-sm">{item.departure_date || item.date || 'N/A'}</span>
+                    <span className="hidden min-[400px]:block text-content-muted">{item.return_date || '—'}</span>
+                    <span className="hidden min-[400px]:block text-content-muted">{item.total_seats ?? 0}</span>
                     <span className="inline-flex w-fit rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                       {item.available_seats ?? 0}
                     </span>
