@@ -23,7 +23,6 @@ import {
   MoreHorizontal,
   Package,
   Pencil,
-  Phone,
   Plus,
   RefreshCw,
   Send,
@@ -614,24 +613,66 @@ const BookingDetails = () => {
                     action={<button type="button" onClick={() => { setTraveller(emptyTraveller); setEditingTravellerId(null); setIsTravellerOpen(true); }} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Add first traveller</button>}
                   />
                 ) : (
-                  <div className="grid gap-3 lg:grid-cols-2">
-                    {(booking.travellers || []).map((travellerItem, index) => (
-                      <article key={travellerItem.id} className="overflow-hidden rounded-2xl border border-border bg-surface">
-                        <div className="flex items-start gap-3 p-4">
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary"><UserRound className="h-5 w-5" /></span>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2"><h3 className="truncate text-sm font-bold text-content">{travellerItem.full_name || 'Unnamed traveller'}</h3>{travellerItem.is_primary && <span className="rounded-full bg-primary-soft px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-primary">Primary contact</span>}</div>
-                            <p className="mt-1 text-xs text-content-subtle">{[travellerItem.traveler_type || travellerItem.relationship_to_customer, travellerItem.gender, travellerItem.date_of_birth && `Born ${formatBookingDate(travellerItem.date_of_birth)}`].filter(Boolean).join(' · ') || `Traveller ${index + 1}`}</p>
+                  <>
+                    <div className="grid gap-3 lg:hidden">
+                      {(booking.travellers || []).map((travellerItem, index) => (
+                        <article key={travellerItem.id || index} className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">
+                          <div className="flex items-start gap-3 p-4">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><UserRound className="h-5 w-5" /></span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="break-words text-sm font-bold text-content">{travellerItem.full_name || 'Unnamed traveller'}</h3>
+                                {travellerItem.is_primary && <span className="rounded-full bg-primary-soft px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-primary">Primary contact</span>}
+                              </div>
+                              <p className="mt-1 text-xs text-content-subtle">{[travellerItem.traveler_type || travellerItem.relationship_to_customer, travellerItem.gender].filter(Boolean).join(' · ') || 'Traveller details'}</p>
+                            </div>
+                            <button type="button" onClick={() => setTravellerDeleteTarget(travellerItem)} className="shrink-0 rounded-lg p-2 text-content-subtle transition hover:bg-danger-soft hover:text-danger" title="Delete traveller" aria-label={`Delete ${travellerItem.full_name || 'traveller'}`}><Trash2 className="h-4 w-4" /></button>
                           </div>
-                          <button type="button" onClick={() => setTravellerDeleteTarget(travellerItem)} className="rounded-lg p-2 text-content-subtle transition hover:bg-danger-soft hover:text-danger" title="Delete traveller" aria-label={`Delete ${travellerItem.full_name || 'traveller'}`}><Trash2 className="h-4 w-4" /></button>
-                        </div>
-                        <div className="grid gap-2 border-t border-border bg-surface-muted/40 px-4 py-3 sm:grid-cols-2">
-                          <p className="flex min-w-0 items-center gap-2 text-xs text-content-muted"><Phone className="h-3.5 w-3.5 shrink-0 text-content-subtle" /><span className="truncate">{travellerItem.mobile || 'No phone number'}</span></p>
-                          <p className="flex min-w-0 items-center gap-2 text-xs text-content-muted"><Mail className="h-3.5 w-3.5 shrink-0 text-content-subtle" /><span className="truncate">{travellerItem.email || 'No email address'}</span></p>
-                        </div>
-                      </article>
-                    ))}
+                          <dl className="grid grid-cols-1 gap-2 border-t border-border bg-surface-muted/40 p-3 min-[420px]:grid-cols-2">
+                            <div className="min-w-0 rounded-lg bg-surface px-3 py-2"><dt className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">Date of birth</dt><dd className="mt-1 text-xs text-content">{travellerItem.date_of_birth ? formatBookingDate(travellerItem.date_of_birth) : '—'}</dd></div>
+                            <div className="min-w-0 rounded-lg bg-surface px-3 py-2"><dt className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">Mobile</dt><dd className="mt-1 break-words text-xs text-content">{travellerItem.mobile || '—'}</dd></div>
+                            <div className="min-w-0 rounded-lg bg-surface px-3 py-2 min-[420px]:col-span-2"><dt className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">Email</dt><dd className="mt-1 break-all text-xs text-content">{travellerItem.email || '—'}</dd></div>
+                          </dl>
+                        </article>
+                      ))}
+                    </div>
+                    <div className="hidden overflow-hidden rounded-xl border border-border lg:block">
+                    <table className="w-full table-fixed divide-y divide-border text-left text-xs">
+                      <thead className="bg-surface-muted text-[10px] font-semibold uppercase tracking-wide text-content-subtle">
+                        <tr>
+                          <th scope="col" className="w-[22%] px-3 py-3">Traveller</th>
+                          <th scope="col" className="w-[16%] px-3 py-3">Type / gender</th>
+                          <th scope="col" className="w-[14%] px-3 py-3">Date of birth</th>
+                          <th scope="col" className="w-[16%] px-3 py-3">Mobile</th>
+                          <th scope="col" className="w-[22%] px-3 py-3">Email</th>
+                          <th scope="col" className="w-[10%] px-3 py-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {(booking.travellers || []).map((travellerItem, index) => (
+                          <tr key={travellerItem.id || index} className="transition-colors hover:bg-primary-soft/30">
+                            <td className="px-3 py-3.5">
+                              <div className="flex items-center gap-2">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><UserRound className="h-4 w-4" /></span>
+                                <div className="min-w-0">
+                                  <p className="truncate font-semibold text-content">{travellerItem.full_name || 'Unnamed traveller'}</p>
+                                  {travellerItem.is_primary && <span className="mt-1 inline-flex rounded-full bg-primary-soft px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary">Primary contact</span>}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="truncate px-3 py-3.5 text-content-muted" title={[travellerItem.traveler_type || travellerItem.relationship_to_customer, travellerItem.gender].filter(Boolean).join(' · ')}>{[travellerItem.traveler_type || travellerItem.relationship_to_customer, travellerItem.gender].filter(Boolean).join(' · ') || '—'}</td>
+                            <td className="truncate px-3 py-3.5 text-content-muted">{travellerItem.date_of_birth ? formatBookingDate(travellerItem.date_of_birth) : '—'}</td>
+                            <td className="truncate px-3 py-3.5 text-content-muted">{travellerItem.mobile || '—'}</td>
+                            <td className="truncate px-3 py-3.5 text-content-muted" title={travellerItem.email || ''}>{travellerItem.email || '—'}</td>
+                            <td className="px-3 py-3.5 text-right">
+                              <button type="button" onClick={() => setTravellerDeleteTarget(travellerItem)} className="rounded-lg p-2 text-content-subtle transition hover:bg-danger-soft hover:text-danger" title="Delete traveller" aria-label={`Delete ${travellerItem.full_name || 'traveller'}`}><Trash2 className="h-4 w-4" /></button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
+                  </>
                 )}
               </section>
               )}
