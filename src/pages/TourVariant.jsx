@@ -371,15 +371,15 @@ const TourVariant = () => {
                             <Route className="h-4 w-4" />
                           </div>
                           <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold text-content">{variant.name}</span>
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                              <span className="min-w-0 break-words font-semibold text-content">{variant.name}</span>
                               {variant.is_default && (
-                                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
+                                <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
                                   Default
                                 </span>
                               )}
                               {variant.badge && (
-                                <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-semibold text-warning">
+                                <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-semibold text-warning">
                                   {variant.badge}
                                 </span>
                               )}
