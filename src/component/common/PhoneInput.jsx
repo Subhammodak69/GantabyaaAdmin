@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import SelectField from './SelectField';
 
 const COUNTRY_CALLING_CODES = [
   '1', '7', '20', '27', '30', '31', '32', '33', '34', '36', '39', '40', '41', '43', '44', '45', '46', '47', '48', '49',
@@ -19,6 +19,24 @@ const COUNTRY_CALLING_CODES = [
   '960', '961', '962', '963', '964', '965', '966', '967', '968', '970', '971', '972', '973', '974', '975', '976', '977',
   '992', '993', '994', '995', '996', '998',
 ].map((code) => `+${code}`);
+const COUNTRY_CALLING_CODE_OPTIONS = COUNTRY_CALLING_CODES
+  .map((code) => ({ value: code, label: code }));
+const COUNTRY_CODE_SELECT_STYLES = {
+  valueContainer: (provided) => ({
+    ...provided,
+    padding: '0 0.375rem',
+  }),
+  singleValue: (provided) => ({
+    ...provided,
+    maxWidth: 'none',
+    overflow: 'visible',
+    textOverflow: 'clip',
+  }),
+  dropdownIndicator: (provided) => ({
+    ...provided,
+    padding: '0 0.25rem',
+  }),
+};
 
 const COUNTRY_CALLING_CODES_LONGEST_FIRST = [...COUNTRY_CALLING_CODES]
   .sort((left, right) => right.length - left.length || left.localeCompare(right));
@@ -110,20 +128,21 @@ const PhoneInput = ({
 
   return (
     <div className={`grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-1.5 ${className}`.trim()}>
-      <div className="relative min-w-0">
-        <select
-          id={id ? `${id}-country-code` : undefined}
+      <div className="min-w-0">
+        <SelectField
+          inputId={id ? `${id}-country-code` : undefined}
           aria-label={`${label} country code`}
-          value={phone.countryCode}
-          disabled={disabled}
-          onChange={(event) => emitChange({ ...phone, countryCode: event.target.value })}
-          className="h-10 w-full min-w-0 appearance-none rounded-xl border border-border bg-surface px-2 pr-7 text-sm font-semibold text-content outline-none transition focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {COUNTRY_CALLING_CODES.map((code) => (
-            <option key={code} value={code}>{code}</option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
+          options={COUNTRY_CALLING_CODE_OPTIONS}
+          value={COUNTRY_CALLING_CODE_OPTIONS.find((option) => option.value === phone.countryCode) || COUNTRY_CALLING_CODE_OPTIONS[0]}
+          styles={COUNTRY_CODE_SELECT_STYLES}
+          isDisabled={disabled}
+          isSearchable
+          menuPlacement="auto"
+          onChange={(option) => emitChange({
+            ...phone,
+            countryCode: option?.value || DEFAULT_COUNTRY_CODE,
+          })}
+        />
       </div>
       <input
         {...inputProps}

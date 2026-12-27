@@ -117,6 +117,14 @@ button[class~='h-11'] {
     @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-contrast transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  .page-primary-action-success {
+    @apply bg-success text-success-contrast hover:bg-success-hover focus-visible:ring-success;
+  }
+
+  .page-primary-action-danger {
+    @apply bg-danger text-danger-contrast hover:bg-danger-hover focus-visible:ring-danger;
+  }
+
   .admin-modal-backdrop {
     background-color: rgb(var(--color-modal-backdrop) / var(--modal-backdrop-opacity));
     backdrop-filter: blur(8px) saturate(85%);

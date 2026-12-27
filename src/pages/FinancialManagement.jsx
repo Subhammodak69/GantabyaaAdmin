@@ -850,7 +850,7 @@ const FinancialManagement = () => {
               <button
                 type="button"
                 onClick={() => openCreateTransaction('INCOME')}
-                className="page-primary-action"
+                className="page-primary-action page-primary-action-success"
               >
                 <Plus className="h-4 w-4" />
                 <span>New income</span>
@@ -858,7 +858,7 @@ const FinancialManagement = () => {
               <button
                 type="button"
                 onClick={() => openCreateTransaction('EXPENSE')}
-                className="page-primary-action"
+                className="page-primary-action page-primary-action-danger"
               >
                 <Plus className="h-4 w-4" />
                 <span>New expense</span>

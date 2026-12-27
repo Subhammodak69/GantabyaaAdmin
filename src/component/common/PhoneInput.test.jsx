@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import PhoneInput from './PhoneInput';
+import { ThemeProvider } from '../../context/ThemeContext';
+
+const renderWithTheme = (element) => render(
+  <ThemeProvider>{element}</ThemeProvider>,
+);
 
 const ControlledPhoneInput = ({ initialValue = '' }) => {
   const [value, setValue] = useState(initialValue);
@@ -16,7 +21,7 @@ const ControlledPhoneInput = ({ initialValue = '' }) => {
 describe('PhoneInput', () => {
   it('defaults to +91 and emits a country-prefixed value with exactly ten digits', () => {
     const onChange = jest.fn();
-    render(
+    renderWithTheme(
       <PhoneInput
         id="phone"
         label="Phone"
@@ -25,7 +30,8 @@ describe('PhoneInput', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Phone country code').value).toBe('+91');
+    expect(screen.getByRole('combobox', { name: 'Phone country code' })).toBeTruthy();
+    expect(screen.getByText('+91')).toBeTruthy();
     fireEvent.change(screen.getByRole('textbox', { name: 'Phone, 10 digits' }), {
       target: { value: '98765abc432109' },
     });
@@ -34,25 +40,38 @@ describe('PhoneInput', () => {
     expect(screen.getByRole('textbox', { name: 'Phone, 10 digits' }).value).toBe('9876543210');
   });
 
+  it('filters country codes when the searchable selector receives input', () => {
+    renderWithTheme(<PhoneInput id="phone" label="Phone" onChange={jest.fn()} />);
+    const countryCode = screen.getByRole('combobox', { name: 'Phone country code' });
+
+    fireEvent.focus(countryCode);
+    fireEvent.change(countryCode, { target: { value: '44' } });
+
+    expect(screen.getByRole('option', { name: '+44' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: '+1' })).toBeNull();
+  });
+
   it('keeps ten local digits when the country code changes and parses international values', () => {
-    const { unmount } = render(<ControlledPhoneInput initialValue="+44 1234567890" />);
+    const { unmount } = renderWithTheme(<ControlledPhoneInput initialValue="+44 1234567890" />);
     const localNumber = screen.getByRole('textbox', { name: 'Phone, 10 digits' });
-    const countryCode = screen.getByLabelText('Phone country code');
+    const countryCode = screen.getByRole('combobox', { name: 'Phone country code' });
 
-    expect(countryCode.value).toBe('+44');
+    expect(screen.getByText('+44')).toBeTruthy();
     expect(localNumber.value).toBe('1234567890');
 
-    fireEvent.change(countryCode, { target: { value: '+91' } });
+    fireEvent.keyDown(countryCode, { key: 'ArrowDown', code: 'ArrowDown' });
+    fireEvent.click(screen.getByText('+91'));
     expect(localNumber.value).toBe('1234567890');
+    expect(screen.getByText('+91')).toBeTruthy();
 
     unmount();
-    render(<ControlledPhoneInput initialValue="9876543210" />);
-    expect(screen.getByLabelText('Phone country code').value).toBe('+91');
+    renderWithTheme(<ControlledPhoneInput initialValue="9876543210" />);
+    expect(screen.getByText('+91')).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Phone, 10 digits' }).value).toBe('9876543210');
   });
 
   it('rejects incomplete required numbers through native form validation', () => {
-    render(
+    renderWithTheme(
       <form>
         <PhoneInput id="phone" label="Phone" value="123456789" required onChange={jest.fn()} />
       </form>,
