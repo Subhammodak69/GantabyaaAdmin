@@ -223,8 +223,8 @@ const PromotionalContacts = () => {
         </div>
       </header>
 
-      <section className="flex flex-wrap items-center gap-2">
-        <label className="relative min-w-0 flex-[1_1_18rem]">
+      <section className="flex flex-wrap items-center justify-start gap-2">
+        <label className="relative min-w-0 w-full max-w-2xl">
           <span className="sr-only">Search promotional contacts</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
           <input

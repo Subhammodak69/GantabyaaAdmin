@@ -760,8 +760,8 @@ const BookingManagementWizard = () => {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="flex items-center gap-2 gap-3">
-        <div className="relative flex-1">
+      <div className="flex items-center justify-start gap-2">
+        <div className="relative min-w-0 w-full max-w-2xl flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
           <input
             type="text"
@@ -934,7 +934,7 @@ const BookingManagementWizard = () => {
                         )}
                       </td>
                       <td className="px-4 py-4">
-                        <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusClasses[booking.status] || 'bg-surface-muted text-content-muted'}`}>
+                        <span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusClasses[booking.status] || 'bg-surface-muted text-content-muted'}`}>
                           {booking.status ? booking.status.replaceAll('_', ' ') : 'TENTATIVE'}
                         </span>
                       </td>

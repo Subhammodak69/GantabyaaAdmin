@@ -731,8 +731,8 @@ const QuotationManagement = () => {
     </div>
 
     {/* Search & Filter Toolbar */}
-    <div className="flex items-center gap-2">
-      <div className="relative flex-1">
+    <div className="flex items-center justify-start gap-2">
+      <div className="relative min-w-0 w-full max-w-2xl flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
         <input
           value={searchTerm}
@@ -1021,11 +1021,136 @@ const QuotationManagement = () => {
     >
       <form id="quotation-create-form" onSubmit={saveQuotation} onKeyDown={(event) => { if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.type !== 'submit') event.preventDefault(); }} className="space-y-5 p-1">
         {createStep === 1 && <div className="space-y-4"><div><h3 className="text-lg font-bold text-content">Enquiry reference</h3><p className="text-sm text-content-subtle">Select an enquiry that can receive a new quotation. Enquiries with an active quotation are excluded.</p></div><div><label className={labelClass}>Enquiry <span className="text-danger">*</span></label><SelectField options={eligibleEnquiryOptions} isLoading={eligibleEnquiriesLoading} isSearchable value={eligibleEnquiryOptions.find((option) => option.value === form.enquiry_id) || null} onChange={handleEnquiryChange} isClearable placeholder="Search by enquirer name, phone, email, or enquiry code" menuPlacement="auto" /></div>{selectedEnquiry && <div className="rounded-2xl border border-primary bg-primary-soft/60 p-4"><div className="mb-3 flex items-center justify-between"><h4 className="font-semibold text-primary">Selected enquiry</h4><span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-primary">{selectedEnquiry.status || 'NEW'}</span></div><div className="grid gap-3 text-sm sm:grid-cols-2"><div><span className="text-xs text-content-subtle">Enquirer</span><p className="font-semibold text-content">{selectedEnquiry.enquirer_name || 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Contact</span><p className="font-semibold text-content">{selectedEnquiry.enquirer_phone || 'Not provided'}{selectedEnquiry.enquirer_email ? `- ${selectedEnquiry.enquirer_email}` : ''}</p></div><div><span className="text-xs text-content-subtle">Enquiry type</span><p className="font-semibold text-content">{selectedEnquiry.enquiry_type || 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Channel</span><p className="font-semibold text-content">{selectedEnquiry.channel || 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Travel date</span><p className="font-semibold text-content">{selectedEnquiry.travel_date || 'Flexible'}</p></div><div><span className="text-xs text-content-subtle">Travellers</span><p className="font-semibold text-content">{selectedEnquiry.adult_count || 0} adults, {selectedEnquiry.child_count || 0} children, {selectedEnquiry.senior_count || 0} seniors</p></div><div><span className="text-xs text-content-subtle">Budget</span><p className="font-semibold text-content">{selectedEnquiry.budget_min || selectedEnquiry.budget_max ? `${selectedEnquiry.budget_min || 0} - ${selectedEnquiry.budget_max || 0}` : 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Message</span><p className="truncate font-semibold text-content" title={selectedEnquiry.message}>{selectedEnquiry.message || 'Not provided'}</p></div></div></div>}</div>}
-        {createStep === 2 && <div className="space-y-4"><div><h3 className="text-lg font-bold text-content">Trip details</h3><p className="text-sm text-content-subtle">Choose either a destination or a package, like the enquiry form. A draft can be saved before these details are complete.</p></div><div className="grid gap-3 sm:grid-cols-2"><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'DESTINATION' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}><input type="radio" name="quotation-trip-type" checked={tripSelectionType === 'DESTINATION'} onChange={() => { setTripSelectionType('DESTINATION'); setForm((current) => ({ ...current, destination_id: current.destination_id, package_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By destination</label><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'PACKAGE' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}><input type="radio" name="quotation-trip-type" checked={tripSelectionType === 'PACKAGE'} onChange={() => { setTripSelectionType('PACKAGE'); setForm((current) => ({ ...current, destination_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By package</label></div><div className="grid gap-4 md:grid-cols-2">{renderInput('Tour name', 'tour_name')}{renderInput('Travel date', 'travel_date', 'datetime-local')}{renderInput('Return date', 'return_date', 'datetime-local')}{renderInput('Valid until', 'valid_until', 'datetime-local')}{tripSelectionType === 'PACKAGE' ? <><div><label className={labelClass}>Package</label><SelectField options={packageOptions} isLoading={referencesLoading} isSearchable value={packageOptions.find((option) => option.value === form.package_id) || null}         onChange={(option) => { setForm((current) => ({ ...current, package_id: option?.value || '', variant_id: '', travel_date: '', return_date: '', inclusion: '', exclusion: '', itinerary: [] })); }} isClearable placeholder="Search package" menuPlacement="auto" /></div><div><label className={labelClass}>Variant</label><SelectField options={variantOptions} isLoading={variantsLoading} isDisabled={!form.package_id} isSearchable value={variantOptions.find((option) => option.value === form.variant_id) || null}         onChange={(option) => {
-          const variantId = option?.value || '';
-          setForm((current) => ({ ...current, variant_id: variantId, inclusion: '', exclusion: '', itinerary: [] }));
-          loadVariantItinerary(variantId);
-        }} isClearable placeholder={form.package_id ? 'Search variant' : 'Select package first'} menuPlacement="auto" /></div></> : <div><label className={labelClass}>Destination</label><SelectField options={destinationOptions} isLoading={referencesLoading} isSearchable value={destinationOptions.find((option) => option.value === form.destination_id) || null} onChange={(option) => { setTripSelectionType('DESTINATION'); setForm((current) => ({ ...current, destination_id: option?.value || '', package_id: '', variant_id: '', itinerary: [] })); }} isClearable placeholder="Search destination" menuPlacement="auto" /></div>}</div></div>}
+        {createStep === 2 && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-bold text-content">Trip details</h3>
+              <p className="text-sm text-content-subtle">
+                Choose either a destination or a package, like the enquiry form. A draft can be saved before these details are complete.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'DESTINATION' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}>
+                <input
+                  type="radio"
+                  name="quotation-trip-type"
+                  checked={tripSelectionType === 'DESTINATION'}
+                  onChange={() => {
+                    setTripSelectionType('DESTINATION');
+                    setForm((current) => ({
+                      ...current,
+                      destination_id: current.destination_id,
+                      package_id: '',
+                      variant_id: '',
+                      itinerary: [],
+                    }));
+                  }}
+                  className="mr-2"
+                />
+                By destination
+              </label>
+              <label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'PACKAGE' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}>
+                <input
+                  type="radio"
+                  name="quotation-trip-type"
+                  checked={tripSelectionType === 'PACKAGE'}
+                  onChange={() => {
+                    setTripSelectionType('PACKAGE');
+                    setForm((current) => ({
+                      ...current,
+                      destination_id: '',
+                      variant_id: '',
+                      itinerary: [],
+                    }));
+                  }}
+                  className="mr-2"
+                />
+                By package
+              </label>
+            </div>
+            {tripSelectionType === 'PACKAGE' ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className={labelClass}>Package</label>
+                  <SelectField
+                    options={packageOptions}
+                    isLoading={referencesLoading}
+                    isSearchable
+                    value={packageOptions.find((option) => option.value === form.package_id) || null}
+                    onChange={(option) => {
+                      setForm((current) => ({
+                        ...current,
+                        package_id: option?.value || '',
+                        variant_id: '',
+                        travel_date: '',
+                        return_date: '',
+                        inclusion: '',
+                        exclusion: '',
+                        itinerary: [],
+                      }));
+                    }}
+                    isClearable
+                    placeholder="Search package"
+                    menuPlacement="auto"
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Variant</label>
+                  <SelectField
+                    options={variantOptions}
+                    isLoading={variantsLoading}
+                    isDisabled={!form.package_id}
+                    isSearchable
+                    value={variantOptions.find((option) => option.value === form.variant_id) || null}
+                    onChange={(option) => {
+                      const variantId = option?.value || '';
+                      setForm((current) => ({
+                        ...current,
+                        variant_id: variantId,
+                        inclusion: '',
+                        exclusion: '',
+                        itinerary: [],
+                      }));
+                      loadVariantItinerary(variantId);
+                    }}
+                    isClearable
+                    placeholder={form.package_id ? 'Search variant' : 'Select package first'}
+                    menuPlacement="auto"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label className={labelClass}>Destination</label>
+                <SelectField
+                  options={destinationOptions}
+                  isLoading={referencesLoading}
+                  isSearchable
+                  value={destinationOptions.find((option) => option.value === form.destination_id) || null}
+                  onChange={(option) => {
+                    setTripSelectionType('DESTINATION');
+                    setForm((current) => ({
+                      ...current,
+                      destination_id: option?.value || '',
+                      package_id: '',
+                      variant_id: '',
+                      itinerary: [],
+                    }));
+                  }}
+                  isClearable
+                  placeholder="Search destination"
+                  menuPlacement="auto"
+                />
+              </div>
+            )}
+            <div className="grid gap-4 md:grid-cols-2">
+              {renderInput('Tour name', 'tour_name')}
+              {renderInput('Travel date', 'travel_date', 'datetime-local')}
+              {renderInput('Return date', 'return_date', 'datetime-local')}
+              {renderInput('Valid until', 'valid_until', 'datetime-local')}
+            </div>
+          </div>
+        )}
         {createStep === 3 && <div className="space-y-5"><div><h3 className="text-lg font-bold text-content">Quotation components</h3><p className="text-sm text-content-subtle">Add line items, accommodation, transport, and the itinerary.</p></div>{renderNestedRows('items', 'Quotation items', emptyLineItem, [['item_type', 'Item type', 'select'], ['name', 'Name'], ['description', 'Description'], ['quantity', 'Quantity', 'number'], ['unit_price', 'Unit price', 'number'], ['total_price', 'Total price', 'calculated']])}{renderHotelRows()}{renderVehicleRows()}{renderItineraryRows()}</div>}
         {createStep === 4 && (
           <div className="space-y-4">

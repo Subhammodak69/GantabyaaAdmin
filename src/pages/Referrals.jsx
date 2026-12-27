@@ -268,8 +268,8 @@ const Referrals = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="px-1">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
@@ -361,7 +361,7 @@ const Referrals = () => {
       </Modal>
 
       {/* Table Container */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm sm:rounded-2xl">
         <div className="overflow-x-auto">
           <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
             <thead className="bg-surface-muted/80 font-semibold text-content-muted">
@@ -533,24 +533,24 @@ const Referrals = () => {
             </tbody>
           </table></ManagementTable>
         </div>
-
-        {/* Pagination footer */}
-        {totalItems > 0 && (
-          <div className="border-t border-border p-3">
-            <Pagination
-              currentPage={currentPage}
-              totalItems={totalItems}
-              itemsPerPage={pageSize}
-              onPageChange={(page) => setCurrentPage(page)}
-              onLimitChange={(limit) => {
-                setPageSize(limit);
-                setCurrentPage(1);
-              }}
-              availableLimits={[5, 10, 20, 50]}
-            />
-          </div>
-        )}
       </div>
+
+      {/* Pagination footer */}
+      {totalItems > 0 && (
+        <div className="mt-4">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={totalItems}
+            itemsPerPage={pageSize}
+            onPageChange={(page) => setCurrentPage(page)}
+            onLimitChange={(limit) => {
+              setPageSize(limit);
+              setCurrentPage(1);
+            }}
+            availableLimits={[5, 10, 20, 50]}
+          />
+        </div>
+      )}
 
       {/* ── UPDATE STATUS MODAL ── */}
       <Modal

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Download, FileText, Filter, Landmark, Layers, Pencil, Plus, RefreshCw, Search, Trash2, Wallet, X } from 'lucide-react';
 import ActionMenu from '../component/common/ActionMenu';
@@ -148,6 +148,8 @@ const FinancialManagement = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [approvingTransactionId, setApprovingTransactionId] = useState(null);
+  const [expandedApprovalId, setExpandedApprovalId] = useState(null);
+  const approvalDetailsRef = useRef(null);
   const [downloadingVoucherId, setDownloadingVoucherId] = useState(null);
 
   const [period, setPeriod] = useState('monthly');
@@ -159,6 +161,26 @@ const FinancialManagement = () => {
   const [loadingReport, setLoadingReport] = useState(false);
   const [downloadingFormat, setDownloadingFormat] = useState('');
   const [reportSearchTerm, setReportSearchTerm] = useState('');
+
+  useEffect(() => {
+    if (!expandedApprovalId) return undefined;
+
+    const dismissApprovalTooltip = event => {
+      if (!approvalDetailsRef.current?.contains(event.target)) {
+        setExpandedApprovalId(null);
+      }
+    };
+    const handleApprovalTooltipKeyDown = event => {
+      if (event.key === 'Escape') setExpandedApprovalId(null);
+    };
+
+    document.addEventListener('pointerdown', dismissApprovalTooltip);
+    document.addEventListener('keydown', handleApprovalTooltipKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', dismissApprovalTooltip);
+      document.removeEventListener('keydown', handleApprovalTooltipKeyDown);
+    };
+  }, [expandedApprovalId]);
 
   const loadTransactions = useCallback(async (page = currentPage, limit = pageSize) => {
     setLoadingTransactions(true);
@@ -850,18 +872,20 @@ const FinancialManagement = () => {
               <button
                 type="button"
                 onClick={() => openCreateTransaction('INCOME')}
-                className="page-primary-action page-primary-action-success"
+                aria-label="New income"
+                className="page-primary-action page-primary-action-success whitespace-nowrap px-2 text-xs sm:px-4 sm:text-sm"
               >
                 <Plus className="h-4 w-4" />
-                <span>New income</span>
+                <span><span className="sm:hidden">Income</span><span className="hidden sm:inline">New income</span></span>
               </button>
               <button
                 type="button"
                 onClick={() => openCreateTransaction('EXPENSE')}
-                className="page-primary-action page-primary-action-danger"
+                aria-label="New expense"
+                className="page-primary-action page-primary-action-danger whitespace-nowrap px-2 text-xs sm:px-4 sm:text-sm"
               >
                 <Plus className="h-4 w-4" />
-                <span>New expense</span>
+                <span><span className="sm:hidden">Expense</span><span className="hidden sm:inline">New expense</span></span>
               </button>
             </div>
           )}
@@ -923,8 +947,8 @@ const FinancialManagement = () => {
 
       {/* Search & Filter Toolbar */}
       {activeView === 'transactions' && (
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={filters.search}
@@ -1099,6 +1123,9 @@ const FinancialManagement = () => {
                 {transactions.map((transaction, index) => {
                   const isExpense = transaction.transaction_type === 'EXPENSE';
                   const isApprovedExpense = isExpense && transaction.expense_approval_status !== 'PENDING';
+                  const approvalStatus = transaction.expense_approval_status || 'APPROVED';
+                  const approvalDetailsKey = `financial-approval-${transaction.id || index}`;
+                  const approvalDetailsOpen = expandedApprovalId === approvalDetailsKey;
                   const canManage = isAdmin || !isApprovedExpense;
                   const actions = [{
                     label: downloadingVoucherId === transaction.id ? 'Downloading voucher...' : 'Download voucher',
@@ -1159,11 +1186,39 @@ const FinancialManagement = () => {
                           {prettyLabel(transaction.status || 'Unknown')}
                         </span>
                         {isExpense && (
-                          <span className={`mt-1 inline-flex max-w-full flex-wrap rounded-full px-3 py-1 text-xs font-semibold ${statusClass(transaction.expense_approval_status || 'APPROVED')}`}>
-                            {transaction.expense_approval_status
-                              ? `${prettyLabel(transaction.expense_approval_status)} approval`
-                              : 'Approved (legacy)'}
-                          </span>
+                          <div className="mt-1">
+                            {approvalStatus === 'APPROVED' ? (
+                              <span
+                                ref={approvalDetailsOpen ? approvalDetailsRef : null}
+                                className="relative inline-flex"
+                              >
+                                <button
+                                  type="button"
+                                  aria-expanded={approvalDetailsOpen}
+                                  aria-describedby={approvalDetailsOpen ? approvalDetailsKey : undefined}
+                                  onClick={() => setExpandedApprovalId((current) => (
+                                    current === approvalDetailsKey ? null : approvalDetailsKey
+                                  ))}
+                                  className={`inline-flex max-w-full whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${statusClass(approvalStatus)}`}
+                                >
+                                  {prettyLabel(approvalStatus)}
+                                </button>
+                                {approvalDetailsOpen && (
+                                  <span
+                                    id={approvalDetailsKey}
+                                    role="tooltip"
+                                    className="absolute bottom-full left-0 z-20 mb-2 w-max max-w-[16rem] break-words rounded-lg border border-border bg-surface px-3 py-2 text-xs font-normal text-content-muted shadow-lg"
+                                  >
+                                    Approved by: <span className="font-semibold text-content">{transaction.approved_by_name || 'Not recorded'}</span>
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className={`inline-flex max-w-full whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusClass(approvalStatus)}`}>
+                                {prettyLabel(approvalStatus)}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </td>
                       <td className="px-1 py-3 text-right sm:px-2">

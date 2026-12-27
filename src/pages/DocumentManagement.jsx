@@ -596,8 +596,8 @@ const DocumentManagement = () => {
       </div>
 
       <div className="mt-5 px-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label className="w-full text-xs font-medium text-content-muted sm:w-52">
+        <div className="flex items-end gap-2">
+          <label className="min-w-0 flex-1 text-[10px] font-medium text-content-muted sm:w-52 sm:flex-none sm:text-xs">
             Status
             <SelectField
               className="mt-1"
@@ -608,7 +608,7 @@ const DocumentManagement = () => {
               menuPlacement="auto"
             />
           </label>
-          <label className="w-full text-xs font-medium text-content-muted sm:w-60">
+          <label className="min-w-0 flex-1 text-[10px] font-medium text-content-muted sm:w-60 sm:flex-none sm:text-xs">
             Document type
             <SelectField
               className="mt-1"
@@ -624,7 +624,7 @@ const DocumentManagement = () => {
             onClick={openFilterModal}
             aria-label="More filters"
             title="More filters"
-            className="relative ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-content-muted transition hover:bg-surface-muted"
+            className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-content-muted transition hover:bg-surface-muted"
           >
             <Filter className="h-4 w-4" />
             {(filters.from_date || filters.to_date || filters.customer_id || filters.booking_id || filters.uploaded_by) && (

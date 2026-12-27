@@ -300,8 +300,8 @@ const StaffManagement = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="mt-5 px-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
@@ -418,7 +418,7 @@ const StaffManagement = () => {
         </div>
       </Modal>
 
-      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? (
           <div className="flex items-center justify-center p-12 text-sm text-content-subtle">Loading staff...</div>
         ) : filteredStaff.length === 0 ? (
