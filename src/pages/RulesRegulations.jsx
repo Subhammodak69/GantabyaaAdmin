@@ -248,7 +248,7 @@ const RulesRegulations = () => {
         </div>
       </div>
 
-      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? (
           <div className="p-12 text-center text-sm text-content-subtle">
             <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-info" />

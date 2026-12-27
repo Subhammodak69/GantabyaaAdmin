@@ -314,7 +314,7 @@ const DestinationManagement = () => {
       </div>
 
       {/* Table */}
-      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? (
           <div className="p-12 text-center text-sm text-content-subtle">
             Loading destinations...

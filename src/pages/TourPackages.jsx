@@ -404,7 +404,7 @@ const TourPackages = () => {
         </div>
       </Modal>
 
-      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? (
           <div className="p-12 text-center text-sm text-content-subtle">Loading packages...</div>
         ) : filteredPackages.length === 0 ? (
@@ -430,13 +430,13 @@ const TourPackages = () => {
                     className="cursor-pointer hover:bg-surface-muted"
                   >
                     <td className="px-4 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary sm:h-10 sm:w-10">
                           <Package2 className="h-4 w-4" />
                         </div>
-                        <div>
-                          <div className="font-semibold text-content">{tour.title}</div>
-                          <div className="text-xs text-content-subtle">{tour.tour_code || tour.slug || 'N/A'}</div>
+                        <div className="min-w-0">
+                          <div className="break-words text-xs font-semibold leading-5 text-content sm:text-sm sm:leading-normal">{tour.title}</div>
+                          <div className="text-[10px] text-content-subtle sm:text-xs">{tour.tour_code || tour.slug || 'N/A'}</div>
                         </div>
                       </div>
                     </td>

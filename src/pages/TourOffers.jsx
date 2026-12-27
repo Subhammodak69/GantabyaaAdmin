@@ -445,7 +445,7 @@ const TourOffers = () => {
         </div>
       </Modal>
 
-      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? <div className="p-12 text-center text-sm text-content-subtle">Loading offers...</div> : filteredOffers.length === 0 ? <div className="p-12 text-center text-sm text-content-subtle">No tour offers found.</div> : (
           <div className="overflow-x-auto">
             <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
