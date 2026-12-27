@@ -204,7 +204,11 @@ const removeBtnClass = 'inline-flex items-center gap-1 rounded-xl border border-
 const editBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border transition hover:border-warning hover:bg-warning-soft hover:text-warning text-content-muted';
 
 const EmptyState = ({ text }) => (
-  <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-content-subtle">{text}</p>
+  <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/30 px-5 py-7 text-center">
+    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-soft text-warning"><ImageIcon className="h-5 w-5" /></span>
+    <p className="mt-3 text-sm font-semibold text-content">Nothing added yet</p>
+    <p className="mt-1 max-w-md text-xs leading-5 text-content-subtle">{text}</p>
+  </div>
 );
 
 const TourDetails = () => {
@@ -1080,7 +1084,20 @@ const TourDetails = () => {
   }
 
   const headerTitle = variantInfo?.name || packageInfo?.title || 'Tour details';
-  const headerSubtitle = [packageInfo?.tour_code, packageInfo?.destination, variantInfo?.season_name].filter(Boolean).join(' • ') || variantId;
+  const headerSubtitle = [packageInfo?.tour_code, packageInfo?.destination, variantInfo?.season_name].filter(Boolean).join(' · ') || variantId;
+  const activeSectionConfig = sections.find((section) => section.key === activeSection) || sections[0];
+  const ActiveSectionIcon = activeSectionConfig.icon;
+  const handleSectionKeyDown = (event, index) => {
+    let nextIndex;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % sections.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + sections.length) % sections.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = sections.length - 1;
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    setActiveSection(sections[nextIndex].key);
+    document.getElementById(`tour-section-tab-${sections[nextIndex].key}`)?.focus();
+  };
 
   return (
     <div className="space-y-3 pb-6">
@@ -1368,70 +1385,68 @@ const TourDetails = () => {
         </div>
       </Modal>
 
-      <div className="px-2 text-content">
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1.5">
+      <header className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(packageId ? `/tour-packages/${encodeURIComponent(packageId)}/variants` : '/tour-packages', { state: packageInfo ? { package: packageInfo } : undefined })}
-              className="inline-flex items-center gap-2 text-sm font-medium transition hover:text-content-muted text-content-muted"
+              className="shrink-0 rounded-xl border border-border p-2 text-content-muted transition hover:bg-surface-muted"
+              aria-label="Back to tour packages"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to tour packages</span>
+              <ArrowLeft className="h-5 w-5" />
             </button>
-
-            <div>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">{headerTitle}</h1>
-              <p className="mt-1 text-sm text-content-subtle">{headerSubtitle}</p>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warning-soft text-warning"><ImageIcon className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-warning">{packageInfo?.tour_code || 'Tour variant'}</p><span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${notFound ? 'bg-surface-muted text-content-muted' : 'bg-success-soft text-success'}`}>{notFound ? 'Not created yet' : 'Details saved'}</span></div>
+              <h1 className="mt-1 truncate text-xl font-bold tracking-tight text-content sm:text-2xl">{headerTitle}</h1>
+              <p className="mt-1 truncate text-xs text-content-subtle">{headerSubtitle}</p>
             </div>
           </div>
-
-          <span
-            className={[
-              'inline-flex w-fit items-center rounded-full border px-3 py-1 text-xs font-semibold',
-              notFound ? 'border border-border-strong bg-surface-muted text-content-muted' : 'border border-success bg-success-soft text-success',
-            ].join(' ')}
-          >
-            {notFound ? 'Not created yet' : 'Details saved'}
-          </span>
+          <div className="flex items-center gap-2 pl-11 lg:pl-0">
+            <span className="rounded-xl bg-surface-muted px-3 py-2 text-xs font-semibold text-content-muted">{notFound ? "Create this variant's details" : hasChanges ? 'Unsaved changes' : 'All changes saved'}</span>
+          </div>
         </div>
-      </div>
+        <div className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-3">
+          {[
+            { label: 'Tour package', value: packageInfo?.title || headerTitle },
+            { label: 'Destination', value: packageInfo?.destination || 'Not specified' },
+            { label: 'Season', value: variantInfo?.season_name || 'Not specified' },
+          ].map(({ label, value }) => <div key={label} className="min-w-0 bg-surface-muted/40 px-4 py-3"><p className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">{label}</p><p className="mt-1 truncate text-xs font-semibold text-content">{value}</p></div>)}
+        </div>
+      </header>
 
-      <div className="mx-2 space-y-3 sm:mx-4">
-        <div className="mt-5">
-          <div
-            role="tablist"
-            className="overflow-x-scroll flex items-center"
-          >
-            {sections.map(({ key, label, icon: Icon }) => (
+      <div className="space-y-4">
+        <nav aria-label="Tour detail sections">
+          <div role="tablist" aria-label="Tour details sections" className="overflow-x-auto border-b border-border">
+            <div className="flex min-w-max items-center gap-1">
+            {sections.map(({ key, label }, index) => (
               <button
                 key={key}
+                id={`tour-section-tab-${key}`}
                 type="button"
                 role="tab"
                 aria-selected={activeSection === key}
+                aria-controls="tour-section-panel"
+                tabIndex={activeSection === key ? 0 : -1}
                 onClick={() => setActiveSection(key)}
+                onKeyDown={(event) => handleSectionKeyDown(event, index)}
                 aria-label={label}
                 title={label}
-                className={[
-                  'flex shrink-0 items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-medium transition sm:px-3',
-                  activeSection === key
-                    ? 'border border-warning bg-warning-soft text-warning'
-                    : 'border-transparent text-content-muted hover:bg-surface-muted',
-                ].join(' ')}
+                className={`relative flex min-h-11 items-center whitespace-nowrap px-4 text-xs font-medium transition ${activeSection === key ? 'text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary' : 'text-content-subtle hover:text-content-muted'}`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline">{label}</span>
+                {label}
               </button>
             ))}
+            </div>
           </div>
-        </div>
+        </nav>
 
-        <div className="rounded-2xl border border-border bg-surface p-3 shadow-sm sm:p-5">
+        <div id="tour-section-panel" role="tabpanel" aria-labelledby={`tour-section-tab-${activeSection}`} tabIndex={0} className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold text-content">
-                {sections.find((section) => section.key === activeSection)?.label} settings
-              </h2>
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-warning-soft text-warning"><ActiveSectionIcon className="h-4 w-4" /></span>
+              <div><h2 className="text-base font-bold text-content">{activeSectionConfig.label}</h2><p className="mt-0.5 text-xs text-content-subtle">Manage this part of the tour variant</p></div>
             </div>
             <div className="flex items-center gap-2">
               {!notFound && (
@@ -1473,7 +1488,7 @@ const TourDetails = () => {
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-sm text-content-subtle">Loading details...</div>
+            <div className="space-y-4" aria-label="Loading tour details"><div className="h-12 animate-pulse rounded-xl bg-surface-muted" /><div className="grid gap-3 sm:grid-cols-2"><div className="h-24 animate-pulse rounded-xl bg-surface-muted" /><div className="h-24 animate-pulse rounded-xl bg-surface-muted" /></div></div>
           ) : (
             <>
               {notFound && (

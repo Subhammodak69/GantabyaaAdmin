@@ -18,6 +18,7 @@ import {
   Trash2,
   Plus,
   RefreshCw,
+  CalendarDays,
   Eye,
   Download,
   Heart,
@@ -160,6 +161,27 @@ const getInvoiceStatusClass = (status = '') => {
   if (normalized.includes('PARTIAL') || normalized.includes('PENDING') || normalized.includes('DUE')) return 'bg-warning-soft text-warning';
   return 'bg-surface-muted text-content-muted';
 };
+
+const CustomerEmptyState = ({ icon: Icon = FileText, title, description, action }) => (
+  <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/40 px-5 py-8 text-center">
+    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary"><Icon className="h-6 w-6" /></span>
+    <h3 className="mt-4 text-sm font-semibold text-content">{title}</h3>
+    <p className="mt-1 max-w-md text-xs leading-5 text-content-subtle">{description}</p>
+    {action && <div className="mt-4">{action}</div>}
+  </div>
+);
+
+const CustomerTabSkeleton = () => (
+  <div className="space-y-3" aria-label="Loading customer records">
+    {[0, 1, 2].map((item) => (
+      <div key={item} className="flex animate-pulse items-center gap-3 rounded-2xl border border-border p-4">
+        <div className="h-10 w-10 rounded-xl bg-surface-muted" />
+        <div className="flex-1 space-y-2"><div className="h-3 w-1/3 rounded bg-surface-muted" /><div className="h-2.5 w-2/3 rounded bg-surface-muted" /></div>
+        <div className="h-8 w-20 rounded-lg bg-surface-muted" />
+      </div>
+    ))}
+  </div>
+);
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -415,121 +437,101 @@ const CustomerDetails = () => {
     }
   };
 
+  const activeTabConfig = TABS.find((tab) => tab.key === activeTab) || TABS[0];
+  const ActiveTabIcon = activeTabConfig.icon;
+  const activeTabHasData = Object.prototype.hasOwnProperty.call(tabData, activeTab);
+  const activeTabLoading = activeTab !== 'details' && (tabLoading || (!activeTabHasData && !tabError));
+
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
     <div className="space-y-4 pb-12">
-      {/* ── Page Header ── */}
-      <div className="px-2 text-content">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1.5">
-            <button
-              type="button"
-              onClick={() => navigate('/customers')}
-              className="inline-flex items-center gap-2 text-sm font-medium transition hover:text-content-muted text-content-muted"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to customers</span>
+      <header className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <button type="button" onClick={() => navigate('/customers')} className="shrink-0 rounded-xl border border-border p-2 text-content-muted transition hover:bg-surface-muted" aria-label="Back to customers">
+              <ArrowLeft className="h-5 w-5" />
             </button>
-
-            <div>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
-                {customer?.name || 'Customer Details'}
-              </h1>
-              <p className="mt-1 text-sm text-content-subtle">
-                Code: <span className="font-semibold text-content-muted">{customer?.customer_code || '—'}</span>
-                {'·'}Joined {formatShortDate(customer?.created_at)}
-              </p>
+            {customer?.profile_pic ? (
+              <MediaPreviewModal src={customer.profile_pic} alt={customer.name} type="image" thumbnailClassName="h-14 w-14 rounded-2xl object-cover" className="block shrink-0" />
+            ) : (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-lg font-bold text-primary">{getInitials(customer?.name) || 'C'}</div>
+            )}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-primary">{customer?.customer_code || 'Customer profile'}</p>
+                <span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${customer?.is_active === false ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>{customer?.is_active === false ? 'Inactive' : 'Active account'}</span>
+                <span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${sourceColors[customer?.source] || sourceColors.OTHER}`}>{customer?.source || 'Source unavailable'}</span>
+              </div>
+              <h1 className="mt-1 truncate text-xl font-bold tracking-tight text-content sm:text-2xl">{customer?.name || 'Customer Details'}</h1>
+              <p className="mt-1 truncate text-xs text-content-subtle">{customer?.email || 'No email on file'}{customer?.mobile ? ` · ${customer.mobile}` : ''}</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={[
-                'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold',
-                customer?.is_active === false
-                  ? 'border border-danger bg-danger-soft text-danger'
-                  : 'border border-success bg-success-soft text-success',
-              ].join(' ')}
-            >
-              {customer?.is_active === false ? 'Inactive' : 'Active Account'}
-            </span>
-
-            <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${ sourceColors[customer?.source] || sourceColors.OTHER }`}
-            >
-              {customer?.source || 'N/A'}
-            </span>
-
-            <button
-              type="button"
-              onClick={openEditModal}
-              aria-label="Edit profile"
-              title="Edit profile"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-content-muted hover:bg-surface-muted shadow-sm"
-            >
-              <Pencil className="h-4 w-4 text-primary" />
-              <span className="hidden sm:inline">Edit Profile</span>
+          <div className="flex shrink-0 items-center gap-2 pl-11 sm:pl-14 lg:pl-0">
+            <button type="button" onClick={openEditModal} aria-label="Edit profile" title="Edit profile" className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-content-muted transition hover:bg-surface-muted">
+              <Pencil className="h-4 w-4 text-primary" /><span>Edit profile</span>
             </button>
-
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={deleting}
-              aria-label="Delete customer"
-              title="Delete customer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-danger-soft px-3.5 py-2 text-sm font-medium text-danger hover:bg-danger-soft disabled:opacity-60 shadow-sm"
-            >
-              <Trash2 className="h-4 w-4" />
-              <span className="hidden sm:inline">{deleting ? 'Deleting...' : 'Delete'}</span>
+            <button type="button" onClick={handleDelete} disabled={deleting} aria-label="Delete customer" title="Delete customer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-danger bg-danger-soft px-3 text-sm font-semibold text-danger transition hover:bg-danger-soft disabled:opacity-60">
+              <Trash2 className="h-4 w-4" /><span>{deleting ? 'Deleting...' : 'Delete'}</span>
             </button>
           </div>
         </div>
-      </div>
+        <div className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-4">
+          {[
+            { label: 'Customer code', value: customer?.customer_code || '—', icon: User },
+            { label: 'Customer since', value: formatShortDate(customer?.created_at), icon: CalendarDays },
+            { label: 'Email contact', value: customer?.email || 'Not provided', icon: Mail },
+            { label: 'Mobile contact', value: customer?.mobile || 'Not provided', icon: Phone },
+          ].map(({ label, value, icon: Icon }) => (
+            <div key={label} className="flex min-w-0 items-center gap-2.5 bg-surface-muted/40 px-4 py-3">
+              <Icon className="h-4 w-4 shrink-0 text-primary" />
+              <div className="min-w-0"><p className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">{label}</p><p className="truncate text-xs font-semibold text-content">{value}</p></div>
+            </div>
+          ))}
+        </div>
+      </header>
 
-      {/* ── Tabs Bar ── */}
       <div className="space-y-4">
-        <div className="mt-2 px-2">
-          <div
-            role="tablist"
-            className="flex items-center gap-1 overflow-x-auto pb-1"
-          >
-            {TABS.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === key}
-                onClick={() => {
-                  setActiveTab(key);
-                  setTabPage(1);
-                }}
-                aria-label={label}
-                title={label}
-                className={[
-                  'flex shrink-0 items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-medium transition sm:px-3.5',
-                  activeTab === key
-                    ? 'border border-primary bg-primary-soft text-primary font-semibold'
-                    : 'border-transparent text-content-muted hover:bg-surface-muted/70',
-                ].join(' ')}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline">{label}</span>
-              </button>
-            ))}
+        <nav aria-label="Customer sections">
+          <div role="tablist" aria-label="Customer details sections" className="overflow-x-auto border-b border-border">
+            <div className="flex min-w-max items-center gap-1">
+              {TABS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  id={`customer-tab-${key}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === key}
+                  aria-controls="customer-tab-panel"
+                  tabIndex={activeTab === key ? 0 : -1}
+                  onClick={() => {
+                    setActiveTab(key);
+                    setTabPage(1);
+                    setTabError('');
+                  }}
+                  aria-label={label}
+                  title={label}
+                  className={`relative flex min-h-11 items-center whitespace-nowrap px-4 text-xs font-medium transition ${activeTab === key ? 'text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary' : 'text-content-subtle hover:text-content-muted'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </nav>
 
         {/* ── Main Tab Content Panel ── */}
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+        <div id="customer-tab-panel" role="tabpanel" aria-labelledby={`customer-tab-${activeTab}`} tabIndex={0} className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
-            <h2 className="text-xl font-bold text-content">
-              {TABS.find((t) => t.key === activeTab)?.label}
-            </h2>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><ActiveTabIcon className="h-4 w-4" /></span>
+              <div><h2 className="text-base font-bold text-content">{activeTabConfig.label}</h2><p className="mt-0.5 text-xs text-content-subtle">{activeTab === 'details' ? 'Profile, contact, and account information' : `Customer ${activeTabConfig.label.toLowerCase()} and activity`}</p></div>
+            </div>
             <button
               type="button"
               onClick={activeTab === 'details' ? loadCustomer : () => loadTabData(activeTab)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-content-muted hover:bg-surface-muted"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-content-muted transition hover:bg-surface-muted"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading || tabLoading ? 'animate-spin' : ''}`} />
               Refresh
@@ -542,32 +544,36 @@ const CustomerDetails = () => {
             </p>
           )}
 
-          {loading && activeTab === 'details' ? (
-            <div className="p-12 text-center text-sm text-content-subtle">Loading customer details...</div>
-          ) : null}
+          {loading && activeTab === 'details' && (
+            <div className="space-y-4" aria-label="Loading customer details">
+              <div className="flex animate-pulse items-center gap-4 rounded-2xl border border-border p-4"><div className="h-16 w-16 rounded-2xl bg-surface-muted" /><div className="flex-1 space-y-2"><div className="h-4 w-1/3 rounded bg-surface-muted" /><div className="h-3 w-1/2 rounded bg-surface-muted" /></div></div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((item) => <div key={item} className="h-20 animate-pulse rounded-xl bg-surface-muted" />)}</div>
+            </div>
+          )}
+          {!loading && !customer && activeTab === 'details' && <CustomerEmptyState icon={User} title="Customer profile unavailable" description="The customer details could not be displayed. Refresh to try loading the profile again." action={<button type="button" onClick={loadCustomer} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Try again</button>} />}
 
           {/* ── TAB 1: DETAILS ── */}
-          {activeTab === 'details' && (
+          {activeTab === 'details' && !loading && customer && (
             <div className="space-y-6">
               {/* Profile summary header row */}
-              <div className="flex flex-col gap-4 pb-6 border-b border-border sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="flex items-center gap-4">
                   {customer?.profile_pic ? (
                     <MediaPreviewModal
                       src={customer.profile_pic}
                       alt={customer.name}
                       type="image"
-                      thumbnailClassName="h-16 w-16 rounded-2xl object-cover ring-2 ring-primary shadow-sm"
+                      thumbnailClassName="h-16 w-16 rounded-2xl object-cover"
                       className="block shrink-0"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary text-xl font-bold text-inverse shadow-sm">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-xl font-bold text-primary">
                       {getInitials(customer?.name) || 'C'}
                     </div>
                   )}
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-xl font-bold text-content">{customer?.name || 'Customer'}</h3>
-                    <p className="text-sm text-content-subtle">{customer?.email || 'No email on file'} · {customer?.mobile || 'No mobile on file'}</p>
+                    <p className="mt-1 truncate text-sm text-content-subtle">{customer?.email || 'No email on file'} · {customer?.mobile || 'No mobile on file'}</p>
                   </div>
                 </div>
 
@@ -575,7 +581,7 @@ const CustomerDetails = () => {
                   {customer?.email && (
                     <a
                       href={`mailto:${customer.email}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-content-muted hover:bg-surface-muted"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-content-muted transition hover:bg-surface-muted"
                     >
                       <Mail className="h-3.5 w-3.5 text-primary" />
                       Email
@@ -584,7 +590,7 @@ const CustomerDetails = () => {
                   {customer?.mobile && (
                     <a
                       href={`tel:${customer.mobile}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-content-muted hover:bg-surface-muted"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-content-muted transition hover:bg-surface-muted"
                     >
                       <Phone className="h-3.5 w-3.5 text-success" />
                       Call
@@ -593,95 +599,37 @@ const CustomerDetails = () => {
                 </div>
               </div>
 
-              {/* Clean flat definition sections */}
-              <div className="space-y-6">
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-content-subtle mb-3">
-                    Personal & Contact Information
-                  </h4>
-                  <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div>
-                      <dt className="text-xs text-content-subtle">Full Name</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.name || '—'}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Email Address</dt>
-                      <dd className="mt-1 text-sm font-semibold text-primary">
-                        {customer?.email ? (
-                          <a href={`mailto:${customer.email}`} className="hover:underline">{customer.email}</a>
-                        ) : '—'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Mobile Number</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">
-                        {customer?.mobile ? (
-                          <a href={`tel:${customer.mobile}`} className="hover:underline">{customer.mobile}</a>
-                        ) : '—'}
-                      </dd>
-                    </div>
-                    <div className="sm:col-span-2 lg:col-span-3">
-                      <dt className="text-xs text-content-subtle">Residential Address</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.address || '—'}</dd>
-                    </div>
+              <div className="grid gap-3 xl:grid-cols-3">
+                <section className="rounded-2xl border border-border bg-surface p-4">
+                  <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-content-subtle">Personal & Contact Information</h4>
+                  <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Full Name</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.name || '—'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Email Address</dt><dd className="mt-1 break-words text-sm font-semibold text-primary">{customer?.email ? <a href={`mailto:${customer.email}`} className="hover:underline">{customer.email}</a> : '—'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Mobile Number</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.mobile ? <a href={`tel:${customer.mobile}`} className="hover:underline">{customer.mobile}</a> : '—'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3 sm:col-span-2 xl:col-span-1"><dt className="text-xs text-content-subtle">Residential Address</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.address || '—'}</dd></div>
                   </dl>
-                </div>
+                </section>
 
-                <hr className="border border-border" />
-
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-content-subtle mb-3">
-                    Emergency Contact
-                  </h4>
-                  <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div>
-                      <dt className="text-xs text-content-subtle">Contact Name</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.emergency_contact_name || '—'}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Contact Phone</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">
-                        {customer?.emergency_contact_mobile ? (
-                          <a href={`tel:${customer.emergency_contact_mobile}`} className="hover:underline">{customer.emergency_contact_mobile}</a>
-                        ) : '—'}
-                      </dd>
-                    </div>
+                <section className="rounded-2xl border border-border bg-surface p-4">
+                  <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-content-subtle">Emergency Contact</h4>
+                  <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Contact Name</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.emergency_contact_name || '—'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Contact Phone</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.emergency_contact_mobile ? <a href={`tel:${customer.emergency_contact_mobile}`} className="hover:underline">{customer.emergency_contact_mobile}</a> : '—'}</dd></div>
                   </dl>
-                </div>
+                  {!customer?.emergency_contact_name && !customer?.emergency_contact_mobile && <p className="mt-3 text-xs leading-5 text-content-subtle">No emergency contact is on file.</p>}
+                </section>
 
-                <hr className="border border-border" />
-
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-content-subtle mb-3">
-                    Account & System Metadata
-                  </h4>
-                  <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div>
-                      <dt className="text-xs text-content-subtle">Customer Code</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.customer_code || '—'}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Registration Source</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.source || '—'}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Account Status</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.is_active ? 'Active' : 'Inactive'}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Imported Record</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.is_imported ? 'Yes' : 'No'}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Joined Date</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{formatDate(customer?.created_at)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-content-subtle">Last Modified</dt>
-                      <dd className="mt-1 text-sm font-semibold text-content">{formatDate(customer?.updated_at)}</dd>
-                    </div>
+                <section className="rounded-2xl border border-border bg-surface p-4">
+                  <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-content-subtle">Account & System Metadata</h4>
+                  <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Customer Code</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.customer_code || '—'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Registration Source</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.source || '—'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Account Status</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.is_active === false ? 'Inactive' : 'Active'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Imported Record</dt><dd className="mt-1 text-sm font-semibold text-content">{customer?.is_imported ? 'Yes' : 'No'}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Joined Date</dt><dd className="mt-1 text-sm font-semibold text-content">{formatDate(customer?.created_at)}</dd></div>
+                    <div className="rounded-xl bg-surface-muted/40 p-3"><dt className="text-xs text-content-subtle">Last Modified</dt><dd className="mt-1 text-sm font-semibold text-content">{formatDate(customer?.updated_at)}</dd></div>
                   </dl>
-                </div>
+                </section>
               </div>
             </div>
           )}
@@ -691,7 +639,7 @@ const CustomerDetails = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
-                  {tabData.documents?.length || 0} Documents Uploaded
+                  {tabPagination.documents?.total_items ?? tabData.documents?.length ?? 0} Documents Uploaded
                 </p>
                 <button
                   type="button"
@@ -702,15 +650,10 @@ const CustomerDetails = () => {
                 </button>
               </div>
 
-              {tabLoading ? (
-                <div className="p-12 text-center text-sm text-content-subtle">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
-                  Loading documents...
-                </div>
+              {activeTabLoading ? (
+                <CustomerTabSkeleton />
               ) : !tabData.documents || tabData.documents.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
-                  No documents uploaded for this customer yet.
-                </p>
+                <CustomerEmptyState icon={FileText} title={tabError ? 'Unable to load documents' : 'No documents uploaded'} description={tabError || 'Customer identity proofs, tour files, and other important documents will be available here.'} action={tabError ? <button type="button" onClick={() => loadTabData('documents')} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Try again</button> : <button type="button" onClick={() => setIsDocumentUploadOpen(true)} className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse"><Plus className="h-4 w-4" /> Upload first document</button>} />
               ) : (
                 <div className="space-y-3">
                   {tabData.documents.map((doc) => (
@@ -752,15 +695,10 @@ const CustomerDetails = () => {
                 </p>
               </div>
 
-              {tabLoading ? (
-                <div className="p-12 text-center text-sm text-content-subtle">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
-                  Loading enquiries...
-                </div>
+              {activeTabLoading ? (
+                <CustomerTabSkeleton />
               ) : !tabData.enquiries || tabData.enquiries.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
-                  No enquiry records found for this customer.
-                </p>
+                <CustomerEmptyState icon={HelpCircle} title={tabError ? 'Unable to load enquiries' : 'No enquiries recorded'} description={tabError || 'Customer requests, travel interests, and enquiry status updates will show up here.'} action={tabError && <button type="button" onClick={() => loadTabData('enquiries')} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Try again</button>} />
               ) : (
                 <div className="overflow-hidden rounded-xl border border-border">
                   <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
@@ -845,15 +783,10 @@ const CustomerDetails = () => {
                 </p>
               </div>
 
-              {tabLoading ? (
-                <div className="p-12 text-center text-sm text-content-subtle">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
-                  Loading trips...
-                </div>
+              {activeTabLoading ? (
+                <CustomerTabSkeleton />
               ) : !tabData.tours || tabData.tours.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
-                  No booked trips or tour packages found for this customer.
-                </p>
+                <CustomerEmptyState icon={Plane} title={tabError ? 'Unable to load trips' : 'No trips booked yet'} description={tabError || 'Booked tours, departure dates, passenger counts, and booking status will be organized here.'} action={tabError && <button type="button" onClick={() => loadTabData('tours')} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Try again</button>} />
               ) : (
                 <div className="overflow-hidden rounded-xl border border-border">
                   <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
@@ -929,15 +862,10 @@ const CustomerDetails = () => {
                 </p>
               </div>
 
-              {tabLoading ? (
-                <div className="p-12 text-center text-sm text-content-subtle">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
-                  Loading reviews...
-                </div>
+              {activeTabLoading ? (
+                <CustomerTabSkeleton />
               ) : !tabData.reviews || tabData.reviews.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
-                  No reviews submitted by this customer.
-                </p>
+                <CustomerEmptyState icon={Star} title={tabError ? 'Unable to load reviews' : 'No customer reviews'} description={tabError || 'Reviews and ratings this customer submits will appear here with their package and publication status.'} action={tabError && <button type="button" onClick={() => loadTabData('reviews')} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Try again</button>} />
               ) : (
                 <div className="overflow-hidden rounded-xl border border-border">
                   <ManagementTable><table className="w-full table-fixed divide-y divide-border text-left text-sm">
@@ -1053,15 +981,10 @@ const CustomerDetails = () => {
                 </p>
               </div>
 
-              {tabLoading ? (
-                <div className="p-12 text-center text-sm text-content-subtle">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
-                  Loading referrals...
-                </div>
+              {activeTabLoading ? (
+                <CustomerTabSkeleton />
               ) : !tabData.referrals || tabData.referrals.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
-                  No referrals recorded for this customer.
-                </p>
+                <CustomerEmptyState icon={Share2} title={tabError ? 'Unable to load referrals' : 'No referrals yet'} description={tabError || 'People referred by this customer, their conversion status, and reward points will be tracked here.'} action={tabError && <button type="button" onClick={() => loadTabData('referrals')} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Try again</button>} />
               ) : (
                 <div className="overflow-hidden rounded-xl border border-border">
                   <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
@@ -1120,15 +1043,15 @@ const CustomerDetails = () => {
 
           {['wishlist', 'invoices', 'ledger'].includes(activeTab) && (
             <div className="space-y-4">
-              {tabLoading ? (
-                <div className="p-12 text-center text-sm text-content-subtle">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
-                  Loading {TABS.find((tab) => tab.key === activeTab)?.label.toLowerCase()}...
-                </div>
+              {activeTabLoading ? (
+                <CustomerTabSkeleton />
               ) : !tabData[activeTab]?.length ? (
-                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
-                  No {TABS.find((tab) => tab.key === activeTab)?.label.toLowerCase()} records found for this customer.
-                </p>
+                <CustomerEmptyState
+                  icon={activeTab === 'wishlist' ? Heart : activeTab === 'invoices' ? Receipt : BookOpen}
+                  title={tabError ? `Unable to load ${activeTabConfig.label.toLowerCase()}` : `No ${activeTabConfig.label.toLowerCase()} records`}
+                  description={tabError || `Customer ${activeTabConfig.label.toLowerCase()} and related activity will be shown here when available.`}
+                  action={tabError && <button type="button" onClick={() => loadTabData(activeTab)} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Try again</button>}
+                />
               ) : activeTab === 'wishlist' ? (
                 <div className="grid gap-4 md:grid-cols-2">
                   {tabData.wishlist.map((item, index) => (
@@ -1225,13 +1148,13 @@ const CustomerDetails = () => {
                   })}
                 </div>
               ) : (
-                <div className="divide-y divide-border">
+                <div className="grid gap-3 lg:grid-cols-2">
                   {tabData[activeTab].map((record, index) => {
                     const fields = Object.entries(record || {});
                     return (
-                      <dl key={record?.id || record?.invoice_id || record?.entry_id || index} className="grid grid-cols-1 gap-x-6 gap-y-3 py-4 first:pt-0 sm:grid-cols-2 lg:grid-cols-3">
+                      <dl key={record?.id || record?.invoice_id || record?.entry_id || index} className="grid grid-cols-1 gap-2 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2">
                         {fields.length ? fields.map(([key, value]) => (
-                          <div key={key} className="min-w-0">
+                          <div key={key} className="min-w-0 rounded-xl bg-surface-muted/40 p-3">
                             <dt className="text-xs capitalize text-content-subtle">{key.replace(/_/g, ' ')}</dt>
                             <dd className="mt-1 break-words text-sm font-medium text-content">{formatTabValue(value)}</dd>
                           </div>

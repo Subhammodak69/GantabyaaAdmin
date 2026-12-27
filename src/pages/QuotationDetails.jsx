@@ -3,12 +3,16 @@ import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft,
+  CarFront,
   Check,
   Download,
   Edit3,
   FileText,
+  Hotel,
+  Map,
   Mail,
   MoreHorizontal,
+  Package,
   Plus,
   RefreshCw,
   Send,
@@ -38,11 +42,19 @@ const formatDate = (value) => {
 };
 const formatAmount = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 const DetailTile = ({ label, value }) => (
-  <div className="min-w-0 rounded-xl bg-surface-muted p-3">
+  <div className="min-w-0 rounded-xl border border-border bg-surface-muted/40 p-3">
     <dt className="text-[10px] font-semibold uppercase tracking-wide text-content-subtle">{label}</dt>
     <dd className="mt-1 break-words text-sm font-medium text-content">
       {value === undefined || value === null || value === '' ? 'Not provided' : value}
     </dd>
+  </div>
+);
+const QuotationEmptyState = ({ icon: Icon = FileText, text, action }) => (
+  <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/30 px-5 py-7 text-center">
+    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary"><Icon className="h-5 w-5" /></span>
+    <p className="mt-3 text-sm font-semibold text-content">Nothing here yet</p>
+    <p className="mt-1 max-w-md text-xs leading-5 text-content-subtle">{text}</p>
+    {action && <div className="mt-4">{action}</div>}
   </div>
 );
 const toLocalDateTime = (value) => value ? new Date(value).toISOString().slice(0, 16) : '';
@@ -135,7 +147,7 @@ const QuotationDetails = () => {
   const vehicleTypeOptions = getEnumOptions('VehicleType');
   const [quotation, setQuotation] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [converting, setConverting] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -488,8 +500,15 @@ const QuotationDetails = () => {
     return <div className="space-y-6"><div className="grid gap-5 md:grid-cols-2">{pricingFields.map((field) => <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">{prettyLabel(field)}</label><input type="text" inputMode="decimal" value={editForm[field] ?? '0'} onChange={(event) => updatePricing(field, numericValue(event.target.value))} className={inputClass} /></div>)}</div><div className="grid gap-5 md:grid-cols-2">{noteFields.map((field) => <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">{prettyLabel(field)}</label><textarea value={editForm[field] ?? ''} onChange={(event) => updateEdit(field, event.target.value)} className={`${inputClass} min-h-[120px]`} /></div>)}</div></div>;
   };
 
-  if (loading && !quotation) return <div className="flex min-h-[360px] items-center justify-center text-sm text-content-subtle">Loading quotation...</div>;
-  if (!quotation) return <div className="p-8 text-center"><p className="text-content-subtle">Quotation not found.</p><button type="button" onClick={() => navigate('/quotations')} className="mt-4 text-sm font-semibold text-primary">Back to quotations</button></div>;
+  if (loading && !quotation) return (
+    <div className="space-y-4" aria-label="Loading quotation details">
+      <div className="h-28 animate-pulse rounded-2xl bg-surface-muted" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <div key={item} className="h-20 animate-pulse rounded-2xl bg-surface-muted" />)}</div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">{[0, 1, 2, 3, 4, 5, 6].map((item) => <div key={item} className="h-16 animate-pulse rounded-xl bg-surface-muted" />)}</div>
+      <div className="h-56 animate-pulse rounded-2xl bg-surface-muted" />
+    </div>
+  );
+  if (!quotation) return <QuotationEmptyState text="This quotation could not be found. Return to the quotations list to select another record." action={<button type="button" onClick={() => navigate('/quotations')} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-inverse">Back to quotations</button>} />;
   if (isEditOpen && editForm) {
     return (
       <ManagementWizardPage
@@ -581,10 +600,10 @@ const QuotationDetails = () => {
   const quotationStatus = String(quotation.status || 'DRAFT').toUpperCase();
   const tabs = [
     { id: 'overview', label: 'Overview' },
-    { id: 'items', label: 'Items', count: quotation.items?.length || 0 },
-    { id: 'hotels', label: 'Hotels', count: quotation.hotels?.length || 0 },
-    { id: 'vehicles', label: 'Vehicles', count: quotation.vehicles?.length || 0 },
-    { id: 'itinerary', label: 'Itinerary', count: quotation.itinerary?.length || 0 },
+    { id: 'items', label: 'Items' },
+    { id: 'hotels', label: 'Hotels' },
+    { id: 'vehicles', label: 'Vehicles' },
+    { id: 'itinerary', label: 'Itinerary' },
     { id: 'pricing', label: 'Pricing' },
     { id: 'notes', label: 'Notes' },
   ];
@@ -622,6 +641,13 @@ const QuotationDetails = () => {
   ];
   const summaryFields = getQuotationSummaryFields(quotation)
     .filter(({ field }) => ['customer', 'enquiry_code', 'package', 'variant', 'destination'].includes(field));
+  const quotationStatusClass = ['ACCEPTED', 'PAID', 'COMPLETED'].includes(quotationStatus)
+    ? 'bg-success-soft text-success'
+    : ['REJECTED', 'CANCELLED'].includes(quotationStatus)
+      ? 'bg-danger-soft text-danger'
+      : ['SENT', 'PENDING'].includes(quotationStatus)
+        ? 'bg-warning-soft text-warning'
+        : 'bg-surface-muted text-content-muted';
   const handleTabKeyDown = (event, index) => {
     let nextIndex;
     if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
@@ -636,68 +662,49 @@ const QuotationDetails = () => {
 
   return (
     <div className="space-y-4 pb-8">
-      <header className="flex flex-col gap-3 pb-1 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/quotations')}
-            className="shrink-0 rounded-xl border border-border bg-surface p-2 text-content-muted transition hover:border-primary hover:text-primary"
-            title="Back to quotations"
-            aria-label="Back to quotations"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-bold tracking-wide text-primary">{quotation.quotation_code || 'Quotation'}</p>
-              <span className="rounded-full border border-border bg-surface/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-content-muted">
-                {quotation.status || 'DRAFT'}
-              </span>
+      <header className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => navigate('/quotations')} className="shrink-0 rounded-xl border border-border p-2 text-content-muted transition hover:bg-surface-muted" title="Back to quotations" aria-label="Back to quotations">
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary"><FileText className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-primary">{quotation.quotation_code || 'Quotation'}</p>
+                <span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${quotationStatusClass}`}>{quotation.status || 'DRAFT'}</span>
+              </div>
+              <h1 className="mt-1 break-words text-xl font-bold leading-tight tracking-tight text-content sm:text-2xl">{quotation.tour_name || 'Untitled tour'}</h1>
+              <p className="mt-1 text-xs text-content-subtle">Version {quotation.version || 1} · Created {formatDate(quotation.created_at)}</p>
             </div>
-            <h1 className="mt-1 break-words text-xl font-bold leading-tight tracking-tight text-content sm:text-2xl">
-              {quotation.tour_name || 'Untitled tour'}
-            </h1>
-            <p className="mt-1 text-xs text-content-subtle">
-              Version {quotation.version || 1} · Created {formatDate(quotation.created_at)}
-            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 pl-11 lg:pl-0">
+            <button type="button" onClick={openSendModal} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-inverse shadow-sm transition hover:bg-primary-hover">
+              <Send className="h-4 w-4" /> Send
+            </button>
+            <ActionMenu
+              menuId={`quotation-actions-${quotation.id || quotation.quotation_code}`}
+              actions={actionItems}
+              trigger={(
+                <button type="button" aria-label="More quotation actions" title="More actions" className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-content-muted transition hover:border-primary hover:text-primary">
+                  <MoreHorizontal className="h-5 w-5" />
+                </button>
+              )}
+            />
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={openSendModal}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-inverse shadow-sm transition hover:bg-primary-hover"
-          >
-            <Send className="h-4 w-4" />
-            Send
-          </button>
-          <ActionMenu
-            menuId={`quotation-actions-${quotation.id || quotation.quotation_code}`}
-            actions={actionItems}
-            trigger={(
-              <button
-                type="button"
-                aria-label="More quotation actions"
-                title="More actions"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-content-muted transition hover:border-primary hover:text-primary"
-              >
-                <MoreHorizontal className="h-5 w-5" />
-              </button>
-            )}
-          />
-        </div>
+        <dl className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-4">
+          <div className="bg-surface-muted/40 p-3"><dt className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">Total amount</dt><dd className="mt-1 text-sm font-bold text-content">{formatAmount(quotation.total_amount)}</dd></div>
+          <div className="bg-surface-muted/40 p-3"><dt className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">Travel dates</dt><dd className="mt-1 text-xs font-semibold text-content">{formatDate(quotation.travel_date)} – {formatDate(quotation.return_date)}</dd></div>
+          <div className="bg-surface-muted/40 p-3"><dt className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">Valid until</dt><dd className="mt-1 text-xs font-semibold text-content">{formatDate(quotation.valid_until)}</dd></div>
+          <div className="bg-surface-muted/40 p-3"><dt className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">Last updated</dt><dd className="mt-1 text-xs font-semibold text-content">{formatDate(quotation.updated_at)}</dd></div>
+        </dl>
       </header>
 
-      <dl className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 sm:grid-cols-4">
-        <DetailTile label="Total amount" value={formatAmount(quotation.total_amount)} />
-        <DetailTile label="Travel dates" value={`${formatDate(quotation.travel_date)} – ${formatDate(quotation.return_date)}`} />
-        <DetailTile label="Valid until" value={formatDate(quotation.valid_until)} />
-        <DetailTile label="Last updated" value={formatDate(quotation.updated_at)} />
-      </dl>
-
-      <div className="space-y-3">
-        <div className="overflow-x-auto border-b border-border">
-          <div role="tablist" aria-label="Quotation details sections" className="flex min-w-max gap-1">
+      <div className="space-y-4">
+        <nav aria-label="Quotation sections">
+          <div role="tablist" aria-label="Quotation details sections" className="overflow-x-auto border-b border-border">
+            <div className="flex min-w-max items-center gap-1">
             {tabs.map((tab, index) => (
               <button
                 key={tab.id}
@@ -709,25 +716,21 @@ const QuotationDetails = () => {
                 tabIndex={activeTab === tab.id ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={`relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 text-xs font-semibold transition ${ activeTab === tab.id ? 'text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary dark:after:bg-primary' : 'text-content-subtle hover:text-content-muted' }`}
+                className={`relative flex min-h-11 items-center whitespace-nowrap px-4 text-xs font-medium transition ${activeTab === tab.id ? 'text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary' : 'text-content-subtle hover:text-content-muted'}`}
               >
                 {tab.label}
-                {tab.count !== undefined && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${activeTab === tab.id ? 'bg-primary-soft text-primary' : 'bg-surface-muted text-content-muted'}`}>
-                    {tab.count}
-                  </span>
-                )}
               </button>
             ))}
+            </div>
           </div>
-        </div>
+        </nav>
 
         <div
           id={`quotation-panel-${activeTab}`}
           role="tabpanel"
           aria-labelledby={`quotation-tab-${activeTab}`}
           tabIndex={0}
-          className="min-h-64 px-1 py-2 outline-none sm:px-0 sm:py-3"
+          className="min-h-64 rounded-2xl border border-border bg-surface p-4 outline-none sm:p-5"
         >
           {activeTab === 'overview' && (
             <div className="space-y-3">
@@ -735,9 +738,7 @@ const QuotationDetails = () => {
                 <h2 className="text-sm font-bold text-content">Quotation overview</h2>
                 <p className="mt-0.5 text-xs text-content-subtle">Customer and trip information linked to this quotation.</p>
               </div>
-              <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {summaryFields.map(({ field, label, value }) => <DetailTile key={field} label={label} value={value} />)}
-              </dl>
+              {summaryFields.length ? <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{summaryFields.map(({ field, label, value }) => <DetailTile key={field} label={label} value={value} />)}</dl> : <QuotationEmptyState text="Customer and trip references are not available for this quotation." />}
             </div>
           )}
 
@@ -763,7 +764,7 @@ const QuotationDetails = () => {
                     </article>
                   ))}
                 </div>
-              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No quotation items added.</p>}
+              ) : <QuotationEmptyState icon={Package} text="Quotation services and extras will appear here when added." />}
             </div>
           )}
 
@@ -787,7 +788,7 @@ const QuotationDetails = () => {
                     </article>
                   ))}
                 </div>
-              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No hotel details added.</p>}
+              ) : <QuotationEmptyState icon={Hotel} text="Hotel stays and accommodation details will appear here when added." />}
             </div>
           )}
 
@@ -813,7 +814,7 @@ const QuotationDetails = () => {
                     </article>
                   ))}
                 </div>
-              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No vehicle details added.</p>}
+              ) : <QuotationEmptyState icon={CarFront} text="Transport details, pickup points, and vehicle assignments will appear here when added." />}
             </div>
           )}
 
@@ -836,7 +837,7 @@ const QuotationDetails = () => {
                     </li>
                   ))}
                 </ol>
-              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No itinerary days added.</p>}
+              ) : <QuotationEmptyState icon={Map} text="Day-by-day travel plans will appear here when an itinerary is added." />}
             </div>
           )}
 
