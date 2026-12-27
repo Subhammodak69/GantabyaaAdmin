@@ -3,6 +3,7 @@ import ManagementTable from '../component/common/ManagementTable';
 import toast from 'react-hot-toast';
 import { Plus, UserCog, Pencil, Trash2, Mail, Phone, ShieldCheck, Search, RefreshCw, KeyRound, AlertTriangle, Filter, X } from 'lucide-react';
 import Modal from '../component/common/Modal';
+import PhoneInput from '../component/common/PhoneInput';
 import DragDropUpload from '../component/common/DragDropUpload';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
 import SelectField from '../component/common/SelectField';
@@ -88,7 +89,7 @@ const StaffManagement = () => {
       params.set('page', String(normalizedPage));
       params.set('page_size', String(normalizedLimit));
 
-      const url = `/api/v1/admin/account${params.toString() ? `?${params.toString()}` : ''}`;
+      const url = `/api/v1/admin/account${params.toString() ?`?${params.toString()}` : ''}`;
       const response = await apiCall(url, 'GET');
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -265,12 +266,12 @@ const StaffManagement = () => {
   }, [currentPage, totalPages]);
 
   return (
-    <div className=" space-y-3 pb-6">
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+    <div className="space-y-3 pb-6">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300">Staff Management</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">View, invite, and manage your admin and operations team members.</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">Staff Management</h1>
+            <p className="mt-1 text-sm text-content-subtle">View, invite, and manage your admin and operations team members.</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -279,7 +280,7 @@ const StaffManagement = () => {
               aria-label="Refresh staff"
               title="Refresh staff"
               onClick={loadStaff}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted px-3 text-sm font-medium text-content-muted hover:bg-surface-muted"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -289,7 +290,7 @@ const StaffManagement = () => {
               aria-label="Add staff"
               title="Add staff"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 sm:px-4"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add staff</span>
@@ -302,28 +303,24 @@ const StaffManagement = () => {
       <div className="mt-5 px-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search staff by name, email, mobile, role..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="h-10 w-full max-w-2xl rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              roleFilter !== 'ALL' || statusFilter !== 'ALL'
-                ? 'border-indigo-400 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition sm:px-4 ${roleFilter !== 'ALL' || statusFilter !== 'ALL' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {(roleFilter !== 'ALL' || statusFilter !== 'ALL') && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
                 {[roleFilter !== 'ALL', statusFilter !== 'ALL'].filter(Boolean).length}
               </span>
             )}
@@ -338,14 +335,14 @@ const StaffManagement = () => {
                 setStatusFilter('ALL');
                 setCurrentPage(1);
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 text-xs font-semibold text-content-muted hover:bg-surface-muted"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredStaff.length} record{filteredStaff.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -368,14 +365,14 @@ const StaffManagement = () => {
                 setCurrentPage(1);
                 setIsFilterOpen(false);
               }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="h-10 flex-1 rounded-xl border border-border px-4 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setIsFilterOpen(false)}
-              className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="h-10 flex-1 rounded-xl bg-primary px-4 text-sm font-semibold text-inverse hover:bg-primary-hover"
             >
               Apply
             </button>
@@ -384,7 +381,7 @@ const StaffManagement = () => {
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Role</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Role</label>
             <SelectField
               options={[{ value: 'ALL', label: 'All Roles' }, ...roleSelectOptions]}
               value={[{ value: 'ALL', label: 'All Roles' }, ...roleSelectOptions].find((r) => r.value === roleFilter)}
@@ -398,8 +395,8 @@ const StaffManagement = () => {
             />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-            <div className="flex overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+            <label className="mb-2 block text-sm font-medium text-content-muted">Status</label>
+            <div className="flex overflow-hidden rounded-xl border border-border">
               {[
                 ['ALL', 'All'],
                 ['ACTIVE', 'Active'],
@@ -412,11 +409,7 @@ const StaffManagement = () => {
                     setStatusFilter(val);
                     setCurrentPage(1);
                   }}
-                  className={`flex-1 py-2 text-xs font-semibold transition ${
-                    statusFilter === val
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-white text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
-                  }`}
+                  className={`flex-1 py-2 text-xs font-semibold transition ${ statusFilter === val ? 'bg-primary text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}
                 >
                   {label}
                 </button>
@@ -426,28 +419,28 @@ const StaffManagement = () => {
         </div>
       </Modal>
 
-      <div className="overflow-hidden md:rounded-2xl md:border md:border-gray-200 md:bg-white md:shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
         {loading ? (
-          <div className="flex items-center justify-center p-12 text-sm text-gray-500">Loading staff...</div>
+          <div className="flex items-center justify-center p-12 text-sm text-content-subtle">Loading staff...</div>
         ) : filteredStaff.length === 0 ? (
-          <div className="p-12 text-center text-sm text-gray-500">No staff records found.</div>
+          <div className="p-12 text-center text-sm text-content-subtle">No staff records found.</div>
         ) : (
           <div className="overflow-x-auto">
-            <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800/70">
+            <ManagementTable mobileDetailsLimit={3}><table className="min-w-full divide-y divide-border text-left text-sm">
+              <thead className="bg-surface-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Staff</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Contact</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Role</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Last Login</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Staff</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Contact</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Role</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Last Login</th>
+                  <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {paginatedStaff.map((staff) => (
-                  <tr key={staff.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <tr key={staff.id} className="hover:bg-surface-muted">
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         {staff.profile_pic ? (
@@ -455,49 +448,49 @@ const StaffManagement = () => {
                             src={staff.profile_pic}
                             alt={staff.name}
                             type="image"
-                            thumbnailClassName="h-10 w-10 rounded-full object-cover ring-2 ring-indigo-100 dark:ring-indigo-950"
+                            thumbnailClassName="h-10 w-10 rounded-full object-cover ring-2 ring-primary"
                             className="block"
                           />
                         ) : (
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 text-sm font-bold text-white">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary text-sm font-bold text-inverse">
                             {staff.name?.[0]?.toUpperCase() || 'S'}
                           </div>
                         )}
                         <div>
-                          <div className="font-semibold text-gray-900 dark:text-white">{staff.name || 'Unnamed staff'}</div>
-                          {staff.user_code && <div className="text-xs text-gray-500 dark:text-gray-400">{staff.user_code}</div>}
+                          <div className="font-semibold text-content">{staff.name || 'Unnamed staff'}</div>
+                          {staff.user_code && <div className="text-xs text-content-subtle">{staff.user_code}</div>}
                         </div>
                       </div>
                     </td>
 
                     <td className="px-4 py-4">
-                      <div className="space-y-1 text-xs text-gray-600 dark:text-gray-300">
+                      <div className="space-y-1 text-xs text-content-muted">
                         <div className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" /> {staff.email || 'N/A'}</div>
                         <div className="flex items-center gap-2"><Phone className="h-3.5 w-3.5" /> {staff.mobile || 'N/A'}</div>
                       </div>
                     </td>
 
                     <td className="px-4 py-4">
-                      <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+                      <span className="inline-flex rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
                         {staff.role || 'STAFF'}
                       </span>
                     </td>
 
                     <td className="px-4 py-4">
                       <span className={[
-                        'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold',
+                        'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold',
                         staff.is_active === false
-                          ? 'border-red-200 bg-red-50 text-red-600 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300'
-                          : 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300',
+                          ? 'border border-danger bg-danger-soft text-danger'
+                          : 'border border-success bg-success-soft text-success',
                       ].join(' ')}>
                         {staff.is_active === false ? 'Inactive' : 'Active'}
                       </span>
                     </td>
 
-                    <td className="px-4 py-4 text-xs text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-4 text-xs text-content-subtle">
                       <div>{formatDate(staff.last_login)}</div>
                       {staff.created_at && (
-                        <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+                        <div className="text-[10px] text-content-subtle mt-0.5">
                           Created: {formatDate(staff.created_at)}
                         </div>
                       )}
@@ -510,13 +503,13 @@ const StaffManagement = () => {
                           actions={[
                             {
                               label: 'Edit Staff',
-                              icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                              icon: <Pencil className="h-4 w-4 text-info" />,
                               onClick: () => openEditModal(staff),
                             },
                             {
                               label: 'Delete Staff',
-                              icon: <Trash2 className="h-4 w-4 text-red-500" />,
-                              className: 'text-red-600 hover:text-red-700 dark:text-red-400',
+                              icon: <Trash2 className="h-4 w-4 text-danger" />,
+                              className: 'text-danger hover:text-danger',
                               onClick: () => openDeleteModal(staff),
                             },
                           ]}
@@ -558,30 +551,30 @@ const StaffManagement = () => {
         size="lg"
         footer={(
           <div className="flex items-center justify-end gap-3">
-            <button type="button" onClick={closeModal} className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-content-muted hover:bg-surface-muted">
               Cancel
             </button>
-            <button type="submit" form="staff-form" disabled={saving} className="rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" form="staff-form" disabled={saving} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {saving ? 'Saving...' : editingStaff ? 'Save changes' : 'Create staff'}
             </button>
           </div>
         )}
       >
-        <form id="staff-form" onSubmit={handleSubmit} className="space-y-5 p-1">
-          <div className="grid gap-5 md:grid-cols-2">
+        <form id="staff-form" onSubmit={handleSubmit} className="space-y-4 p-1">
+          <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Full name</label>
+              <label className="mb-1 block text-sm font-medium text-content-muted">Full name</label>
               <input
                 value={formState.name}
                 onChange={(event) => handleFieldChange('name', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Enter full name"
                 required
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Role</label>
+              <label className="mb-1 block text-sm font-medium text-content-muted">Role</label>
               <SelectField
                 options={staffRoleSelectOptions}
                 value={staffRoleSelectOptions.find((option) => option.value === formState.role) || null}
@@ -594,38 +587,38 @@ const StaffManagement = () => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+              <label className="mb-1 block text-sm font-medium text-content-muted">Email</label>
               <input
                 type="email"
                 value={formState.email}
                 onChange={(event) => handleFieldChange('email', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Enter email"
                 required
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Mobile</label>
-              <input
+              <label htmlFor="staff-mobile" className="mb-1 block text-sm font-medium text-content-muted">Mobile</label>
+              <PhoneInput
+                id="staff-mobile"
+                label="Mobile"
                 value={formState.mobile}
-                onChange={(event) => handleFieldChange('mobile', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                placeholder="Enter mobile"
+                onChange={(value) => handleFieldChange('mobile', value)}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="mb-1 flex items-center gap-2 text-sm font-medium text-content-muted">
                 <ShieldCheck className="h-4 w-4" />
                 Status
               </label>
-              <label className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-content-muted">
                 <input
                   type="checkbox"
                   checked={formState.is_active}
                   onChange={(event) => handleFieldChange('is_active', event.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
                 />
                 Active account
               </label>
@@ -664,7 +657,7 @@ const StaffManagement = () => {
                 setDeletingStaff(null);
               }}
               disabled={deleting}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted disabled:opacity-50"
             >
               Cancel
             </button>
@@ -673,7 +666,7 @@ const StaffManagement = () => {
                 type="submit"
                 form="delete-staff-form"
                 disabled={deleting}
-                className="rounded-2xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60 shadow-md shadow-rose-500/20"
+                className="rounded-2xl bg-danger hover:bg-danger-hover active:bg-danger-hover px-4 py-3 text-sm font-semibold text-inverse transition-colors flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60 shadow-md shadow-danger/20"
               >
                 {deleting ? (
                   <>
@@ -692,9 +685,9 @@ const StaffManagement = () => {
         )}
       >
         <form id="delete-staff-form" onSubmit={handleConfirmDelete} className="space-y-4 p-1">
-          <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
-            <p className="font-semibold text-sm mb-1 text-rose-900 dark:text-rose-200 flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+          <div className="rounded-xl border border-danger bg-danger-soft/80 p-4 text-xs text-danger">
+            <p className="font-semibold text-sm mb-1 text-danger flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 text-danger" />
               Permanently delete account?
             </p>
             <p>
@@ -703,7 +696,7 @@ const StaffManagement = () => {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-content-muted">
               Admin Identifier (Email / Mobile)
             </label>
             <div className="flex gap-2">
@@ -717,13 +710,13 @@ const StaffManagement = () => {
                 }}
                 placeholder="Enter email or mobile"
                 required
-                className="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="flex-1 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-content-muted outline-none transition focus:border-danger focus:ring-2 focus:ring-danger/15"
               />
               <button
                 type="button"
                 onClick={handleRequestDeleteOtp}
                 disabled={otpSending || otpCooldown > 0 || !deleteIdentifier.trim()}
-                className="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 shrink-0 flex items-center gap-1.5"
+                className="rounded-xl border border-border bg-surface-muted px-3.5 py-2 text-xs font-semibold text-content-muted hover:bg-surface-muted transition-colors disabled:opacity-50 shrink-0 flex items-center gap-1.5"
               >
                 {otpSending ? (
                   <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -731,18 +724,18 @@ const StaffManagement = () => {
                 {otpCooldown > 0 ? `${otpCooldown}s` : 'Send OTP'}
               </button>
             </div>
-            <p className="mt-1 text-[11px] text-gray-400">
+            <p className="mt-1 text-[11px] text-content-subtle">
               Security requirement: Deletion requires OTP verification sent to an authorized administrator.
             </p>
           </div>
 
           {otpSent ? (
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-content-muted">
                 OTP Verification Code
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-content-subtle">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <input
@@ -751,7 +744,7 @@ const StaffManagement = () => {
                   onChange={(e) => setDeleteOtp(e.target.value)}
                   placeholder="Enter 6-digit OTP passcode"
                   required
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-mono tracking-widest text-gray-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-surface text-sm font-mono tracking-widest text-content-muted outline-none transition focus:border-danger focus:ring-2 focus:ring-danger/15"
                 />
               </div>
             </div>

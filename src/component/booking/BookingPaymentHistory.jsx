@@ -28,15 +28,15 @@ const formatPaymentDate = (value) => {
 
 const statusClass = (status) => {
   if (status === 'COMPLETED' || status === 'SUCCESS') {
-    return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
+    return 'bg-success-soft text-success';
   }
   if (status === 'PENDING' || status === 'PROCESSING') {
-    return 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300';
+    return 'bg-warning-soft text-warning';
   }
   if (status === 'FAILED' || status === 'CANCELLED' || status === 'REFUNDED') {
-    return 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300';
+    return 'bg-danger-soft text-danger';
   }
-  return 'bg-slate-100 text-slate-700 dark:bg-gray-700 dark:text-gray-200';
+  return 'bg-surface-muted text-content-muted';
 };
 
 const BookingPaymentHistory = ({
@@ -115,13 +115,13 @@ const BookingPaymentHistory = ({
   const lastItem = Math.min(page * PAGE_SIZE, totalItems);
 
   return (
-    <section aria-labelledby="booking-payment-history-heading" className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+    <section aria-labelledby="booking-payment-history-heading" className="border rounded-2xl border-border bg-surface p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 id="booking-payment-history-heading" className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          <h3 id="booking-payment-history-heading" className="text-sm font-bold text-content">
             Payment history
           </h3>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-xs text-content-subtle">
             All payments recorded against this booking.
           </p>
         </div>
@@ -130,7 +130,7 @@ const BookingPaymentHistory = ({
             type="button"
             onClick={onDownloadInvoice}
             disabled={invoiceDownloading}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-inverse disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             {invoiceDownloading ? 'Preparing invoice...' : 'Download invoice'}
@@ -142,7 +142,7 @@ const BookingPaymentHistory = ({
               onRefreshBooking?.();
             }}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200"
+            className="border inline-flex items-center gap-2 rounded-lg border-border px-3 py-2 text-xs font-semibold text-content-muted disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -151,11 +151,18 @@ const BookingPaymentHistory = ({
       </div>
 
       {loading ? (
-        <p role="status" className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-          Loading payment history...
-        </p>
+        <div role="status" aria-live="polite" aria-busy="true" className="space-y-3 py-4">
+          <span className="sr-only">Loading payment history...</span>
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface-muted p-4 sm:grid-cols-4">
+              {[0, 1, 2, 3].map((cell) => (
+                <div key={cell} className="h-4 animate-pulse rounded bg-border" />
+              ))}
+            </div>
+          ))}
+        </div>
       ) : error ? (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+        <div role="alert" className="border rounded-xl border-danger bg-danger-soft p-4 text-sm text-danger">
           <p>{error}</p>
           <button
             type="button"
@@ -166,15 +173,15 @@ const BookingPaymentHistory = ({
           </button>
         </div>
       ) : payments.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
+        <p className="border rounded-xl border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
           No payments have been recorded for this booking.
         </p>
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-100 text-left text-xs dark:divide-gray-700">
+            <table className="min-w-full divide-y divide-border text-left text-xs">
               <thead>
-                <tr className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                <tr className="text-[10px] font-semibold uppercase tracking-wide text-content-subtle">
                   <th scope="col" className="whitespace-nowrap py-3 pr-4">Date</th>
                   <th scope="col" className="whitespace-nowrap py-3 pr-4">Amount</th>
                   <th scope="col" className="whitespace-nowrap py-3 pr-4">Method</th>
@@ -184,11 +191,11 @@ const BookingPaymentHistory = ({
                   <th scope="col" className="whitespace-nowrap py-3 pl-4">Receipt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {payments.map((payment) => (
-                  <tr key={payment.id} className="align-top text-gray-700 dark:text-gray-200">
+                  <tr key={payment.id} className="align-top text-content-muted">
                     <td className="whitespace-nowrap py-3 pr-4">{formatPaymentDate(payment.paid_at)}</td>
-                    <td className="whitespace-nowrap py-3 pr-4 font-semibold text-slate-900 dark:text-slate-100">
+                    <td className="whitespace-nowrap py-3 pr-4 font-semibold text-content">
                       {formatPaymentAmount(payment.amount, payment.currency)}
                     </td>
                     <td className="whitespace-nowrap py-3 pr-4">{String(payment.payment_method || 'Not provided').replace(/_/g, ' ')}</td>
@@ -208,13 +215,13 @@ const BookingPaymentHistory = ({
                           || !onDownloadPaymentReceipt
                           || downloadingPaymentId !== null
                         }
-                        aria-label={`Download receipt for payment ${payment.id}`}
+                        aria-label={`Download receipt for payment-${String(payment.id).replace(/^payment-/, '')}`}
                         title={
                           ['COMPLETED', 'SUCCESS'].includes(payment.status)
                             ? 'Download payment receipt'
                             : 'Receipt available only for completed payments'
                         }
-                        className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1.5 text-[10px] font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-200"
+                        className="border inline-flex items-center gap-1 rounded-md border-border px-2 py-1.5 text-[10px] font-semibold text-content-muted disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <Download className="h-3.5 w-3.5" />
                         {downloadingPaymentId === payment.id ? 'Preparing...' : 'Download'}
@@ -226,8 +233,8 @@ const BookingPaymentHistory = ({
             </table>
           </div>
           {totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-gray-700">
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
+              <p className="text-xs text-content-subtle">
                 Showing {firstItem}–{lastItem} of {totalItems}
               </p>
               <div className="flex items-center gap-2">
@@ -235,16 +242,16 @@ const BookingPaymentHistory = ({
                   type="button"
                   onClick={() => setPage((currentPage) => Math.max(1, currentPage - 1))}
                   disabled={loading || page <= 1}
-                  className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold disabled:opacity-40 dark:border-gray-700"
+                  className="border rounded-lg border-border px-3 py-2 text-xs font-semibold disabled:opacity-40"
                 >
                   Previous
                 </button>
-                <span className="text-xs text-gray-500 dark:text-gray-400">Page {page} of {totalPages}</span>
+                <span className="text-xs text-content-subtle">Page {page} of {totalPages}</span>
                 <button
                   type="button"
                   onClick={() => setPage((currentPage) => Math.min(totalPages, currentPage + 1))}
                   disabled={loading || page >= totalPages}
-                  className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold disabled:opacity-40 dark:border-gray-700"
+                  className="border rounded-lg border-border px-3 py-2 text-xs font-semibold disabled:opacity-40"
                 >
                   Next
                 </button>

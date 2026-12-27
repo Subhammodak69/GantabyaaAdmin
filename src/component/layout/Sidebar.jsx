@@ -97,17 +97,17 @@ const Sidebar = ({
       <>
         <div
           className={`
-          fixed left-0 top-16 z-30 w-72 h-[calc(100dvh-4rem)]
-          bg-white dark:bg-gray-900 transform transition-transform duration-300 ease-out
+          fixed left-0 top-16 z-30 w-[min(18rem,calc(100vw-1rem))] h-[calc(100dvh-4rem)]
+          bg-surface transform transition-transform duration-260 ease-out
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
           overflow-y-auto overflow-x-hidden overscroll-contain shadow-2xl
         `}
         >
-          <div className="p-4">
-            <nav className="space-y-5">
+          <div className="p-3 sm:p-4">
+            <nav className="space-y-5" aria-label="Admin navigation">
               {menuSections.map((section) => (
                 <section key={section.label}>
-                  <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">{section.label}</h2>
+                  <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-content-subtle">{section.label}</h2>
                   <div className="space-y-1">
                     {section.items.map((item) => {
                 const isActive = isActiveRoute(item.path);
@@ -119,10 +119,10 @@ const Sidebar = ({
                     to={item.path}
                     onClick={() => toggleSidebar()}
                     className={`
-                      flex items-center px-3 py-3 rounded-2xl transition-all duration-200 mb-1
+                      flex items-center px-3 py-3 rounded-xl transition-colors duration-150 ease-out mb-1
                       ${isActive
-                        ? "bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50 text-blue-700 dark:text-blue-300"
-                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+                        ? "bg-gradient-to-r from-info-soft to-primary-soft text-primary"
+                        : "text-content-muted hover:bg-surface-muted hover:text-primary"
                       }
                     `}
                   >
@@ -130,8 +130,8 @@ const Sidebar = ({
                       className={`
                       p-2 rounded-2xl mr-3
                       ${isActive
-                          ? "bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
-                          : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                          ? "bg-primary-soft text-primary"
+                          : "bg-surface-muted text-content-muted"
                         }
                     `}
                     >
@@ -162,22 +162,22 @@ const Sidebar = ({
         key={item.label}
         to={item.path}
         className={`
-          flex items-center rounded-2xl transition-all duration-200 group
+          flex items-center rounded-xl transition-colors duration-150 ease-out group
           ${isExpandedState ? "px-3 py-2.5 gap-3" : "px-0 py-2.5 justify-center"}
           ${isActive
-            ? "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300"
-            : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+            ? "bg-primary-soft text-primary"
+            : "text-content-muted hover:bg-surface-muted hover:text-primary"
           }
         `}
         title={!isExpandedState ? item.label : ""}
       >
         <div
           className={`
-          p-2 rounded-2xl transition-all duration-200
+          p-2 rounded-2xl transition-colors duration-200
           ${isExpandedState ? "" : "mx-auto"}
           ${isActive
-              ? "bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
-              : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 group-hover:bg-blue-50 dark:group-hover:bg-blue-950/50 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+              ? "bg-primary-soft text-primary"
+              : "bg-surface-muted text-content-muted group-hover:bg-primary-soft group-hover:text-primary"
             }
         `}
         >
@@ -191,12 +191,12 @@ const Sidebar = ({
               {item.label}
             </span>
             {isActive && (
-              <span className="w-1.5 h-6 bg-blue-600 rounded-full"></span>
+              <span className="w-1.5 h-6 bg-primary rounded-full"></span>
             )}
           </>
         )}
         {!isExpandedState && isActive && (
-          <span className="absolute left-0 w-1 h-8 bg-blue-600 rounded-r-full"></span>
+          <span className="absolute left-0 w-1 h-8 bg-primary rounded-r-full"></span>
         )}
       </Link>
     );
@@ -217,11 +217,11 @@ const Sidebar = ({
   return (
     <div
       className={`
-        fixed left-0 top-16 z-20 bg-white dark:bg-gray-900
-        transition-all duration-300 ease-out
+        fixed left-0 top-16 z-20 bg-surface
+        transition-[width] duration-260 ease-out
         ${isSidebarExpanded ? "w-64" : "w-16"}
         h-[calc(100dvh-4rem)]
-        shadow-lg dark:shadow-black/30 border-r border-gray-200 dark:border-gray-800
+        shadow-lg shadow-canvas/30 border-r border-border
         overflow-y-auto overflow-x-hidden
       `}
       onMouseEnter={handleMouseEnter}
@@ -230,9 +230,9 @@ const Sidebar = ({
       <div className="flex flex-col h-full">
         <nav className="flex-1 space-y-4 px-2 py-5">
           {menuSections.map((section, sectionIndex) => (
-            <section key={section.label} className={sectionIndex > 0 ? "border-t border-gray-200 pt-3 dark:border-gray-800" : ""}>
+            <section key={section.label} className={sectionIndex > 0 ? "border-t border-border pt-3" : ""}>
               {isSidebarExpanded && (
-                <h2 className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">{section.label}</h2>
+                <h2 className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-content-subtle">{section.label}</h2>
               )}
               <div className="space-y-1">
                 {section.items.map((item) => renderMenuItem(item, isSidebarExpanded))}

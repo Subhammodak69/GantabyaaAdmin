@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import Modal from '../component/common/Modal';
+import PhoneInput from '../component/common/PhoneInput';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import DragDropUpload from '../component/common/DragDropUpload';
 import SelectField from '../component/common/SelectField';
@@ -54,20 +55,20 @@ const formatDate = (value) => {
 
 const getInitials = (name = '') =>
   name
-    .split(' ')
+    .split('')
     .slice(0, 2)
     .map((n) => n[0]?.toUpperCase() || '')
     .join('');
 
 const sourceColors = {
-  WEBSITE: 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-  WHATSAPP: 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-  PHONE: 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300',
-  EMAIL: 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-  OFFLINE: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-  IMPORT: 'bg-orange-50 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
-  REFERRAL: 'bg-pink-50 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300',
-  OTHER: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  WEBSITE: 'bg-info-soft text-info',
+  WHATSAPP: 'bg-success-soft text-success',
+  PHONE: 'bg-warning-soft text-warning',
+  EMAIL: 'bg-primary-soft text-primary',
+  OFFLINE: 'bg-surface-muted text-content-muted',
+  IMPORT: 'bg-warning-soft text-warning',
+  REFERRAL: 'bg-primary-soft text-primary',
+  OTHER: 'bg-surface-muted text-content-muted',
 };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -266,13 +267,13 @@ const CustomerManagement = () => {
       />
 
       {/* Page header */}
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-indigo-600 to-violet-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-indigo-300 dark:to-violet-300">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
               Customer Management
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-content-subtle">
               View, create and manage all traveller customer accounts.
             </p>
           </div>
@@ -283,7 +284,7 @@ const CustomerManagement = () => {
               aria-label="Refresh customers"
               title="Refresh customers"
               onClick={() => loadCustomers(currentPage, searchTerm, isActiveFilter)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -293,7 +294,7 @@ const CustomerManagement = () => {
               aria-label="Add customer"
               title="Add customer"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 sm:px-4"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add customer</span>
@@ -306,40 +307,36 @@ const CustomerManagement = () => {
       <div className="mt-4 px-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search by name, email, mobile…"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface-muted py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              isActiveFilter !== ''
-                ? 'border-indigo-400 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200'
-            }`}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${isActiveFilter !== '' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {isActiveFilter !== '' && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">1</span>
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">1</span>
             )}
           </button>
           {(searchTerm || isActiveFilter !== '') && (
             <button
               type="button"
               onClick={() => { handleSearchChange(''); handleActiveFilterChange(''); }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
@@ -354,25 +351,21 @@ const CustomerManagement = () => {
         size="sm"
         footer={(
           <div className="flex w-full gap-3">
-            <button type="button" onClick={() => { handleActiveFilterChange(''); setIsFilterOpen(false); }} className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300">Clear all</button>
-            <button type="button" onClick={() => setIsFilterOpen(false)} className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Apply</button>
+            <button type="button" onClick={() => { handleActiveFilterChange(''); setIsFilterOpen(false); }} className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted">Clear all</button>
+            <button type="button" onClick={() => setIsFilterOpen(false)} className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover">Apply</button>
           </div>
         )}
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Account Status</label>
-            <div className="flex overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+            <label className="mb-2 block text-sm font-medium text-content-muted">Account Status</label>
+            <div className="flex overflow-hidden rounded-xl border border-border">
               {[['', 'All'], ['true', 'Active'], ['false', 'Inactive']].map(([val, label]) => (
                 <button
                   key={val}
                   type="button"
                   onClick={() => handleActiveFilterChange(val)}
-                  className={`flex-1 py-2.5 text-sm font-medium transition ${
-                    isActiveFilter === val
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-white text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300'
-                  }`}
+                  className={`flex-1 py-3 text-sm font-medium transition ${ isActiveFilter === val ? 'bg-primary text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}
                 >
                   {label}
                 </button>
@@ -383,36 +376,36 @@ const CustomerManagement = () => {
       </Modal>
 
       {/* Table */}
-      <div className="overflow-hidden md:rounded-2xl md:border md:border-gray-200 md:bg-white md:shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
         {loading ? (
-          <div className="flex items-center justify-center p-16 text-sm text-gray-400">
+          <div className="flex items-center justify-center p-16 text-sm text-content-subtle">
             <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Loading customers…
           </div>
         ) : customers.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-16 gap-3 text-gray-400">
+          <div className="flex flex-col items-center justify-center p-16 gap-3 text-content-subtle">
             <Users className="h-10 w-10 opacity-30" />
             <p className="text-sm">No customers found.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800/70">
+            <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+              <thead className="bg-surface-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Customer</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Contact</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Source</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Joined</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Customer</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Contact</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Source</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Joined</th>
+                  <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {customers.map((customer) => (
                   <tr
                     key={customer.id}
                     onClick={() => navigate(`/customers/${customer.id}`, { state: { customer } })}
-                    className="cursor-pointer transition-colors hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10"
+                    className="cursor-pointer transition-colors hover:bg-primary-soft/50"
                   >
                     {/* Avatar + name */}
                     <td className="px-4 py-4">
@@ -421,23 +414,23 @@ const CustomerManagement = () => {
                           <img
                             src={customer.profile_pic}
                             alt={customer.name}
-                            className="h-10 w-10 rounded-full object-cover ring-2 ring-indigo-100 dark:ring-indigo-900/50"
+                            className="h-10 w-10 rounded-full object-cover ring-2 ring-primary ring-primary/50"
                           />
                         ) : (
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-bold text-white">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary text-sm font-bold text-inverse">
                             {getInitials(customer.name) || 'C'}
                           </div>
                         )}
                         <div>
-                          <div className="font-semibold text-gray-900 dark:text-white">{customer.name || 'Unnamed'}</div>
-                          <div className="text-xs text-gray-400">{customer.customer_code || '—'}</div>
+                          <div className="font-semibold text-content">{customer.name || 'Unnamed'}</div>
+                          <div className="text-xs text-content-subtle">{customer.customer_code || '—'}</div>
                         </div>
                       </div>
                     </td>
 
                     {/* Contact */}
                     <td className="px-4 py-4">
-                      <div className="space-y-1 text-xs text-gray-600 dark:text-gray-300">
+                      <div className="space-y-1 text-xs text-content-muted">
                         <div className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5 shrink-0" /><span>{customer.email || 'N/A'}</span></div>
                         <div className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5 shrink-0" /><span>{customer.mobile || 'N/A'}</span></div>
                       </div>
@@ -445,23 +438,20 @@ const CustomerManagement = () => {
 
                     {/* Source */}
                     <td className="px-4 py-4">
-                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${sourceColors[customer.source] || sourceColors.OTHER}`}>
+                      <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${sourceColors[customer.source] || sourceColors.OTHER}`}>
                         {customer.source || 'N/A'}
                       </span>
                     </td>
 
                     {/* Status */}
                     <td className="px-4 py-4">
-                      <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${customer.is_active === false
-                          ? 'border-red-200 bg-red-50 text-red-600 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300'
-                          : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300'
-                        }`}>
+                      <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${customer.is_active === false ? 'border border-danger bg-danger-soft text-danger' : 'border border-success bg-success-soft text-success'}`}>
                         {customer.is_active === false ? 'Inactive' : 'Active'}
                       </span>
                     </td>
 
                     {/* Joined */}
-                    <td className="px-4 py-4 text-xs text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-4 text-xs text-content-subtle">
                       {formatDate(customer.created_at)}
                     </td>
 
@@ -473,18 +463,18 @@ const CustomerManagement = () => {
                           actions={[
                             {
                               label: 'View Details',
-                              icon: <Eye className="h-4 w-4 text-indigo-500" />,
+                              icon: <Eye className="h-4 w-4 text-primary" />,
                               onClick: () => navigate(`/customers/${customer.id}`, { state: { customer } }),
                             },
                             {
                               label: 'Edit Customer',
-                              icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                              icon: <Pencil className="h-4 w-4 text-info" />,
                               onClick: () => openEditModal(customer),
                             },
                             {
                               label: 'Delete Customer',
-                              icon: <Trash2 className="h-4 w-4 text-red-500" />,
-                              className: 'text-red-600 hover:text-red-700 dark:text-red-400',
+                              icon: <Trash2 className="h-4 w-4 text-danger" />,
+                              className: 'text-danger hover:text-danger',
                               onClick: () => handleDelete(customer),
                             },
                           ]}
@@ -523,7 +513,7 @@ const CustomerManagement = () => {
             <button
               type="button"
               onClick={closeModal}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Cancel
             </button>
@@ -531,7 +521,7 @@ const CustomerManagement = () => {
               type="submit"
               form="customer-form"
               disabled={saving}
-              className="rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? 'Saving…' : editingCustomer ? 'Save changes' : 'Create customer'}
             </button>
@@ -542,13 +532,13 @@ const CustomerManagement = () => {
           <div className="grid gap-5 md:grid-cols-2">
             {/* Name */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Full name <span className="text-red-500">*</span>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">
+                Full name <span className="text-danger">*</span>
               </label>
               <input
                 value={formState.name}
                 onChange={(e) => handleFieldChange('name', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
                 placeholder="Enter full name"
                 maxLength={100}
                 required
@@ -557,7 +547,7 @@ const CustomerManagement = () => {
 
             {/* Source */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Source</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Source</label>
               <SelectField
                 options={sourceOptions}
                 value={sourceOptions.find((o) => o.value === formState.source) || null}
@@ -570,24 +560,23 @@ const CustomerManagement = () => {
 
             {/* Mobile */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Mobile</label>
-              <input
+              <label htmlFor="customer-mobile" className="mb-1.5 block text-sm font-medium text-content-muted">Mobile</label>
+              <PhoneInput
+                id="customer-mobile"
+                label="Mobile"
                 value={formState.mobile}
-                onChange={(e) => handleFieldChange('mobile', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                placeholder="e.g. +91 9876543210"
-                maxLength={20}
+                onChange={(value) => handleFieldChange('mobile', value)}
               />
             </div>
 
             {/* Email */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Email</label>
               <input
                 type="email"
                 value={formState.email}
                 onChange={(e) => handleFieldChange('email', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
                 placeholder="customer@email.com"
                 maxLength={255}
               />
@@ -595,11 +584,11 @@ const CustomerManagement = () => {
 
             {/* Address */}
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Address</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Address</label>
               <input
                 value={formState.address}
                 onChange={(e) => handleFieldChange('address', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
                 placeholder="Street, City, State"
                 maxLength={255}
               />
@@ -607,11 +596,11 @@ const CustomerManagement = () => {
 
             {/* Emergency name */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Emergency contact name</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Emergency contact name</label>
               <input
                 value={formState.emergency_contact_name}
                 onChange={(e) => handleFieldChange('emergency_contact_name', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
                 placeholder="Contact person name"
                 maxLength={100}
               />
@@ -619,24 +608,23 @@ const CustomerManagement = () => {
 
             {/* Emergency mobile */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Emergency contact mobile</label>
-              <input
+              <label htmlFor="customer-emergency-mobile" className="mb-1.5 block text-sm font-medium text-content-muted">Emergency contact mobile</label>
+              <PhoneInput
+                id="customer-emergency-mobile"
+                label="Emergency contact mobile"
                 value={formState.emergency_contact_mobile}
-                onChange={(e) => handleFieldChange('emergency_contact_mobile', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                placeholder="+91 9876543210"
-                maxLength={20}
+                onChange={(value) => handleFieldChange('emergency_contact_mobile', value)}
               />
             </div>
 
             {/* Status toggles */}
             <div className="flex items-center gap-6 md:col-span-2">
-              <label className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formState.is_active}
                   onChange={(e) => handleFieldChange('is_active', e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
                 />
                 <UserCheck className="h-4 w-4" />
                 Active account

@@ -22,9 +22,9 @@ root.render(
               toastOptions={{
                 duration: 4000,
                 style: {
-                  background: '#0f172a',
-                  color: '#fff',
-                  border: '1px solid #1e293b',
+                  background: 'rgb(var(--color-surface))',
+                  color: 'rgb(var(--color-content))',
+                  border: '1px solid rgb(var(--color-border))',
                   borderRadius: '0.75rem',
                   fontSize: '0.875rem'
                 }

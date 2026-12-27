@@ -34,14 +34,14 @@ const Navbar = ({
 
   return (
     <>
-      <nav className="z-40 h-16 shrink-0 bg-white dark:bg-gray-900 shadow-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
-        <div className="px-4 h-full">
+      <nav className="sticky top-0 z-40 h-16 shrink-0 border-b border-border/80 bg-surface/90 shadow-sm backdrop-blur-xl transition-colors duration-220 ease-out">
+        <div className="px-3 sm:px-4 h-full">
           <div className="flex items-center justify-between h-full">
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-2 sm:gap-3">
               <button
                 onClick={toggleSidebar}
-                className={`w-10 h-10 flex items-center justify-center rounded-2xl transition-all duration-200 focus:outline-none flex-shrink-0
-                  ${isSidebarOpen ? "text-gray-600 dark:text-gray-300" : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                className={`w-10 h-10 flex items-center justify-center rounded-xl transition-colors duration-150 ease-out flex-shrink-0
+                  ${isSidebarOpen ? "text-content-muted" : "text-content-subtle hover:text-content-muted hover:bg-surface-muted"}`}
                 aria-label="Toggle menu"
               >
                 <Menu className="w-5 h-5" />
@@ -50,13 +50,13 @@ const Navbar = ({
               <button
                 type="button"
                 onClick={() => navigate("/dashboard")}
-                className="flex items-center gap-1 rounded-2xl transition-opacity duration-200 hover:opacity-90 focus:outline-none"
+                className="flex items-center gap-1 rounded-xl transition-opacity duration-150 ease-out hover:opacity-90"
               >
                 <img src="/gantabyaa-transparent.png" alt="Gantabyaa" className="h-9 w-9 object-contain" />
                 <div>
-                  <span className="text-xl font-bold text-gray-800 dark:text-white tracking-tight">
+                  <span className="hidden text-xl font-bold text-content tracking-tight sm:inline">
                     Gantabyaa
-                    <span className="font-light text-gray-600 dark:text-gray-300">
+                    <span className="font-light text-content-muted">
                       Admin
                     </span>
                   </span>
@@ -66,26 +66,28 @@ const Navbar = ({
 
             <div className="flex items-center space-x-2">
               <span
-                className={`hidden items-center gap-1 text-[10px] font-semibold uppercase tracking-wide md:flex ${realtimeStatus === 'connected' ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}`}
+                className={`hidden items-center gap-1 text-[10px] font-semibold uppercase tracking-wide lg:flex ${realtimeStatus === 'connected' ? 'text-success' : 'text-content-subtle'}`}
                 title={`Realtime: ${realtimeStatus}`}
               >
-                <span className={`h-2 w-2 rounded-full ${realtimeStatus === 'connected' ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-600'}`} />
+                <span className={`h-2 w-2 rounded-full ${realtimeStatus === 'connected' ? 'bg-success' : 'bg-border-strong'}`} />
                 Live
               </span>
-              <button type="button" onClick={toggleTheme} className="p-2.5 rounded-2xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
+              <button type="button" onClick={toggleTheme} className="p-2.5 rounded-xl text-content-subtle hover:bg-surface-muted hover:text-primary transition-colors duration-150 ease-out" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
                 {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
               <div className="relative">
                 <button
                   onClick={() => setOpenDropdown(!openDropdown)}
-                  className="flex items-center space-x-3 p-1.5 pr-3 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 group"
+                  className="flex items-center gap-2 p-1.5 sm:pr-3 rounded-xl hover:bg-surface-muted transition-colors duration-150 ease-out group"
+                  aria-haspopup="menu"
+                  aria-expanded={openDropdown}
                 >
                   <div className="relative">
-                    <div className="w-9 h-9 rounded-2xl overflow-hidden flex items-center justify-center shadow-md bg-gradient-to-br from-blue-500 to-indigo-600">
+                    <div className="w-9 h-9 rounded-2xl overflow-hidden flex items-center justify-center shadow-md bg-gradient-to-br from-info to-primary">
                       {user?.profile_pic ? (
                         <img src={user.profile_pic} alt={user?.name || 'Admin'} className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-white font-bold text-sm">
+                        <span className="text-inverse font-bold text-sm">
                           {user?.name?.[0]?.toUpperCase() || "A"}
                         </span>
                       )}
@@ -93,15 +95,15 @@ const Navbar = ({
                   </div>
 
                   <div className="hidden md:block text-left">
-                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                    <p className="text-sm font-semibold text-content">
                       {user?.name || "Admin"}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                    <p className="text-xs text-content-subtle capitalize">
                       {user?.role || "Administrator"}
                     </p>
                   </div>
 
-                  <ChevronDown className="w-4 h-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-200 transition-colors hidden md:block" />
+                  <ChevronDown className="w-4 h-4 text-content-subtle group-hover:text-content-muted transition-colors hidden md:block" />
                 </button>
 
                 {openDropdown && (
@@ -110,22 +112,22 @@ const Navbar = ({
                       className="fixed inset-0 z-40"
                       onClick={() => setOpenDropdown(false)}
                     />
-                    <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden z-50">
-                      <div className="md:hidden p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                    <div className="border absolute right-0 mt-2 w-[calc(100vw-1.5rem)] max-w-56 bg-surface rounded-2xl shadow-xl border-border overflow-hidden z-50" role="menu">
+                      <div className="md:hidden p-4 border-b border-border bg-surface-muted flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl overflow-hidden bg-gradient-to-br from-info to-primary flex items-center justify-center">
                           {user?.profile_pic ? (
                             <img src={user.profile_pic} alt={user?.name || 'Admin'} className="w-full h-full object-cover" />
                           ) : (
-                            <span className="text-white font-bold">
+                            <span className="text-inverse font-bold">
                               {user?.name?.[0]?.toUpperCase() || "A"}
                             </span>
                           )}
                         </div>
                         <div>
-                          <p className="font-semibold text-gray-800 dark:text-gray-100">
+                          <p className="font-semibold text-content">
                             {user?.name || "Admin"}
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                          <p className="text-xs text-content-subtle capitalize">
                             Administrator
                           </p>
                         </div>
@@ -133,14 +135,16 @@ const Navbar = ({
 
                       <button
                         onClick={() => { navigate('/profile'); setOpenDropdown(false); }}
-                        className="w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center gap-3"
+                        className="w-full text-left px-4 py-3 text-sm text-content-muted hover:bg-surface-muted transition-colors duration-150 ease-out flex items-center gap-3"
+                        role="menuitem"
                       >
                         <UserCircle className="w-4 h-4" />
                         My Profile
                       </button>
                       <button
                         onClick={handleLogout}
-                        className="w-full text-left px-4 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors flex items-center gap-3 border-t border-gray-100 dark:border-gray-800"
+                        className="w-full text-left px-4 py-3 text-sm text-danger hover:bg-danger-soft transition-colors duration-150 ease-out flex items-center gap-3 border-t border-border"
+                        role="menuitem"
                       >
                         <LogOut className="w-4 h-4" />
                         Logout

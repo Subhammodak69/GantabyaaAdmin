@@ -1,18 +1,18 @@
 export const getReactSelectStyles = (theme = 'light') => {
-  const isDark = theme === 'dark';
   const colors = {
-    controlBg: isDark ? '#111827' : '#f9fafb',
-    controlBorder: isDark ? '#374151' : '#e5e7eb',
-    controlBorderHover: isDark ? '#4b5563' : '#cbd5e1',
-    controlText: isDark ? '#f3f4f6' : '#111827',
-    placeholder: isDark ? '#9ca3af' : '#64748b',
-    menuBg: isDark ? '#111827' : '#ffffff',
-    menuBorder: isDark ? '#374151' : '#e5e7eb',
-    optionText: isDark ? '#e5e7eb' : '#334155',
-    optionFocused: isDark ? '#1f2937' : '#eef2ff',
-    optionSelected: isDark ? '#4338ca' : '#4f46e5',
-    multiBg: isDark ? '#1f2937' : '#eef2ff',
-    multiText: isDark ? '#c7d2fe' : '#3730a3',
+    controlBg: 'rgb(var(--color-surface-muted))',
+    controlBorder: 'rgb(var(--color-border))',
+    controlBorderHover: 'rgb(var(--color-border-strong))',
+    controlText: 'rgb(var(--color-content))',
+    placeholder: 'rgb(var(--color-content-subtle))',
+    menuBg: 'rgb(var(--color-surface))',
+    menuBorder: 'rgb(var(--color-border))',
+    optionText: 'rgb(var(--color-content-muted))',
+    optionFocused: 'rgb(var(--color-primary-soft))',
+    optionSelected: 'rgb(var(--color-primary))',
+    optionSelectedText: 'rgb(var(--color-primary-contrast))',
+    multiBg: 'rgb(var(--color-primary-soft))',
+    multiText: 'rgb(var(--color-primary))',
   };
 
   return {
@@ -22,14 +22,14 @@ export const getReactSelectStyles = (theme = 'light') => {
       width: '100%',
       minWidth: 0,
       backgroundColor: colors.controlBg,
-      borderColor: state.isFocused ? '#6366f1' : colors.controlBorder,
+      borderColor: state.isFocused ? 'rgb(var(--color-primary))' : colors.controlBorder,
       borderRadius: '0.75rem',
-      boxShadow: state.isFocused ? '0 0 0 4px rgba(99, 102, 241, 0.12)' : 'none',
+      boxShadow: state.isFocused ? '0 0 0 4px rgb(var(--color-primary) / 0.12)' : 'none',
       '&:hover': {
-        borderColor: state.isFocused ? '#6366f1' : colors.controlBorderHover,
+        borderColor: state.isFocused ? 'rgb(var(--color-primary))' : colors.controlBorderHover,
       },
-      minHeight: '42px',
-      height: '42px',
+      minHeight: '40px',
+      height: '40px',
       fontSize: '0.875rem',
       lineHeight: 1.25,
       transition: 'border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease',
@@ -47,7 +47,7 @@ export const getReactSelectStyles = (theme = 'light') => {
         : state.isFocused 
           ? colors.optionFocused
           : colors.menuBg,
-      color: state.isSelected ? '#ffffff' : colors.optionText,
+      color: state.isSelected ? colors.optionSelectedText : colors.optionText,
       cursor: 'pointer',
       fontSize: '0.875rem',
       fontWeight: state.isSelected ? 600 : 500,
@@ -63,9 +63,7 @@ export const getReactSelectStyles = (theme = 'light') => {
       maxWidth: 'calc(100vw - 1rem)',
       boxSizing: 'border-box',
       borderRadius: '0.5rem',
-      boxShadow: isDark
-        ? '0 18px 40px rgba(0, 0, 0, 0.45)'
-        : '0 18px 40px rgba(15, 23, 42, 0.14)',
+      boxShadow: '0 18px 40px rgb(var(--color-canvas) / 0.18)',
       zIndex: 9999,
       border: `1px solid ${colors.menuBorder}`,
       overflow: 'hidden',
@@ -132,7 +130,7 @@ export const getReactSelectStyles = (theme = 'light') => {
       color: colors.placeholder,
       padding: '0 0.5em',
       '&:hover': {
-        color: isDark ? '#d1d5db' : '#475569',
+        color: 'rgb(var(--color-content-muted))',
       }
     };
   },
@@ -142,7 +140,7 @@ export const getReactSelectStyles = (theme = 'light') => {
       color: colors.placeholder,
       padding: '0 0.5em',
       '&:hover': {
-        color: isDark ? '#f3f4f6' : '#334155',
+        color: 'rgb(var(--color-content))',
       }
     };
   }

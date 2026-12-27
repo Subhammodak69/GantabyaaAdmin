@@ -72,6 +72,18 @@ describe("StaffManagement deletion", () => {
 
   afterEach(() => jest.clearAllMocks());
 
+  it("expands the staff card to reveal remaining details", async () => {
+    render(<StaffManagement />);
+
+    const expandButton = await screen.findByRole("button", { name: "Show 1 more detail" });
+    expect(expandButton.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(expandButton);
+
+    expect(expandButton.getAttribute("aria-expanded")).toBe("true");
+    expect(expandButton.textContent).toBe("Show less");
+  });
+
   it("requests a deletion-purpose OTP and submits it to the staff deletion endpoint", async () => {
     const startedAt = performance.now();
     render(<StaffManagement />);

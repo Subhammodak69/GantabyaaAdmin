@@ -15,6 +15,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import SelectField from '../component/common/SelectField';
 import {
   fetchAnalyticsDashboard,
   fetchAnalyticsOverview,
@@ -90,7 +91,7 @@ function liveActivityLabel(eventName, payload) {
   if (event === 'visitor_disconnected') return 'Went offline';
   if (event === 'visitor_identified') return payload.customer_id ? 'Identified as customer' : 'Visitor identified';
   if (event === 'visitor_event') return String(payload.event_name || 'Visitor event').replaceAll('_', ' ');
-  if (event === 'session_started') return `Started session${payload.landing_page ? ` on ${payload.landing_page}` : ''}`;
+  if (event === 'session_started') return `Started session${payload.landing_page ?` on ${payload.landing_page}` : ''}`;
   if (event === 'session_ended') return 'Ended session';
   if (event === 'session_heartbeat') return 'Active session';
   if (event === 'session_updated') return String(payload.activity || 'Session updated').replaceAll('_', ' ');
@@ -99,17 +100,17 @@ function liveActivityLabel(eventName, payload) {
 }
 
 function Card({ children, className = '' }) {
-  return <section className={`rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border bg-surface p-5 shadow-sm border-border ${className}`}>{children}</section>;
 }
 
 function SectionTitle({ icon: Icon, title, subtitle, action }) {
   return (
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div className="flex items-start gap-3">
-        <div className="rounded-xl bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300"><Icon className="h-4 w-4" /></div>
+        <div className="rounded-xl bg-primary-soft p-2 text-primary"><Icon className="h-4 w-4" /></div>
         <div>
-          <h2 className="font-semibold text-gray-900 dark:text-white">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{subtitle}</p>}
+          <h2 className="font-semibold text-content">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-xs text-content-subtle">{subtitle}</p>}
         </div>
       </div>
       {action}
@@ -118,13 +119,13 @@ function SectionTitle({ icon: Icon, title, subtitle, action }) {
 }
 
 function EmptyState({ message = 'No data available for this period.' }) {
-  return <div className="rounded-xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">{message}</div>;
+  return <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-content-subtle">{message}</div>;
 }
 
 function ProfileAvatar({ src, name, isCustomer = false }) {
   const initials = name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-muted text-xs font-semibold text-content-muted">
       {src ? <img src={src} alt={name || 'Customer profile'} className="h-full w-full object-cover" /> : initials || (isCustomer ? <Users className="h-4 w-4" /> : <Eye className="h-4 w-4" />)}
     </span>
   );
@@ -136,12 +137,12 @@ function TrackedVisitorRow({ visitor, onViewDetails, isOnline }) {
   return (
     <tr>
       <td className="py-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <ProfileAvatar src={visitor.customer_profile_pic} name={displayName} isCustomer={isCustomer} />
           <div className="min-w-0">
             <p className="truncate font-semibold">{displayName}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 truncate text-gray-500">
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-600'}`} />
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-content-subtle">
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isOnline ? 'bg-success' : 'bg-surface-muted'}`} />
               <span className="truncate">{isOnline ? 'Online' : 'Offline'} · {isCustomer ? visitor.customer_email || visitor.customer_mobile || 'Customer account' : visitor.fingerprint || 'No fingerprint'}</span>
             </p>
           </div>
@@ -149,8 +150,8 @@ function TrackedVisitorRow({ visitor, onViewDetails, isOnline }) {
       </td>
       <td className="py-3">{[visitor.city, visitor.country].filter(Boolean).join(', ') || 'Unknown'}</td>
       <td className="py-3">{[visitor.device, visitor.browser, visitor.os].filter(Boolean).join(' · ') || 'Unknown'}</td>
-      <td className="py-3 text-gray-500">{dateFormat(visitor.last_seen)}</td>
-      <td className="py-3 text-right"><button type="button" onClick={() => onViewDetails(visitor)} className="rounded-lg border border-gray-200 px-2.5 py-1.5 font-semibold text-indigo-600 hover:bg-indigo-50 dark:border-gray-700 dark:hover:bg-indigo-950/30">View profile</button></td>
+      <td className="py-3 text-content-subtle">{dateFormat(visitor.last_seen)}</td>
+      <td className="py-3 text-right"><button type="button" onClick={() => onViewDetails(visitor)} className="rounded-lg border border-border px-3 py-1.5 font-semibold text-primary hover:bg-primary-soft">View profile</button></td>
     </tr>
   );
 }
@@ -334,61 +335,73 @@ const Analytics = () => {
   ], [liveVisitors.length, overview]);
 
   return (
-    <div className="space-y-5 pb-8 text-gray-900 dark:text-gray-100">
+    <div className="space-y-5 pb-8 text-content">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">Visitor intelligence</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Visitor intelligence</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">Analytics</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Understand traffic, intent, conversion, and live visitor activity.</p>
+          <p className="mt-1 text-sm text-content-subtle">Understand traffic, intent, conversion, and live visitor activity.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select value={days} onChange={event => setDays(Number(event.target.value))} className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium outline-none dark:border-gray-700 dark:bg-gray-900">
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-            <option value={90}>Last 90 days</option>
-          </select>
-          <button type="button" onClick={() => { loadAnalytics(); loadVisitors(); }} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800">
+          <div className="w-40">
+            <SelectField
+              options={[
+                { value: 7, label: 'Last 7 days' },
+                { value: 30, label: 'Last 30 days' },
+                { value: 90, label: 'Last 90 days' },
+              ]}
+              value={[
+                { value: 7, label: 'Last 7 days' },
+                { value: 30, label: 'Last 30 days' },
+                { value: 90, label: 'Last 90 days' },
+              ].find(option => option.value === days)}
+              onChange={option => setDays(Number(option?.value || 7))}
+              isSearchable={false}
+              menuPlacement="auto"
+            />
+          </div>
+          <button type="button" onClick={() => { loadAnalytics(); loadVisitors(); }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface-muted">
             <RefreshCw className={`h-4 w-4 ${loading || visitorsLoading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
       </div>
 
-      {error && <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-300">{error}</div>}
+      {error && <div className="rounded-xl border border-warning bg-warning-soft px-4 py-3 text-sm text-warning">{error}</div>}
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {statCards.map(card => {
           const Icon = card.icon;
-          return <Card key={card.label} className="p-4"><div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{card.label}</span><Icon className="h-4 w-4 text-indigo-500" /></div><p className="mt-3 text-2xl font-bold">{loading && !overview ? '—' : numberFormat(card.value)}</p></Card>;
+          return <Card key={card.label} className="p-4"><div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-content-subtle">{card.label}</span><Icon className="h-4 w-4 text-primary" /></div><p className="mt-3 text-2xl font-bold">{loading && !overview ? '—' : numberFormat(card.value)}</p></Card>;
         })}
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <SectionTitle icon={Target} title="Conversion funnel" subtitle={`Visitor movement across the last ${days} days`} />
-          {funnel.length ? <div className="space-y-4">{funnel.map(item => <div key={item.stage}><div className="mb-1 flex justify-between text-xs"><span className="font-semibold">{item.stage}</span><span className="text-gray-500">{numberFormat(item.visitor_count)} · {Number(item.conversion_rate || 0).toFixed(1)}%</span></div><div className="h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800"><div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400" style={{ width: `${Math.max(2, (Number(item.visitor_count) / maxFunnelCount) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
+          {funnel.length ? <div className="space-y-4">{funnel.map(item => <div key={item.stage}><div className="mb-1 flex justify-between text-xs"><span className="font-semibold">{item.stage}</span><span className="text-content-subtle">{numberFormat(item.visitor_count)} · {Number(item.conversion_rate || 0).toFixed(1)}%</span></div><div className="h-3 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-gradient-to-r from-primary to-primary" style={{ width: `${Math.max(2, (Number(item.visitor_count) / maxFunnelCount) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
         </Card>
 
         <Card>
           <SectionTitle icon={Target} title="Lead-score distribution" subtitle="Current lead intent" />
-          {scoreDistribution.length ? <div className="space-y-4">{scoreDistribution.map(item => <div key={item.score_range}><div className="mb-1 flex justify-between text-xs"><span>{item.score_range}</span><strong>{numberFormat(item.count)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800"><div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.max(2, (Number(item.count) / maxScoreCount) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
+          {scoreDistribution.length ? <div className="space-y-4">{scoreDistribution.map(item => <div key={item.score_range}><div className="mb-1 flex justify-between text-xs"><span>{item.score_range}</span><strong>{numberFormat(item.count)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-warning" style={{ width: `${Math.max(2, (Number(item.count) / maxScoreCount) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
         </Card>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
           <SectionTitle icon={Globe2} title="Top pages" subtitle={`Most viewed pages in the last ${days} days`} />
-          {topPages.length ? <div className="space-y-3">{topPages.map(item => <div key={item.page}><div className="flex items-center justify-between gap-3 text-xs"><span className="truncate font-medium" title={item.page}>{item.page}</span><span className="shrink-0 text-gray-500">{numberFormat(item.views)} views · {numberFormat(item.unique_visitors)} unique</span></div><div className="mt-1 h-2 rounded-full bg-gray-100 dark:bg-gray-800"><div className="h-full rounded-full bg-blue-500" style={{ width: `${Math.max(2, (Number(item.views) / maxPageViews) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
+          {topPages.length ? <div className="space-y-3">{topPages.map(item => <div key={item.page}><div className="flex items-center justify-between gap-3 text-xs"><span className="truncate font-medium" title={item.page}>{item.page}</span><span className="shrink-0 text-content-subtle">{numberFormat(item.views)} views · {numberFormat(item.unique_visitors)} unique</span></div><div className="mt-1 h-2 rounded-full bg-surface-muted"><div className="h-full rounded-full bg-info" style={{ width: `${Math.max(2, (Number(item.views) / maxPageViews) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
         </Card>
 
         <Card>
           <SectionTitle icon={Activity} title="Top events" subtitle={`Most frequent telemetry events in the last ${days} days`} />
-          {topEvents.length ? <div className="space-y-3">{topEvents.map(item => <div key={item.event_name} className="flex items-center gap-3"><span className="min-w-0 flex-1 truncate text-xs font-medium">{item.event_name}</span><span className="rounded-full bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">{item.category || 'Other'}</span><div className="w-24"><div className="h-2 rounded-full bg-gray-100 dark:bg-gray-800"><div className="h-full rounded-full bg-violet-500" style={{ width: `${Math.max(4, (Number(item.count) / maxEventCount) * 100)}%` }} /></div></div><strong className="w-12 text-right text-xs">{numberFormat(item.count)}</strong></div>)}</div> : <EmptyState />}
+          {topEvents.length ? <div className="space-y-3">{topEvents.map(item => <div key={item.event_name} className="flex items-center gap-3"><span className="min-w-0 flex-1 truncate text-xs font-medium">{item.event_name}</span><span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold text-content-muted">{item.category || 'Other'}</span><div className="w-24"><div className="h-2 rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(4, (Number(item.count) / maxEventCount) * 100)}%` }} /></div></div><strong className="w-12 text-right text-xs">{numberFormat(item.count)}</strong></div>)}</div> : <EmptyState />}
         </Card>
       </div>
 
       <Card>
         <SectionTitle icon={MapPin} title="UTM performance" subtitle={`Campaign sessions and conversion in the last ${days} days`} />
-        {utmPerformance.length ? <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-xs"><thead className="border-b border-gray-100 text-[10px] uppercase tracking-wider text-gray-500 dark:border-gray-800"><tr><th className="pb-3">Source</th><th className="pb-3">Medium</th><th className="pb-3">Campaign</th><th className="pb-3 text-right">Sessions</th><th className="pb-3 text-right">Conversions</th><th className="pb-3 text-right">Avg. duration</th></tr></thead><tbody className="divide-y divide-gray-100 dark:divide-gray-800">{utmPerformance.map((item, index) => <tr key={`${item.utm_source}-${item.utm_medium}-${item.utm_campaign}-${index}`}><td className="py-3 font-semibold">{item.utm_source || '—'}</td><td className="py-3">{item.utm_medium || '—'}</td><td className="py-3">{item.utm_campaign || '—'}</td><td className="py-3 text-right">{numberFormat(item.session_count)}</td><td className="py-3 text-right font-semibold text-emerald-600">{numberFormat(item.conversion_count)}</td><td className="py-3 text-right">{durationFormat(item.avg_duration_seconds)}</td></tr>)}</tbody></table></div> : <EmptyState />}
+        {utmPerformance.length ? <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-xs"><thead className="border-b border-border text-[10px] uppercase tracking-wider text-content-subtle"><tr><th className="pb-3">Source</th><th className="pb-3">Medium</th><th className="pb-3">Campaign</th><th className="pb-3 text-right">Sessions</th><th className="pb-3 text-right">Conversions</th><th className="pb-3 text-right">Avg. duration</th></tr></thead><tbody className="divide-y divide-border">{utmPerformance.map((item, index) => <tr key={`${item.utm_source}-${item.utm_medium}-${item.utm_campaign}-${index}`}><td className="py-3 font-semibold">{item.utm_source || '—'}</td><td className="py-3">{item.utm_medium || '—'}</td><td className="py-3">{item.utm_campaign || '—'}</td><td className="py-3 text-right">{numberFormat(item.session_count)}</td><td className="py-3 text-right font-semibold text-success">{numberFormat(item.conversion_count)}</td><td className="py-3 text-right">{durationFormat(item.avg_duration_seconds)}</td></tr>)}</tbody></table></div> : <EmptyState />}
       </Card>
 
       <Card>
@@ -403,14 +416,14 @@ const Analytics = () => {
             ['Projected profit', moneyFormat(businessDashboard?.future_business?.projected_profit)],
             ['Confirmed bookings', businessDashboard?.pipeline?.confirmed_bookings_count],
             ['Pipeline conversion', `${Number(businessDashboard?.pipeline?.conversion_rate || 0).toFixed(1)}%`],
-          ].map(([label, value]) => <div key={label} className="rounded-xl bg-gray-50 p-3 dark:bg-gray-800/60"><p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">{label}</p><p className="mt-1 text-lg font-bold">{value ?? '—'}</p></div>)}
+          ].map(([label, value]) => <div key={label} className="rounded-xl bg-surface-muted p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-content-subtle">{label}</p><p className="mt-1 text-lg font-bold">{value ?? '—'}</p></div>)}
         </div>
       </Card>
 
       <Card>
-        <SectionTitle icon={Activity} title="Live visitors" subtitle="Select a visitor to expand their activity" action={<div className="flex items-center gap-3 text-[11px] font-semibold"><span className="text-blue-700 dark:text-blue-300">{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type === 'customer' || visitor.customer_id).length)} customers</span><span className="text-gray-500">{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type !== 'customer' && !visitor.customer_id).length)} visitors</span></div>} />
-        {livePresenceError && <p className="mb-3 text-xs text-amber-700 dark:text-amber-300">{livePresenceError}</p>}
-        {liveVisitors.length ? <div className="divide-y divide-gray-100 dark:divide-gray-800">
+        <SectionTitle icon={Activity} title="Live visitors" subtitle="Select a visitor to expand their activity" action={<div className="flex items-center gap-3 text-[11px] font-semibold"><span className="text-info">{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type === 'customer' || visitor.customer_id).length)} customers</span><span className="text-content-subtle">{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type !== 'customer' && !visitor.customer_id).length)} visitors</span></div>} />
+        {livePresenceError && <p className="mb-3 text-xs text-warning">{livePresenceError}</p>}
+        {liveVisitors.length ? <div className="divide-y divide-border">
           {liveVisitors.map(visitor => {
             const isCustomer = visitor.visitor_type === 'customer' || Boolean(visitor.customer_id);
             const displayName = isCustomer ? visitor.customer_name || 'Customer' : visitor.visitor_code || 'Anonymous visitor';
@@ -423,25 +436,25 @@ const Analytics = () => {
                 onClick={() => setExpandedLiveVisitors(current => isExpanded
                   ? current.filter(id => id !== visitor.visitor_id)
                   : [...current, visitor.visitor_id])}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface-muted"
               >
                 <ProfileAvatar src={visitor.customer_profile_pic} name={displayName} isCustomer={isCustomer} />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className="truncate text-sm font-semibold">{displayName}</span>
-                    <span className={`text-[10px] font-semibold uppercase ${isCustomer ? 'text-blue-600 dark:text-blue-300' : 'text-emerald-700 dark:text-emerald-300'}`}>{isCustomer ? 'Customer' : 'Visitor'}</span>
+                    <span className={`text-[10px] font-semibold uppercase ${isCustomer ? 'text-info' : 'text-success'}`}>{isCustomer ? 'Customer' : 'Visitor'}</span>
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-gray-500">{visitor.page || visitor.current_url || 'Page not reported'} · {[visitor.city, visitor.country].filter(Boolean).join(', ') || visitor.device || 'Location unknown'}</span>
+                  <span className="mt-0.5 block truncate text-xs text-content-subtle">{visitor.page || visitor.current_url || 'Page not reported'} · {[visitor.city, visitor.country].filter(Boolean).join(', ') || visitor.device || 'Location unknown'}</span>
                 </span>
-                <span className="hidden shrink-0 text-xs text-gray-500 sm:block">{String(visitor.activity || 'Browsing').replaceAll('_', ' ')} · {dateFormat(visitor.last_activity)}</span>
-                <span className="shrink-0 text-[10px] text-gray-500">{activities.length} events</span>
-                <ChevronDown className={`h-4 w-4 shrink-0 text-gray-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                <span className="hidden shrink-0 text-xs text-content-subtle sm:block">{String(visitor.activity || 'Browsing').replaceAll('_', ' ')} · {dateFormat(visitor.last_activity)}</span>
+                <span className="shrink-0 text-[10px] text-content-subtle">{activities.length} events</span>
+                <ChevronDown className={`h-4 w-4 shrink-0 text-content-subtle transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
               </button>
-              {isExpanded && <div className="ml-[3.25rem] mr-2 mt-2 border-l border-gray-200 py-1 pl-4 dark:border-gray-700">
+              {isExpanded && <div className="ml-[3.25rem] mr-2 mt-2 border-l border-border py-1 pl-4">
                 {activities.length ? <div className="space-y-3">{activities.map(item => <div key={item.id} className="flex items-start justify-between gap-3 text-xs">
-                  <div className="min-w-0"><p className="font-medium">{item.label}</p><p className="mt-0.5 truncate text-gray-500">{visitor.page || visitor.current_url || ''}</p></div>
-                  <time className="shrink-0 text-[10px] text-gray-400">{dateFormat(item.occurredAt)}</time>
-                </div>)}</div> : <p className="text-xs text-gray-500">No activity events received yet.</p>}
+                  <div className="min-w-0"><p className="font-medium">{item.label}</p><p className="mt-0.5 truncate text-content-subtle">{visitor.page || visitor.current_url || ''}</p></div>
+                  <time className="shrink-0 text-[10px] text-content-subtle">{dateFormat(item.occurredAt)}</time>
+                </div>)}</div> : <p className="text-xs text-content-subtle">No activity events received yet.</p>}
               </div>}
             </div>;
           })}
@@ -449,13 +462,13 @@ const Analytics = () => {
       </Card>
 
       <Card>
-        <SectionTitle icon={Users} title="Tracked visitors" subtitle="Customer and visitor profiles, including offline visitors" action={<div className="flex items-center gap-2 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Realtime enabled</div>} />
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" /><input value={visitorSearchInput} onChange={event => setVisitorSearchInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { setVisitorPage(1); setVisitorSearch(visitorSearchInput); } }} placeholder="Search customer, fingerprint, IP, city, country..." className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-400 dark:border-gray-700 dark:bg-gray-900" /></div><button type="button" onClick={() => { setVisitorPage(1); setVisitorSearch(visitorSearchInput); }} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Search</button></div>
-        {visitorsLoading ? <div className="flex justify-center p-10"><RefreshCw className="h-5 w-5 animate-spin text-indigo-500" /></div> : visitors.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="border-b border-gray-100 text-[10px] uppercase tracking-wider text-gray-500 dark:border-gray-800"><tr><th className="pb-3">Profile</th><th className="pb-3">Location</th><th className="pb-3">Device</th><th className="pb-3">Last seen</th><th className="pb-3 text-right">Action</th></tr></thead><tbody className="divide-y divide-gray-100 dark:divide-gray-800">{visitors.map(visitor => <TrackedVisitorRow key={visitor.id} visitor={visitor} onViewDetails={openVisitor} isOnline={liveVisitors.some(active => active.visitor_id === visitor.id)} />)}</tbody></table></div> : <EmptyState message="No visitors match this search." />}
-        <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4 text-xs dark:border-gray-800"><span className="text-gray-500">{numberFormat(visitorPagination.total_items)} total visitors</span><div className="flex items-center gap-2"><button type="button" disabled={!visitorPagination.has_previous} onClick={() => setVisitorPage(page => Math.max(1, page - 1))} className="rounded-lg border border-gray-200 p-1.5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700"><ChevronLeft className="h-4 w-4" /></button><span>Page {visitorPage} of {pageTotal}</span><button type="button" disabled={!visitorPagination.has_next} onClick={() => setVisitorPage(page => page + 1)} className="rounded-lg border border-gray-200 p-1.5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700"><ChevronRight className="h-4 w-4" /></button></div></div>
+        <SectionTitle icon={Users} title="Tracked visitors" subtitle="Customer and visitor profiles, including offline visitors" action={<div className="flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-[10px] font-semibold text-success"><span className="h-1.5 w-1.5 rounded-full bg-success" />Realtime enabled</div>} />
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" /><input value={visitorSearchInput} onChange={event => setVisitorSearchInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { setVisitorPage(1); setVisitorSearch(visitorSearchInput); } }} placeholder="Search customer, fingerprint, IP, city, country..." className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm outline-none focus:border-primary" /></div><button type="button" onClick={() => { setVisitorPage(1); setVisitorSearch(visitorSearchInput); }} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-inverse hover:bg-primary-hover">Search</button></div>
+        {visitorsLoading ? <div className="flex justify-center p-10"><RefreshCw className="h-5 w-5 animate-spin text-primary" /></div> : visitors.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="border-b border-border text-[10px] uppercase tracking-wider text-content-subtle"><tr><th className="pb-3">Profile</th><th className="pb-3">Location</th><th className="pb-3">Device</th><th className="pb-3">Last seen</th><th className="pb-3 text-right">Action</th></tr></thead><tbody className="divide-y divide-border">{visitors.map(visitor => <TrackedVisitorRow key={visitor.id} visitor={visitor} onViewDetails={openVisitor} isOnline={liveVisitors.some(active => active.visitor_id === visitor.id)} />)}</tbody></table></div> : <EmptyState message="No visitors match this search." />}
+        <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-xs"><span className="text-content-subtle">{numberFormat(visitorPagination.total_items)} total visitors</span><div className="flex items-center gap-2"><button type="button" disabled={!visitorPagination.has_previous} onClick={() => setVisitorPage(page => Math.max(1, page - 1))} className="rounded-lg border border-border p-1.5 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button><span>Page {visitorPage} of {pageTotal}</span><button type="button" disabled={!visitorPagination.has_next} onClick={() => setVisitorPage(page => page + 1)} className="rounded-lg border border-border p-1.5 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button></div></div>
       </Card>
 
-      {selectedVisitor && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedVisitor(null); }}><div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-gray-900"><div className="mb-5 flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-indigo-500">Visitor profile</p><h2 className="mt-1 text-xl font-bold">{selectedVisitor.visitor?.visitor_code || 'Visitor'}</h2><p className="mt-1 text-xs text-gray-500">{selectedVisitor.visitor?.fingerprint || 'No fingerprint'}</p></div><button type="button" onClick={() => setSelectedVisitor(null)} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><X className="h-5 w-5" /></button></div>{detailsLoading ? <div className="flex justify-center p-10"><RefreshCw className="h-5 w-5 animate-spin" /></div> : <div className="grid gap-5 lg:grid-cols-2"><div><h3 className="mb-3 font-semibold">Sessions ({numberFormat(selectedVisitor.total_sessions)})</h3><div className="space-y-2">{(selectedVisitor.sessions || []).map(session => <div key={session.id} className="rounded-xl bg-gray-50 p-3 text-xs dark:bg-gray-800/60"><div className="flex justify-between gap-3"><span className="font-semibold">{session.landing_page || 'Unknown landing page'}</span><span className="text-gray-500">{durationFormat(session.duration_seconds)}</span></div><p className="mt-1 text-gray-500">{numberFormat(session.page_views)} page views · {dateFormat(session.started_at)}</p><p className="mt-1 text-gray-500">{session.utm_source || session.utm_medium || session.utm_campaign ? [session.utm_source, session.utm_medium, session.utm_campaign].filter(Boolean).join(' / ') : 'No campaign data'}</p></div>)}{!selectedVisitor.sessions?.length && <EmptyState message="No sessions recorded." />}</div></div><div><h3 className="mb-3 font-semibold">Recent events ({numberFormat(selectedVisitor.total_events)})</h3><div className="space-y-2">{(selectedVisitor.recent_events || []).map(event => <div key={event.id} className="flex gap-3 rounded-xl bg-gray-50 p-3 text-xs dark:bg-gray-800/60"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" /><div><p className="font-semibold">{event.event_name}</p><p className="mt-1 text-gray-500">{event.page || 'Unknown page'} · {dateFormat(event.created_at)}</p></div></div>)}{!selectedVisitor.recent_events?.length && <EmptyState message="No events recorded." />}</div></div></div>}</div></div>}
+      {selectedVisitor && <div className="admin-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedVisitor(null); }}><div className="admin-modal-panel max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border-strong/70 bg-surface p-5"><div className="mb-5 flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-primary">Visitor profile</p><h2 className="mt-1 text-xl font-bold">{selectedVisitor.visitor?.visitor_code || 'Visitor'}</h2><p className="mt-1 text-xs text-content-subtle">{selectedVisitor.visitor?.fingerprint || 'No fingerprint'}</p></div><button type="button" onClick={() => setSelectedVisitor(null)} className="rounded-lg p-2 text-content-subtle hover:bg-surface-muted"><X className="h-5 w-5" /></button></div>{detailsLoading ? <div className="flex justify-center p-10"><RefreshCw className="h-5 w-5 animate-spin" /></div> : <div className="grid gap-5 lg:grid-cols-2"><div><h3 className="mb-3 font-semibold">Sessions ({numberFormat(selectedVisitor.total_sessions)})</h3><div className="space-y-2">{(selectedVisitor.sessions || []).map(session => <div key={session.id} className="rounded-xl bg-surface-muted p-3 text-xs"><div className="flex justify-between gap-3"><span className="font-semibold">{session.landing_page || 'Unknown landing page'}</span><span className="text-content-subtle">{durationFormat(session.duration_seconds)}</span></div><p className="mt-1 text-content-subtle">{numberFormat(session.page_views)} page views · {dateFormat(session.started_at)}</p><p className="mt-1 text-content-subtle">{session.utm_source || session.utm_medium || session.utm_campaign ? [session.utm_source, session.utm_medium, session.utm_campaign].filter(Boolean).join(' / ') : 'No campaign data'}</p></div>)}{!selectedVisitor.sessions?.length && <EmptyState message="No sessions recorded." />}</div></div><div><h3 className="mb-3 font-semibold">Recent events ({numberFormat(selectedVisitor.total_events)})</h3><div className="space-y-2">{(selectedVisitor.recent_events || []).map(event => <div key={event.id} className="flex gap-3 rounded-xl bg-surface-muted p-3 text-xs"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">{event.event_name}</p><p className="mt-1 text-content-subtle">{event.page || 'Unknown page'} · {dateFormat(event.created_at)}</p></div></div>)}{!selectedVisitor.recent_events?.length && <EmptyState message="No events recorded." />}</div></div></div>}</div></div>}
     </div>
   );
 };

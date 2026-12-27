@@ -24,7 +24,7 @@ import { apiCall, handleApiError } from '../utils/apiCall';
 import { downloadPdfResponse } from '../utils/downloadPdf';
 import { useEnums } from '../context/EnumsContext';
 
-const inputClass = 'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-500/10 read-only:cursor-not-allowed dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-200 dark:focus:bg-gray-800';
+const inputClass = 'w-full rounded-xl border border-border bg-surface-muted/70 px-3.5 py-3 text-sm text-content outline-none transition placeholder:text-content-subtle focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10 read-only:cursor-not-allowed';
 const pricingFields = ['subtotal', 'discount_amount', 'tax_amount', 'total_amount'];
 const noteFields = ['terms_and_conditions', 'important_notes', 'inclusion', 'exclusion'];
 const versionSteps = ['Trip details', 'Components', 'Pricing & notes'];
@@ -38,9 +38,9 @@ const formatDate = (value) => {
 };
 const formatAmount = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 const DetailTile = ({ label, value }) => (
-  <div className="min-w-0 rounded-xl bg-slate-50 p-3 dark:bg-gray-900/50">
-    <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">{label}</dt>
-    <dd className="mt-1 break-words text-sm font-medium text-slate-800 dark:text-gray-200">
+  <div className="min-w-0 rounded-xl bg-surface-muted p-3">
+    <dt className="text-[10px] font-semibold uppercase tracking-wide text-content-subtle">{label}</dt>
+    <dd className="mt-1 break-words text-sm font-medium text-content">
       {value === undefined || value === null || value === '' ? 'Not provided' : value}
     </dd>
   </div>
@@ -101,7 +101,7 @@ const getQuotationSummaryFields = (quotation) => [
     field: 'customer',
     label: 'Customer',
     value: quotation?.customer?.name
-      ? `${quotation.customer.name}${quotation.customer.mobile ? ` · ${quotation.customer.mobile}` : ''}${quotation.customer.email ? ` · ${quotation.customer.email}` : ''}`
+      ? `${quotation.customer.name}${quotation.customer.mobile ?` · ${quotation.customer.mobile}` : ''}${quotation.customer.email ? `· ${quotation.customer.email}` : ''}`
       : 'Not provided',
   },
   { field: 'enquiry_code', label: 'Enquiry', value: quotation?.enquiry_code || (quotation?.enquiry_id ? 'Linked enquiry' : 'Not linked') },
@@ -229,10 +229,10 @@ const QuotationDetails = () => {
       ]);
       const payloads = await Promise.all(responses.map((response) => response.json().catch(() => ({}))));
       const [packagesPayload, destinationsPayload, hotelsPayload, vehiclesPayload] = payloads;
-      if (responses[0].ok) setPackageOptions((packagesPayload?.data || []).map((item) => ({ value: item.id, label: `${item.name || item.title || 'Unnamed package'}${item.code ? ` - ${item.code}` : ''}` })));
+      if (responses[0].ok) setPackageOptions((packagesPayload?.data || []).map((item) => ({ value: item.id, label: `${item.name || item.title || 'Unnamed package'}${item.code ? `- ${item.code}` : ''}` })));
       if (responses[1].ok) setDestinationOptions((destinationsPayload?.data || []).map((item) => ({ value: item.id, label: item.name || item.title || 'Unnamed destination' })));
-      if (responses[2].ok) setHotelOptions((hotelsPayload?.data || []).map((item) => ({ value: item.id, label: `${item.name || 'Unnamed hotel'}${item.category ? ` - ${item.category}` : ''}`, raw: item })));
-      if (responses[3].ok) setVehicleOptions((vehiclesPayload?.data || []).map((item) => ({ value: item.id, label: `${item.name || 'Unnamed vehicle'}${item.vehicle_type ? ` - ${item.vehicle_type}` : ''}`, raw: item })));
+      if (responses[2].ok) setHotelOptions((hotelsPayload?.data || []).map((item) => ({ value: item.id, label: `${item.name || 'Unnamed hotel'}${item.category ? `- ${item.category}` : ''}`, raw: item })));
+      if (responses[3].ok) setVehicleOptions((vehiclesPayload?.data || []).map((item) => ({ value: item.id, label: `${item.name || 'Unnamed vehicle'}${item.vehicle_type ? `- ${item.vehicle_type}` : ''}`, raw: item })));
     } catch (error) {
       handleApiError(error, 'Unable to load quotation options');
     } finally { setReferencesLoading(false); }
@@ -246,7 +246,7 @@ const QuotationDetails = () => {
     try {
       const response = await apiCall(`/api/v1/admin/tour-packages/${encodeURIComponent(packageId)}/variants?page=1&page_size=100`, 'GET');
       const payload = await response.json().catch(() => ({}));
-      setVariantOptions(response.ok ? (payload?.data || []).map((item) => ({ value: item.id, label: `${item.name || 'Unnamed variant'}${item.season_name ? ` - ${item.season_name}` : ''}`, raw: item })) : []);
+      setVariantOptions(response.ok ? (payload?.data || []).map((item) => ({ value: item.id, label: `${item.name || 'Unnamed variant'}${item.season_name ? `- ${item.season_name}` : ''}`, raw: item })) : []);
     } catch { setVariantOptions([]); } finally { setVariantsLoading(false); }
   }, []);
 
@@ -453,7 +453,7 @@ const QuotationDetails = () => {
     setIsSendOpen(true);
   };
 
-  const renderNestedEditor = (field, label) => <section className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-gray-700"><div className="flex items-center justify-between"><h3 className="font-semibold text-slate-900 dark:text-slate-100">{label}</h3><button type="button" onClick={() => addNested(field)} className="text-sm font-semibold text-cyan-700">Add row</button></div>{(editForm[field] || []).map((item, index) => <div key={`${field}-${index}`} className="grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-2 dark:bg-gray-900/50">{Object.keys(item).filter((key) => !['id', 'quotation_id', 'trip_item_id', 'created_at', 'updated_at'].includes(key)).map((key) => <div key={key}><label className="mb-1 block text-xs font-medium capitalize text-gray-600 dark:text-gray-300">{prettyLabel(key)}</label>{key === 'item_type' ? <SelectField options={quotationItemTypeOptions} value={quotationItemTypeOptions.find((option) => option.value === item[key]) || null} onChange={(option) => updateNested(field, index, key, option?.value || 'other')} isSearchable={false} menuPlacement="auto" /> : nestedDateFields.has(key) ? <CustomDatePicker value={item[key] ?? ''} includeTime={key !== 'date'} onChange={(value) => updateNested(field, index, key, value)} /> : <input type="text" inputMode={numericFields.has(key) ? 'decimal' : undefined} readOnly={field === 'items' && key === 'total_price'} value={item[key] ?? ''} onChange={(event) => updateNested(field, index, key, numericFields.has(key) ? numericValue(event.target.value) : event.target.value)} className={`${inputClass} ${field === 'items' && key === 'total_price' ? 'bg-slate-100 font-semibold dark:bg-gray-800' : ''}`} />}</div>)}<button type="button" onClick={() => removeNested(field, index)} className="justify-self-start text-sm text-rose-600">Remove</button></div>)}</section>;
+  const renderNestedEditor = (field, label) => <section className="space-y-3 rounded-2xl border border-border p-4"><div className="flex items-center justify-between"><h3 className="font-semibold text-content">{label}</h3><button type="button" onClick={() => addNested(field)} className="text-sm font-semibold text-primary">Add row</button></div>{(editForm[field] || []).map((item, index) => <div key={`${field}-${index}`} className="grid gap-3 rounded-xl bg-surface-muted p-3 md:grid-cols-2">{Object.keys(item).filter((key) => !['id', 'quotation_id', 'trip_item_id', 'created_at', 'updated_at'].includes(key)).map((key) => <div key={key}><label className="mb-1 block text-xs font-medium capitalize text-content-muted">{prettyLabel(key)}</label>{key === 'item_type' ? <SelectField options={quotationItemTypeOptions} value={quotationItemTypeOptions.find((option) => option.value === item[key]) || null} onChange={(option) => updateNested(field, index, key, option?.value || 'other')} isSearchable={false} menuPlacement="auto" /> : nestedDateFields.has(key) ? <CustomDatePicker value={item[key] ?? ''} includeTime={key !== 'date'} onChange={(value) => updateNested(field, index, key, value)} /> : <input type="text" inputMode={numericFields.has(key) ? 'decimal' : undefined} readOnly={field === 'items' && key === 'total_price'} value={item[key] ?? ''} onChange={(event) => updateNested(field, index, key, numericFields.has(key) ? numericValue(event.target.value) : event.target.value)} className={`${inputClass} ${field === 'items' && key === 'total_price' ? 'bg-surface-muted font-semibold' : ''}`} />}</div>)}<button type="button" onClick={() => removeNested(field, index)} className="justify-self-start text-sm text-danger">Remove</button></div>)}</section>;
 
   const renderReferenceNestedEditor = (field, label) => {
     const isHotel = field === 'hotels';
@@ -461,17 +461,17 @@ const QuotationDetails = () => {
     const idKey = isHotel ? 'hotel_id' : 'vehicle_id';
     const nameKey = isHotel ? 'hotel_name' : 'vehicle_name';
     const dateKeys = isHotel ? ['check_in', 'check_out'] : ['start_date', 'end_date'];
-    return <section className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-gray-700"><div className="flex items-center justify-between"><h3 className="font-semibold text-slate-900 dark:text-slate-100">{label}</h3><button type="button" onClick={() => addNested(field)} className="text-sm font-semibold text-cyan-700">Add row</button></div>{(editForm[field] || []).map((item, index) => <div key={`${field}-${index}`} className="grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-2 dark:bg-gray-900/50"><div><label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{isHotel ? 'Hotel reference' : 'Vehicle reference'}</label><SelectField options={options} isLoading={referencesLoading} isSearchable value={options.find((option) => option.value === item[idKey]) || null} onChange={(option) => { updateNested(field, index, idKey, option?.value || ''); updateNested(field, index, nameKey, option?.raw?.name || option?.label?.split(' - ')[0] || ''); }} placeholder={`Select ${isHotel ? 'hotel' : 'vehicle'} or enter a name below`} isClearable menuPlacement="auto" /></div><div><label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{isHotel ? 'Hotel name' : 'Vehicle name'} <span className="text-rose-500">*</span></label><input type="text" value={item[nameKey] || ''} onChange={(event) => updateNested(field, index, nameKey, event.target.value)} className={inputClass} /></div>{!isHotel && <div><label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">Vehicle type</label><SelectField options={vehicleTypeOptions} value={vehicleTypeOptions.find((option) => option.value === item.vehicle_type) || null} onChange={(option) => updateNested(field, index, 'vehicle_type', option?.value || '')} isSearchable={false} menuPlacement="auto" /></div>}{dateKeys.map((key) => <div key={key}><label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{prettyLabel(key)}</label><CustomDatePicker value={item[key] || ''} includeTime onChange={(value) => updateNested(field, index, key, value)} /></div>)}{(isHotel ? [['nights', 'Nights'], ['room_count', 'Rooms'], ['room_type', 'Room type']] : [['rental_minutes', 'Rental minutes'], ['quantity', 'Quantity']]).map(([key, fieldLabel]) => <div key={key}><label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{fieldLabel}</label>{key === 'room_type' ? <SelectField options={roomTypeOptions} value={roomTypeOptions.find((option) => option.value === item[key]) || null} onChange={(option) => updateNested(field, index, key, option?.value || '')} isSearchable={false} menuPlacement="auto" /> : <input type="text" inputMode={numericFields.has(key) ? 'decimal' : undefined} value={item[key] ?? ''} onChange={(event) => updateNested(field, index, key, numericFields.has(key) ? numericValue(event.target.value) : event.target.value)} className={inputClass} />}</div>)}<button type="button" onClick={() => removeNested(field, index)} className="justify-self-start text-sm text-rose-600">Remove</button></div>)}</section>;
+    return <section className="space-y-3 rounded-2xl border border-border p-4"><div className="flex items-center justify-between"><h3 className="font-semibold text-content">{label}</h3><button type="button" onClick={() => addNested(field)} className="text-sm font-semibold text-primary">Add row</button></div>{(editForm[field] || []).map((item, index) => <div key={`${field}-${index}`} className="grid gap-3 rounded-xl bg-surface-muted p-3 md:grid-cols-2"><div><label className="mb-1 block text-xs font-medium text-content-muted">{isHotel ? 'Hotel reference' : 'Vehicle reference'}</label><SelectField options={options} isLoading={referencesLoading} isSearchable value={options.find((option) => option.value === item[idKey]) || null} onChange={(option) => { updateNested(field, index, idKey, option?.value || ''); updateNested(field, index, nameKey, option?.raw?.name || option?.label?.split('-')[0] || ''); }} placeholder={`Select ${isHotel ? 'hotel' : 'vehicle'} or enter a name below`} isClearable menuPlacement="auto" /></div><div><label className="mb-1 block text-xs font-medium text-content-muted">{isHotel ? 'Hotel name' : 'Vehicle name'} <span className="text-danger">*</span></label><input type="text" value={item[nameKey] || ''} onChange={(event) => updateNested(field, index, nameKey, event.target.value)} className={inputClass} /></div>{!isHotel && <div><label className="mb-1 block text-xs font-medium text-content-muted">Vehicle type</label><SelectField options={vehicleTypeOptions} value={vehicleTypeOptions.find((option) => option.value === item.vehicle_type) || null} onChange={(option) => updateNested(field, index, 'vehicle_type', option?.value || '')} isSearchable={false} menuPlacement="auto" /></div>}{dateKeys.map((key) => <div key={key}><label className="mb-1 block text-xs font-medium text-content-muted">{prettyLabel(key)}</label><CustomDatePicker value={item[key] || ''} includeTime onChange={(value) => updateNested(field, index, key, value)} /></div>)}{(isHotel ? [['nights', 'Nights'], ['room_count', 'Rooms'], ['room_type', 'Room type']] : [['rental_minutes', 'Rental minutes'], ['quantity', 'Quantity']]).map(([key, fieldLabel]) => <div key={key}><label className="mb-1 block text-xs font-medium text-content-muted">{fieldLabel}</label>{key === 'room_type' ? <SelectField options={roomTypeOptions} value={roomTypeOptions.find((option) => option.value === item[key]) || null} onChange={(option) => updateNested(field, index, key, option?.value || '')} isSearchable={false} menuPlacement="auto" /> : <input type="text" inputMode={numericFields.has(key) ? 'decimal' : undefined} value={item[key] ?? ''} onChange={(event) => updateNested(field, index, key, numericFields.has(key) ? numericValue(event.target.value) : event.target.value)} className={inputClass} />}</div>)}<button type="button" onClick={() => removeNested(field, index)} className="justify-self-start text-sm text-danger">Remove</button></div>)}</section>;
   };
 
-  const renderReferenceStep = () => <div className="space-y-5"><div className="grid gap-5 md:grid-cols-2"><div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">Customer</label><input value={editForm.customer?.name || editForm.customer_name || 'Unknown customer'} readOnly className={`${inputClass} cursor-not-allowed bg-slate-100 dark:bg-gray-800`} /></div>{renderVersionField('enquiry_id')}{renderVersionField('tour_name')}{renderVersionField('travel_date')}{renderVersionField('return_date')}{renderVersionField('valid_until')}</div><div className="grid gap-3 sm:grid-cols-2"><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'DESTINATION' ? 'border-cyan-500 bg-cyan-50 text-cyan-700' : 'border-gray-200 dark:border-gray-700'}`}><input type="radio" name="version-trip-type" checked={tripSelectionType === 'DESTINATION'} onChange={() => { setTripSelectionType('DESTINATION'); setEditForm((current) => ({ ...current, destination_id: current.destination_id, package_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By destination</label><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'PACKAGE' ? 'border-cyan-500 bg-cyan-50 text-cyan-700' : 'border-gray-200 dark:border-gray-700'}`}><input type="radio" name="version-trip-type" checked={tripSelectionType === 'PACKAGE'} onChange={() => { setTripSelectionType('PACKAGE'); setEditForm((current) => ({ ...current, destination_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By package</label></div><div className="grid gap-5 md:grid-cols-2">{tripSelectionType === 'PACKAGE' ? <><div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Package</label><SelectField options={packageOptions} isLoading={referencesLoading} isSearchable value={packageOptions.find((option) => option.value === editForm.package_id) || null} onChange={(option) => setEditForm((current) => ({ ...current, package_id: option?.value || '', variant_id: '', itinerary: [] }))} isClearable placeholder="Search package" /></div><div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Variant</label><SelectField options={variantOptions} isLoading={variantsLoading} isDisabled={!editForm.package_id} isSearchable value={variantOptions.find((option) => option.value === editForm.variant_id) || null} onChange={(option) => { updateEdit('variant_id', option?.value || ''); loadVariantItinerary(option?.value || ''); }} isClearable placeholder="Search variant" /></div></> : <div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Destination</label><SelectField options={destinationOptions} isLoading={referencesLoading} isSearchable value={destinationOptions.find((option) => option.value === editForm.destination_id) || null} onChange={(option) => setEditForm((current) => ({ ...current, destination_id: option?.value || '', package_id: '', variant_id: '', itinerary: [] }))} isClearable placeholder="Search destination" /></div>}</div></div>;
+  const renderReferenceStep = () => <div className="space-y-5"><div className="grid gap-5 md:grid-cols-2"><div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">Customer</label><input value={editForm.customer?.name || editForm.customer_name || 'Unknown customer'} readOnly className={`${inputClass} cursor-not-allowed bg-surface-muted`} /></div>{renderVersionField('enquiry_id')}{renderVersionField('tour_name')}{renderVersionField('travel_date')}{renderVersionField('return_date')}{renderVersionField('valid_until')}</div><div className="grid gap-3 sm:grid-cols-2"><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'DESTINATION' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}><input type="radio" name="version-trip-type" checked={tripSelectionType === 'DESTINATION'} onChange={() => { setTripSelectionType('DESTINATION'); setEditForm((current) => ({ ...current, destination_id: current.destination_id, package_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By destination</label><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'PACKAGE' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}><input type="radio" name="version-trip-type" checked={tripSelectionType === 'PACKAGE'} onChange={() => { setTripSelectionType('PACKAGE'); setEditForm((current) => ({ ...current, destination_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By package</label></div><div className="grid gap-5 md:grid-cols-2">{tripSelectionType === 'PACKAGE' ? <><div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">Package</label><SelectField options={packageOptions} isLoading={referencesLoading} isSearchable value={packageOptions.find((option) => option.value === editForm.package_id) || null} onChange={(option) => setEditForm((current) => ({ ...current, package_id: option?.value || '', variant_id: '', itinerary: [] }))} isClearable placeholder="Search package" /></div><div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">Variant</label><SelectField options={variantOptions} isLoading={variantsLoading} isDisabled={!editForm.package_id} isSearchable value={variantOptions.find((option) => option.value === editForm.variant_id) || null} onChange={(option) => { updateEdit('variant_id', option?.value || ''); loadVariantItinerary(option?.value || ''); }} isClearable placeholder="Search variant" /></div></> : <div><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">Destination</label><SelectField options={destinationOptions} isLoading={referencesLoading} isSearchable value={destinationOptions.find((option) => option.value === editForm.destination_id) || null} onChange={(option) => setEditForm((current) => ({ ...current, destination_id: option?.value || '', package_id: '', variant_id: '', itinerary: [] }))} isClearable placeholder="Search destination" /></div>}</div></div>;
 
   const renderVersionField = (field) => {
     if (field === 'enquiry_id') {
       return (
         <div key={field}>
-          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">Enquiry</label>
-          <p className={`${inputClass} text-gray-500`}>
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">Enquiry</label>
+          <p className={`${inputClass} text-content-subtle`}>
             {editForm.enquiry_code || (editForm.enquiry_id ? 'Linked enquiry' : 'Not linked')}
           </p>
         </div>
@@ -479,17 +479,17 @@ const QuotationDetails = () => {
     }
 
     const variantDateLocked = tripSelectionType === 'PACKAGE' && Boolean(editForm.variant_id) && ['travel_date', 'return_date'].includes(field);
-    return <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">{prettyLabel(field)}</label>{variantDateLocked ? <input type="text" readOnly value={editForm[field] ? formatDate(editForm[field]) : 'No date configured for this variant'} className={`${inputClass} cursor-not-allowed opacity-70`} /> : dateFields.has(field) ? <CustomDatePicker value={editForm[field] ?? ''} onChange={(value) => updateEdit(field, value)} /> : <input type="text" inputMode={numericFields.has(field) ? 'decimal' : undefined} value={editForm[field] ?? ''} onChange={(event) => updateEdit(field, numericFields.has(field) ? numericValue(event.target.value) : event.target.value)} className={inputClass} />}</div>;
+    return <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">{prettyLabel(field)}</label>{variantDateLocked ? <input type="text" readOnly value={editForm[field] ? formatDate(editForm[field]) : 'No date configured for this variant'} className={`${inputClass} cursor-not-allowed opacity-70`} /> : dateFields.has(field) ? <CustomDatePicker value={editForm[field] ?? ''} onChange={(value) => updateEdit(field, value)} /> : <input type="text" inputMode={numericFields.has(field) ? 'decimal' : undefined} value={editForm[field] ?? ''} onChange={(event) => updateEdit(field, numericFields.has(field) ? numericValue(event.target.value) : event.target.value)} className={inputClass} />}</div>;
   };
 
   const renderVersionStep = () => {
     if (versionStep === 0) return renderReferenceStep();
-    if (versionStep === 1) return <div className="space-y-5">{renderNestedEditor('items', 'Quotation items')}{renderReferenceNestedEditor('hotels', 'Hotels')}{renderReferenceNestedEditor('vehicles', 'Vehicles')}{renderNestedEditor('itinerary', 'Itinerary')}{itineraryLoading && <p className="text-xs text-gray-500">Loading package itinerary...</p>}</div>;
-    return <div className="space-y-6"><div className="grid gap-5 md:grid-cols-2">{pricingFields.map((field) => <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">{prettyLabel(field)}</label><input type="text" inputMode="decimal" value={editForm[field] ?? '0'} onChange={(event) => updatePricing(field, numericValue(event.target.value))} className={inputClass} /></div>)}</div><div className="grid gap-5 md:grid-cols-2">{noteFields.map((field) => <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400">{prettyLabel(field)}</label><textarea value={editForm[field] ?? ''} onChange={(event) => updateEdit(field, event.target.value)} className={`${inputClass} min-h-[120px]`} /></div>)}</div></div>;
+    if (versionStep === 1) return <div className="space-y-5">{renderNestedEditor('items', 'Quotation items')}{renderReferenceNestedEditor('hotels', 'Hotels')}{renderReferenceNestedEditor('vehicles', 'Vehicles')}{renderNestedEditor('itinerary', 'Itinerary')}{itineraryLoading && <p className="text-xs text-content-subtle">Loading package itinerary...</p>}</div>;
+    return <div className="space-y-6"><div className="grid gap-5 md:grid-cols-2">{pricingFields.map((field) => <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">{prettyLabel(field)}</label><input type="text" inputMode="decimal" value={editForm[field] ?? '0'} onChange={(event) => updatePricing(field, numericValue(event.target.value))} className={inputClass} /></div>)}</div><div className="grid gap-5 md:grid-cols-2">{noteFields.map((field) => <div key={field}><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-subtle">{prettyLabel(field)}</label><textarea value={editForm[field] ?? ''} onChange={(event) => updateEdit(field, event.target.value)} className={`${inputClass} min-h-[120px]`} /></div>)}</div></div>;
   };
 
-  if (loading && !quotation) return <div className="flex min-h-[360px] items-center justify-center text-sm text-gray-500">Loading quotation...</div>;
-  if (!quotation) return <div className="p-8 text-center"><p className="text-gray-500">Quotation not found.</p><button type="button" onClick={() => navigate('/quotations')} className="mt-4 text-sm font-semibold text-cyan-700">Back to quotations</button></div>;
+  if (loading && !quotation) return <div className="flex min-h-[360px] items-center justify-center text-sm text-content-subtle">Loading quotation...</div>;
+  if (!quotation) return <div className="p-8 text-center"><p className="text-content-subtle">Quotation not found.</p><button type="button" onClick={() => navigate('/quotations')} className="mt-4 text-sm font-semibold text-primary">Back to quotations</button></div>;
   if (isEditOpen && editForm) {
     return (
       <ManagementWizardPage
@@ -500,13 +500,13 @@ const QuotationDetails = () => {
         onClose={() => !saving && setIsEditOpen(false)}
         footer={(
           <div className="flex w-full items-center justify-between gap-3">
-            <span className="text-xs text-gray-500">Step {versionStep + 1} of {versionSteps.length}</span>
+            <span className="text-xs text-content-subtle">Step {versionStep + 1} of {versionSteps.length}</span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setIsEditOpen(false)}
                 disabled={saving}
-                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300"
+                className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -515,7 +515,7 @@ const QuotationDetails = () => {
                   type="button"
                   onClick={() => setVersionStep((current) => Math.max(0, current - 1))}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted disabled:opacity-50"
                 >
                   <ArrowLeft className="h-4 w-4" />Back
                 </button>
@@ -525,7 +525,7 @@ const QuotationDetails = () => {
                   type="button"
                   onClick={() => setVersionStep((current) => Math.min(versionSteps.length - 1, current + 1))}
                   disabled={saving}
-                  className="rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 disabled:opacity-50"
+                  className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-inverse shadow-sm transition hover:bg-primary-hover disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -534,7 +534,7 @@ const QuotationDetails = () => {
                   type="submit"
                   form="quotation-edit-form"
                   disabled={saving || !hasEditChanges}
-                  className="rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 disabled:opacity-50"
+                  className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-inverse shadow-sm transition hover:bg-primary-hover disabled:opacity-50"
                 >
                   {saving ? (isCreatingVersion ? 'Creating...' : 'Saving...') : (isCreatingVersion ? 'Create version' : 'Save changes')}
                 </button>
@@ -556,17 +556,9 @@ const QuotationDetails = () => {
                       aria-current={isCurrent ? 'step' : undefined}
                       disabled={index > versionStep}
                       onClick={() => index < versionStep && setVersionStep(index)}
-                      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
-                        isCurrent
-                          ? 'border-cyan-300 bg-cyan-50 text-cyan-700 dark:border-cyan-800 dark:bg-cyan-950/30 dark:text-cyan-300'
-                          : isComplete
-                          ? 'border-emerald-200 text-emerald-700 dark:border-emerald-900/50 dark:text-emerald-300'
-                          : 'border-gray-200 text-gray-400 dark:border-gray-700 dark:text-gray-500'
-                      }`}
+                      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${isCurrent ? 'border border-primary bg-primary-soft text-primary' : isComplete ? 'border border-success text-success' : 'border border-border text-content-subtle'}`}
                     >
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        isCurrent ? 'bg-cyan-600 text-white' : isComplete ? 'bg-emerald-100 dark:bg-emerald-900/40' : 'bg-gray-100 dark:bg-gray-800'
-                      }`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isCurrent ? 'bg-primary text-inverse' : isComplete ? 'bg-success-soft' : 'bg-surface-muted'}`}>
                         {isComplete ? <Check className="h-4 w-4" /> : index + 1}
                       </span>
                       <span className="text-sm font-semibold">{step}</span>
@@ -577,7 +569,7 @@ const QuotationDetails = () => {
             </ol>
           </nav>
           <form id="quotation-edit-form" onSubmit={saveEdit} className="space-y-6">
-            <div className="rounded-2xl border border-slate-100 bg-white/60 p-4 dark:border-gray-700 dark:bg-gray-900/20">
+            <div className="rounded-2xl border border-border bg-surface/60 p-4">
               {renderVersionStep()}
             </div>
           </form>
@@ -625,7 +617,7 @@ const QuotationDetails = () => {
       label: 'Delete quotation',
       icon: <Trash2 className="h-4 w-4" />,
       onClick: () => setIsDeleteOpen(true),
-      className: 'text-rose-600 dark:text-rose-400',
+      className: 'text-danger',
     },
   ];
   const summaryFields = getQuotationSummaryFields(quotation)
@@ -649,7 +641,7 @@ const QuotationDetails = () => {
           <button
             type="button"
             onClick={() => navigate('/quotations')}
-            className="shrink-0 rounded-xl border border-gray-200 bg-white p-2 text-gray-600 transition hover:border-cyan-300 hover:text-cyan-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+            className="shrink-0 rounded-xl border border-border bg-surface p-2 text-content-muted transition hover:border-primary hover:text-primary"
             title="Back to quotations"
             aria-label="Back to quotations"
           >
@@ -657,15 +649,15 @@ const QuotationDetails = () => {
           </button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-bold tracking-wide text-cyan-700 dark:text-cyan-300">{quotation.quotation_code || 'Quotation'}</p>
-              <span className="rounded-full border border-slate-200 bg-white/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-300">
+              <p className="text-xs font-bold tracking-wide text-primary">{quotation.quotation_code || 'Quotation'}</p>
+              <span className="rounded-full border border-border bg-surface/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-content-muted">
                 {quotation.status || 'DRAFT'}
               </span>
             </div>
-            <h1 className="mt-1 break-words text-xl font-bold leading-tight tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+            <h1 className="mt-1 break-words text-xl font-bold leading-tight tracking-tight text-content sm:text-2xl">
               {quotation.tour_name || 'Untitled tour'}
             </h1>
-            <p className="mt-1 text-xs text-slate-500 dark:text-gray-400">
+            <p className="mt-1 text-xs text-content-subtle">
               Version {quotation.version || 1} · Created {formatDate(quotation.created_at)}
             </p>
           </div>
@@ -674,7 +666,7 @@ const QuotationDetails = () => {
           <button
             type="button"
             onClick={openSendModal}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-inverse shadow-sm transition hover:bg-primary-hover"
           >
             <Send className="h-4 w-4" />
             Send
@@ -687,7 +679,7 @@ const QuotationDetails = () => {
                 type="button"
                 aria-label="More quotation actions"
                 title="More actions"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-cyan-300 hover:text-cyan-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-content-muted transition hover:border-primary hover:text-primary"
               >
                 <MoreHorizontal className="h-5 w-5" />
               </button>
@@ -696,7 +688,7 @@ const QuotationDetails = () => {
         </div>
       </header>
 
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <dl className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 sm:grid-cols-4">
         <DetailTile label="Total amount" value={formatAmount(quotation.total_amount)} />
         <DetailTile label="Travel dates" value={`${formatDate(quotation.travel_date)} – ${formatDate(quotation.return_date)}`} />
         <DetailTile label="Valid until" value={formatDate(quotation.valid_until)} />
@@ -704,7 +696,7 @@ const QuotationDetails = () => {
       </dl>
 
       <div className="space-y-3">
-        <div className="overflow-x-auto border-b border-slate-200 dark:border-gray-700">
+        <div className="overflow-x-auto border-b border-border">
           <div role="tablist" aria-label="Quotation details sections" className="flex min-w-max gap-1">
             {tabs.map((tab, index) => (
               <button
@@ -717,15 +709,11 @@ const QuotationDetails = () => {
                 tabIndex={activeTab === tab.id ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={`relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 text-xs font-semibold transition ${
-                  activeTab === tab.id
-                    ? 'text-cyan-700 after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-cyan-600 dark:text-cyan-300 dark:after:bg-cyan-400'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'
-                }`}
+                className={`relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 text-xs font-semibold transition ${ activeTab === tab.id ? 'text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary dark:after:bg-primary' : 'text-content-subtle hover:text-content-muted' }`}
               >
                 {tab.label}
                 {tab.count !== undefined && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${activeTab === tab.id ? 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-200' : 'bg-slate-100 text-slate-500 dark:bg-gray-700 dark:text-gray-300'}`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${activeTab === tab.id ? 'bg-primary-soft text-primary' : 'bg-surface-muted text-content-muted'}`}>
                     {tab.count}
                   </span>
                 )}
@@ -744,8 +732,8 @@ const QuotationDetails = () => {
           {activeTab === 'overview' && (
             <div className="space-y-3">
               <div>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Quotation overview</h2>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-gray-400">Customer and trip information linked to this quotation.</p>
+                <h2 className="text-sm font-bold text-content">Quotation overview</h2>
+                <p className="mt-0.5 text-xs text-content-subtle">Customer and trip information linked to this quotation.</p>
               </div>
               <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {summaryFields.map(({ field, label, value }) => <DetailTile key={field} label={label} value={value} />)}
@@ -755,19 +743,19 @@ const QuotationDetails = () => {
 
           {activeTab === 'items' && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Quotation items</h2>
+              <h2 className="text-sm font-bold text-content">Quotation items</h2>
               {quotation.items?.length ? (
                 <div className="space-y-2">
                   {quotation.items.map((item, index) => (
-                    <article key={item.id || index} className="rounded-xl border border-slate-200 p-3 dark:border-gray-700">
+                    <article key={item.id || index} className="rounded-xl border border-border p-3">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">{item.name || 'Quotation item'}</h3>
-                          {item.description && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-500 dark:text-gray-400">{item.description}</p>}
+                          <h3 className="break-words text-sm font-semibold text-content">{item.name || 'Quotation item'}</h3>
+                          {item.description && <p className="mt-1 whitespace-pre-wrap text-xs text-content-subtle">{item.description}</p>}
                         </div>
-                        <span className="rounded-full bg-cyan-50 px-2 py-1 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">{prettyLabel(item.item_type || 'other')}</span>
+                        <span className="rounded-full bg-primary-soft px-2 py-1 text-[10px] font-semibold text-primary">{prettyLabel(item.item_type || 'other')}</span>
                       </div>
-                      <dl className="mt-3 grid grid-cols-3 gap-2">
+                      <dl className="mt-3 grid grid-cols-1 min-[340px]:grid-cols-3 gap-2">
                         <DetailTile label="Quantity" value={item.quantity ?? 1} />
                         <DetailTile label="Unit price" value={formatAmount(item.unit_price)} />
                         <DetailTile label="Total" value={formatAmount(item.total_price)} />
@@ -775,20 +763,20 @@ const QuotationDetails = () => {
                     </article>
                   ))}
                 </div>
-              ) : <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-gray-900/50 dark:text-gray-400">No quotation items added.</p>}
+              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No quotation items added.</p>}
             </div>
           )}
 
           {activeTab === 'hotels' && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Accommodation</h2>
+              <h2 className="text-sm font-bold text-content">Accommodation</h2>
               {quotation.hotels?.length ? (
                 <div className="grid gap-2 lg:grid-cols-2">
                   {quotation.hotels.map((hotel, index) => (
-                    <article key={hotel.id || index} className="rounded-xl border border-slate-200 p-3 dark:border-gray-700">
-                      <h3 className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">{hotel.hotel_name || 'Hotel stay'}</h3>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-gray-400">{[hotel.place, hotel.address].filter(Boolean).join(' · ') || 'Location not provided'}</p>
-                      <dl className="mt-3 grid grid-cols-2 gap-2">
+                    <article key={hotel.id || index} className="rounded-xl border border-border p-3">
+                      <h3 className="break-words text-sm font-semibold text-content">{hotel.hotel_name || 'Hotel stay'}</h3>
+                      <p className="mt-0.5 text-xs text-content-subtle">{[hotel.place, hotel.address].filter(Boolean).join(' · ') || 'Location not provided'}</p>
+                      <dl className="mt-3 grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
                         <DetailTile label="Check in" value={formatDate(hotel.check_in)} />
                         <DetailTile label="Check out" value={formatDate(hotel.check_out)} />
                         <DetailTile label="Nights / rooms" value={`${hotel.nights ?? '—'} / ${hotel.room_count ?? '—'}`} />
@@ -799,22 +787,22 @@ const QuotationDetails = () => {
                     </article>
                   ))}
                 </div>
-              ) : <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-gray-900/50 dark:text-gray-400">No hotel details added.</p>}
+              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No hotel details added.</p>}
             </div>
           )}
 
           {activeTab === 'vehicles' && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Transport</h2>
+              <h2 className="text-sm font-bold text-content">Transport</h2>
               {quotation.vehicles?.length ? (
                 <div className="grid gap-2 lg:grid-cols-2">
                   {quotation.vehicles.map((vehicle, index) => (
-                    <article key={vehicle.id || index} className="rounded-xl border border-slate-200 p-3 dark:border-gray-700">
+                    <article key={vehicle.id || index} className="rounded-xl border border-border p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{vehicle.vehicle_name || 'Vehicle booking'}</h3>
-                        <span className="rounded-full bg-violet-50 px-2 py-1 text-[10px] font-semibold text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">{vehicle.vehicle_type || 'Vehicle'}</span>
+                        <h3 className="text-sm font-semibold text-content">{vehicle.vehicle_name || 'Vehicle booking'}</h3>
+                        <span className="rounded-full bg-primary-soft px-2 py-1 text-[10px] font-semibold text-primary">{vehicle.vehicle_type || 'Vehicle'}</span>
                       </div>
-                      <dl className="mt-3 grid grid-cols-2 gap-2">
+                      <dl className="mt-3 grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
                         <DetailTile label="Start" value={formatDate(vehicle.start_date)} />
                         <DetailTile label="End" value={formatDate(vehicle.end_date)} />
                         <DetailTile label="Quantity" value={vehicle.quantity ?? 1} />
@@ -825,43 +813,43 @@ const QuotationDetails = () => {
                     </article>
                   ))}
                 </div>
-              ) : <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-gray-900/50 dark:text-gray-400">No vehicle details added.</p>}
+              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No vehicle details added.</p>}
             </div>
           )}
 
           {activeTab === 'itinerary' && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Day-by-day itinerary</h2>
+              <h2 className="text-sm font-bold text-content">Day-by-day itinerary</h2>
               {quotation.itinerary?.length ? (
                 <ol className="space-y-2">
                   {quotation.itinerary.map((day, index) => (
-                    <li key={day.id || day.day_number || index} className="flex gap-3 rounded-xl border border-slate-200 p-3 dark:border-gray-700">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-xs font-bold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">{day.day_number || index + 1}</span>
+                    <li key={day.id || day.day_number || index} className="flex gap-3 rounded-xl border border-border p-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-xs font-bold text-primary">{day.day_number || index + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-start justify-between gap-1">
-                          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{day.title || 'Untitled day'}</h3>
-                          <span className="text-[11px] text-slate-500 dark:text-gray-400">{formatDate(day.date)}</span>
+                          <h3 className="text-sm font-semibold text-content">{day.title || 'Untitled day'}</h3>
+                          <span className="text-[11px] text-content-subtle">{formatDate(day.date)}</span>
                         </div>
-                        {day.description && <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-600 dark:text-gray-300">{day.description}</p>}
-                        <p className="mt-1 text-[11px] text-slate-500 dark:text-gray-400">{[day.overnight_location, day.meal_plan].filter(Boolean).join(' · ') || 'No overnight or meal details'}</p>
+                        {day.description && <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-content-muted">{day.description}</p>}
+                        <p className="mt-1 text-[11px] text-content-subtle">{[day.overnight_location, day.meal_plan].filter(Boolean).join(' · ') || 'No overnight or meal details'}</p>
                       </div>
                     </li>
                   ))}
                 </ol>
-              ) : <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-gray-900/50 dark:text-gray-400">No itinerary days added.</p>}
+              ) : <p className="rounded-xl bg-surface-muted p-4 text-sm text-content-subtle">No itinerary days added.</p>}
             </div>
           )}
 
           {activeTab === 'pricing' && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Price breakdown</h2>
+              <h2 className="text-sm font-bold text-content">Price breakdown</h2>
               <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 <DetailTile label="Subtotal" value={formatAmount(quotation.subtotal)} />
                 <DetailTile label="Discount" value={`− ${formatAmount(quotation.discount_amount)}`} />
                 <DetailTile label="Tax" value={formatAmount(quotation.tax_amount)} />
-                <div className="rounded-xl border border-cyan-200 bg-cyan-50 p-3 dark:border-cyan-900/50 dark:bg-cyan-950/30">
-                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-cyan-700 dark:text-cyan-300">Total</dt>
-                  <dd className="mt-1 text-base font-bold text-cyan-800 dark:text-cyan-200">{formatAmount(quotation.total_amount)}</dd>
+                <div className="rounded-xl border border-primary bg-primary-soft p-3">
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-primary">Total</dt>
+                  <dd className="mt-1 text-base font-bold text-primary">{formatAmount(quotation.total_amount)}</dd>
                 </div>
               </dl>
             </div>
@@ -869,7 +857,7 @@ const QuotationDetails = () => {
 
           {activeTab === 'notes' && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Notes and conditions</h2>
+              <h2 className="text-sm font-bold text-content">Notes and conditions</h2>
               <dl className="grid gap-2 md:grid-cols-2">
                 {[
                   ['Inclusion', quotation.inclusion],
@@ -886,7 +874,7 @@ const QuotationDetails = () => {
         </div>
       </div>
 
-      <Modal isOpen={isSendOpen} onClose={() => setIsSendOpen(false)} title="Send quotation" icon={Mail} size="sm" footer={<div className="flex justify-end gap-3"><button type="button" onClick={() => setIsSendOpen(false)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700">Cancel</button><button type="submit" form="send-quotation-form" className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white">Send quotation</button></div>}><form id="send-quotation-form" onSubmit={sendQuotation} className="space-y-4"><p className="text-sm text-gray-500">The quotation will be sent to the recipient email below.</p><input type="email" required value={recipientEmail} onChange={(event) => setRecipientEmail(event.target.value)} className={inputClass} placeholder="customer@example.com" /></form></Modal>
+      <Modal isOpen={isSendOpen} onClose={() => setIsSendOpen(false)} title="Send quotation" icon={Mail} size="sm" footer={<div className="flex justify-end gap-3"><button type="button" onClick={() => setIsSendOpen(false)} className="rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold text-content-muted">Cancel</button><button type="submit" form="send-quotation-form" className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse">Send quotation</button></div>}><form id="send-quotation-form" onSubmit={sendQuotation} className="space-y-4"><p className="text-sm text-content-subtle">The quotation will be sent to the recipient email below.</p><input type="email" required value={recipientEmail} onChange={(event) => setRecipientEmail(event.target.value)} className={inputClass} placeholder="customer@example.com" /></form></Modal>
       <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => { if (!deleting) setIsDeleteOpen(false); }} onConfirm={deleteQuotation} confirming={deleting} itemLabel={quotation.quotation_code || 'this quotation'} title="Delete quotation" message="This quotation and its itinerary details will be permanently removed." />
     </div>
   );

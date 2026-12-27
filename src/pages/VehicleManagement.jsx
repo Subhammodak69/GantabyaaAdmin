@@ -215,19 +215,19 @@ const VehicleManagement = () => {
   }, [vehicles, searchTerm, typeFilter, statusFilter]);
 
   const inputClass =
-    'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
+    'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15';
 
-  const labelClass = 'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300';
+  const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
 
   return (
     <div className="space-y-3 pb-6">
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-emerald-700 to-teal-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-emerald-300 dark:to-teal-300">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
               Vehicles
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-content-subtle">
               Manage fleet inventory, availability, pricing, and registration details for your travel services.
             </p>
           </div>
@@ -238,7 +238,7 @@ const VehicleManagement = () => {
               aria-label="Refresh vehicles"
               title="Refresh vehicles"
               onClick={() => loadVehicles(currentPage, itemsPerPage)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -248,7 +248,7 @@ const VehicleManagement = () => {
               aria-label="Add vehicle"
               title="Add vehicle"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 sm:px-4"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add vehicle</span>
@@ -261,28 +261,24 @@ const VehicleManagement = () => {
       <div className="mt-5 px-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search vehicles by name, type, registration..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              typeFilter !== 'ALL' || statusFilter !== 'ALL'
-                ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${typeFilter !== 'ALL' || statusFilter !== 'ALL' ? 'border border-success bg-success-soft text-success' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {(typeFilter !== 'ALL' || statusFilter !== 'ALL') && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-xs font-bold text-inverse">
                 {[typeFilter !== 'ALL', statusFilter !== 'ALL'].filter(Boolean).length}
               </span>
             )}
@@ -296,14 +292,14 @@ const VehicleManagement = () => {
                 setTypeFilter('ALL');
                 setStatusFilter('ALL');
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredVehicles.length} record{filteredVehicles.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -325,14 +321,14 @@ const VehicleManagement = () => {
                 setStatusFilter('ALL');
                 setIsFilterOpen(false);
               }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setIsFilterOpen(false)}
-              className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="flex-1 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-inverse hover:bg-success-hover"
             >
               Apply
             </button>
@@ -341,7 +337,7 @@ const VehicleManagement = () => {
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Vehicle Type</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Vehicle Type</label>
             <SelectField
               options={[{ value: 'ALL', label: 'All Types' }, ...vehicleTypeOptions]}
               value={[{ value: 'ALL', label: 'All Types' }, ...vehicleTypeOptions].find((v) => v.value === typeFilter)}
@@ -352,8 +348,8 @@ const VehicleManagement = () => {
             />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-            <div className="flex overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+            <label className="mb-2 block text-sm font-medium text-content-muted">Status</label>
+            <div className="flex overflow-hidden rounded-xl border border-border">
               {[
                 ['ALL', 'All'],
                 ['ACTIVE', 'Active'],
@@ -363,11 +359,7 @@ const VehicleManagement = () => {
                   key={val}
                   type="button"
                   onClick={() => setStatusFilter(val)}
-                  className={`flex-1 py-2 text-xs font-semibold transition ${
-                    statusFilter === val
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-white text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
-                  }`}
+                  className={`flex-1 py-2 text-xs font-semibold transition ${ statusFilter === val ? 'bg-success text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}
                 >
                   {label}
                 </button>
@@ -377,21 +369,21 @@ const VehicleManagement = () => {
         </div>
       </Modal>
 
-      <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.04)] dark:border-gray-700 dark:bg-gray-800">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_10px_30px_rgb(var(--color-canvas)/0.04)]">
         {loading ? (
-          <div className="flex min-h-[220px] items-center justify-center text-sm text-gray-500 dark:text-gray-300">
+          <div className="flex min-h-[220px] items-center justify-center text-sm text-content-muted">
             Loading vehicles...
           </div>
         ) : filteredVehicles.length === 0 ? (
-          <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 text-center text-sm text-gray-500 dark:text-gray-300">
-            <Car className="h-8 w-8 text-gray-300 dark:text-gray-600" />
+          <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 text-center text-sm text-content-muted">
+            <Car className="h-8 w-8 text-content-muted" />
             <p>No vehicles found.</p>
           </div>
         ) : (
           <div className="overflow-hidden">
             <div className="overflow-x-auto">
-              <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
+              <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+                <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-muted">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Vehicle</th>
                     <th className="px-4 py-3 font-semibold">Type</th>
@@ -402,34 +394,30 @@ const VehicleManagement = () => {
                     <th className="px-4 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody className="divide-y divide-border">
                   {filteredVehicles.map((vehicle) => (
-                    <tr key={vehicle.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                    <tr key={vehicle.id} className="hover:bg-surface-muted/70">
                       <td className="px-4 py-3 align-top">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-900">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface-muted text-content-subtle">
                             <Car className="h-4 w-4" />
                           </div>
                           <div>
-                            <div className="font-semibold text-slate-900 dark:text-slate-100">{vehicle.name || 'Unnamed vehicle'}</div>
+                            <div className="font-semibold text-content">{vehicle.name || 'Unnamed vehicle'}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 align-top text-slate-700 dark:text-slate-200">{vehicle.vehicle_type || 'ANY'}</td>
-                      <td className="px-4 py-3 align-top text-slate-700 dark:text-slate-200">{vehicle.registration_number || '—'}</td>
-                      <td className="px-4 py-3 align-top text-slate-700 dark:text-slate-200">{vehicle.capacity ?? 0}</td>
+                      <td className="px-4 py-3 align-top text-content-muted">{vehicle.vehicle_type || 'ANY'}</td>
+                      <td className="px-4 py-3 align-top text-content-muted">{vehicle.registration_number || '—'}</td>
+                      <td className="px-4 py-3 align-top text-content-muted">{vehicle.capacity ?? 0}</td>
                       <td className="px-4 py-3 align-top">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            vehicle.is_active === false
-                              ? 'bg-rose-100 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:ring-rose-900/60'
-                              : 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60'
-                          }`}
+                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${ vehicle.is_active === false ? 'bg-danger-soft text-danger ring-1 ring-danger ring-danger/60' : 'bg-success-soft text-success ring-success ring-success/60' }`}
                         >
                           {vehicle.is_active === false ? 'Inactive' : 'Active'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 align-top text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3 align-top text-content-muted">
                         {formatDate(vehicle.updated_at || vehicle.created_at)}
                       </td>
                       <td className="px-4 py-3 align-top text-right">
@@ -444,7 +432,7 @@ const VehicleManagement = () => {
                               label: 'Delete vehicle',
                               icon: <Trash2 className="h-4 w-4" />,
                               onClick: () => handleDelete(vehicle),
-                              className: 'text-rose-600 dark:text-rose-400',
+                              className: 'text-danger',
                             },
                           ]}
                         />
@@ -484,7 +472,7 @@ const VehicleManagement = () => {
             <button
               type="button"
               onClick={closeModal}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="rounded-xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Cancel
             </button>
@@ -492,7 +480,7 @@ const VehicleManagement = () => {
               type="submit"
               form="vehicle-form"
               disabled={saving}
-              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-success px-4 py-3 text-sm font-semibold text-inverse transition hover:bg-success-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (editingVehicle ? 'Saving...' : 'Creating...') : editingVehicle ? 'Save changes' : 'Create vehicle'}
             </button>
@@ -544,16 +532,12 @@ const VehicleManagement = () => {
           </div>
 
           {editingVehicle && (
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900/40">
-              <div className="text-sm font-medium text-slate-700 dark:text-slate-200">Active status</div>
+            <div className="flex items-center justify-between rounded-xl border border-border bg-surface-muted px-3 py-2">
+              <div className="text-sm font-medium text-content-muted">Active status</div>
               <button
                 type="button"
                 onClick={() => handleFieldChange('is_active', !formState.is_active)}
-                className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
-                  formState.is_active
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
-                }`}
+                className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition ${ formState.is_active ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger' }`}
               >
                 {formState.is_active ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
                 {formState.is_active ? 'Active' : 'Inactive'}

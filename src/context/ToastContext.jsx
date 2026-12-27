@@ -56,7 +56,13 @@ export const ToastProvider = ({ children }) => {
         position="top-right" 
         toastOptions={{
           duration: 3000,
-          style: { zIndex: 9999 },
+          style: {
+            zIndex: 9999,
+            background: 'rgb(var(--color-surface))',
+            color: 'rgb(var(--color-content))',
+            border: '1px solid rgb(var(--color-border))',
+            borderRadius: '0.75rem',
+          },
         }} 
       />
     </ToastContext.Provider>

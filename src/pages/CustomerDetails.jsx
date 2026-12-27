@@ -24,6 +24,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import Modal from '../component/common/Modal';
+import PhoneInput from '../component/common/PhoneInput';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import DragDropUpload from '../component/common/DragDropUpload';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
@@ -52,14 +53,14 @@ const TABS = [
 ];
 
 const sourceColors = {
-  WEBSITE: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  WHATSAPP: 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300',
-  PHONE: 'border-yellow-200 bg-yellow-50 text-yellow-700 dark:border-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  EMAIL: 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  OFFLINE: 'border-gray-200 bg-gray-100 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300',
-  IMPORT: 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-  REFERRAL: 'border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-800 dark:bg-pink-900/30 dark:text-pink-300',
-  OTHER: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  WEBSITE: 'border border-info bg-info-soft text-info',
+  WHATSAPP: 'border border-success bg-success-soft text-success',
+  PHONE: 'border border-warning bg-warning-soft text-warning',
+  EMAIL: 'border border-primary bg-primary-soft text-primary',
+  OFFLINE: 'border border-border bg-surface-muted text-content-muted',
+  IMPORT: 'border border-warning bg-warning-soft text-warning',
+  REFERRAL: 'border border-primary bg-primary-soft text-primary',
+  OTHER: 'border border-border bg-surface-muted text-content-muted',
 };
 
 const handleDocumentDownload = async (doc) => {
@@ -71,12 +72,12 @@ const handleDocumentDownload = async (doc) => {
 };
 
 const statusColors = {
-  NEW: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800',
-  PENDING: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
-  CONFIRMED: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
-  COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
-  CANCELLED: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800',
-  CONVERTED: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
+  NEW: 'border bg-info-soft text-info border-info',
+  PENDING: 'border bg-warning-soft text-warning border-warning',
+  CONFIRMED: 'border bg-success-soft text-success border-success',
+  COMPLETED: 'border bg-success-soft text-success border-success',
+  CANCELLED: 'border bg-danger-soft text-danger border-danger',
+  CONVERTED: 'border bg-success-soft text-success border-success',
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -111,7 +112,7 @@ const formatShortDate = (value) => {
 
 const getInitials = (name = '') =>
   name
-    .split(' ')
+    .split('')
     .filter(Boolean)
     .slice(0, 2)
     .map((n) => n[0]?.toUpperCase() || '')
@@ -154,10 +155,10 @@ const parseCostBreakdown = (value) => {
 
 const getInvoiceStatusClass = (status = '') => {
   const normalized = status.toUpperCase();
-  if (['PAID', 'COMPLETED'].includes(normalized)) return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
-  if (normalized.includes('CANCEL')) return 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300';
-  if (normalized.includes('PARTIAL') || normalized.includes('PENDING') || normalized.includes('DUE')) return 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300';
-  return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+  if (['PAID', 'COMPLETED'].includes(normalized)) return 'bg-success-soft text-success';
+  if (normalized.includes('CANCEL')) return 'bg-danger-soft text-danger';
+  if (normalized.includes('PARTIAL') || normalized.includes('PENDING') || normalized.includes('DUE')) return 'bg-warning-soft text-warning';
+  return 'bg-surface-muted text-content-muted';
 };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -419,25 +420,25 @@ const CustomerDetails = () => {
   return (
     <div className="space-y-4 pb-12">
       {/* ── Page Header ── */}
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1.5">
             <button
               type="button"
               onClick={() => navigate('/customers')}
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
+              className="inline-flex items-center gap-2 text-sm font-medium transition hover:text-content-muted text-content-muted"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to customers</span>
             </button>
 
             <div>
-              <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300 md:text-3xl">
+              <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
                 {customer?.name || 'Customer Details'}
               </h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Code: <span className="font-semibold text-slate-700 dark:text-slate-300">{customer?.customer_code || '—'}</span>
-                {' · '}Joined {formatShortDate(customer?.created_at)}
+              <p className="mt-1 text-sm text-content-subtle">
+                Code: <span className="font-semibold text-content-muted">{customer?.customer_code || '—'}</span>
+                {'·'}Joined {formatShortDate(customer?.created_at)}
               </p>
             </div>
           </div>
@@ -445,19 +446,17 @@ const CustomerDetails = () => {
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={[
-                'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold',
+                'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold',
                 customer?.is_active === false
-                  ? 'border-red-200 bg-red-50 text-red-600 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300'
-                  : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
+                  ? 'border border-danger bg-danger-soft text-danger'
+                  : 'border border-success bg-success-soft text-success',
               ].join(' ')}
             >
               {customer?.is_active === false ? 'Inactive' : 'Active Account'}
             </span>
 
             <span
-              className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                sourceColors[customer?.source] || sourceColors.OTHER
-              }`}
+              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${ sourceColors[customer?.source] || sourceColors.OTHER }`}
             >
               {customer?.source || 'N/A'}
             </span>
@@ -467,9 +466,9 @@ const CustomerDetails = () => {
               onClick={openEditModal}
               aria-label="Edit profile"
               title="Edit profile"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-content-muted hover:bg-surface-muted shadow-sm"
             >
-              <Pencil className="h-4 w-4 text-indigo-500" />
+              <Pencil className="h-4 w-4 text-primary" />
               <span className="hidden sm:inline">Edit Profile</span>
             </button>
 
@@ -479,7 +478,7 @@ const CustomerDetails = () => {
               disabled={deleting}
               aria-label="Delete customer"
               title="Delete customer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-100 disabled:opacity-60 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300 shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-danger-soft px-3.5 py-2 text-sm font-medium text-danger hover:bg-danger-soft disabled:opacity-60 shadow-sm"
             >
               <Trash2 className="h-4 w-4" />
               <span className="hidden sm:inline">{deleting ? 'Deleting...' : 'Delete'}</span>
@@ -508,10 +507,10 @@ const CustomerDetails = () => {
                 aria-label={label}
                 title={label}
                 className={[
-                  'flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-sm font-medium transition sm:px-3.5',
+                  'flex shrink-0 items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-medium transition sm:px-3.5',
                   activeTab === key
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 font-semibold'
-                    : 'border-transparent text-gray-600 hover:bg-gray-100/70 dark:text-gray-300 dark:hover:bg-gray-800',
+                    ? 'border border-primary bg-primary-soft text-primary font-semibold'
+                    : 'border-transparent text-content-muted hover:bg-surface-muted/70',
                 ].join(' ')}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -522,15 +521,15 @@ const CustomerDetails = () => {
         </div>
 
         {/* ── Main Tab Content Panel ── */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100 dark:border-gray-800">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
+            <h2 className="text-xl font-bold text-content">
               {TABS.find((t) => t.key === activeTab)?.label}
             </h2>
             <button
               type="button"
               onClick={activeTab === 'details' ? loadCustomer : () => loadTabData(activeTab)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-content-muted hover:bg-surface-muted"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading || tabLoading ? 'animate-spin' : ''}`} />
               Refresh
@@ -538,37 +537,37 @@ const CustomerDetails = () => {
           </div>
 
           {tabError && activeTab !== 'details' && (
-            <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
+            <p role="alert" className="mb-4 rounded-lg border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">
               {tabError}
             </p>
           )}
 
           {loading && activeTab === 'details' ? (
-            <div className="p-12 text-center text-sm text-gray-400">Loading customer details...</div>
+            <div className="p-12 text-center text-sm text-content-subtle">Loading customer details...</div>
           ) : null}
 
           {/* ── TAB 1: DETAILS ── */}
           {activeTab === 'details' && (
             <div className="space-y-6">
               {/* Profile summary header row */}
-              <div className="flex flex-col gap-4 pb-6 border-b border-gray-100 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 pb-6 border-b border-border sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
                   {customer?.profile_pic ? (
                     <MediaPreviewModal
                       src={customer.profile_pic}
                       alt={customer.name}
                       type="image"
-                      thumbnailClassName="h-16 w-16 rounded-2xl object-cover ring-2 ring-indigo-200 dark:ring-indigo-800 shadow-sm"
+                      thumbnailClassName="h-16 w-16 rounded-2xl object-cover ring-2 ring-primary shadow-sm"
                       className="block shrink-0"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-xl font-bold text-white shadow-sm">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary text-xl font-bold text-inverse shadow-sm">
                       {getInitials(customer?.name) || 'C'}
                     </div>
                   )}
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">{customer?.name || 'Customer'}</h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">{customer?.email || 'No email on file'} · {customer?.mobile || 'No mobile on file'}</p>
+                    <h3 className="text-xl font-bold text-content">{customer?.name || 'Customer'}</h3>
+                    <p className="text-sm text-content-subtle">{customer?.email || 'No email on file'} · {customer?.mobile || 'No mobile on file'}</p>
                   </div>
                 </div>
 
@@ -576,18 +575,18 @@ const CustomerDetails = () => {
                   {customer?.email && (
                     <a
                       href={`mailto:${customer.email}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-content-muted hover:bg-surface-muted"
                     >
-                      <Mail className="h-3.5 w-3.5 text-indigo-500" />
+                      <Mail className="h-3.5 w-3.5 text-primary" />
                       Email
                     </a>
                   )}
                   {customer?.mobile && (
                     <a
                       href={`tel:${customer.mobile}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-content-muted hover:bg-surface-muted"
                     >
-                      <Phone className="h-3.5 w-3.5 text-emerald-500" />
+                      <Phone className="h-3.5 w-3.5 text-success" />
                       Call
                     </a>
                   )}
@@ -597,51 +596,51 @@ const CustomerDetails = () => {
               {/* Clean flat definition sections */}
               <div className="space-y-6">
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-content-subtle mb-3">
                     Personal & Contact Information
                   </h4>
                   <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Full Name</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{customer?.name || '—'}</dd>
+                      <dt className="text-xs text-content-subtle">Full Name</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.name || '—'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Email Address</dt>
-                      <dd className="mt-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                      <dt className="text-xs text-content-subtle">Email Address</dt>
+                      <dd className="mt-1 text-sm font-semibold text-primary">
                         {customer?.email ? (
                           <a href={`mailto:${customer.email}`} className="hover:underline">{customer.email}</a>
                         ) : '—'}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Mobile Number</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
+                      <dt className="text-xs text-content-subtle">Mobile Number</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">
                         {customer?.mobile ? (
                           <a href={`tel:${customer.mobile}`} className="hover:underline">{customer.mobile}</a>
                         ) : '—'}
                       </dd>
                     </div>
                     <div className="sm:col-span-2 lg:col-span-3">
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Residential Address</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{customer?.address || '—'}</dd>
+                      <dt className="text-xs text-content-subtle">Residential Address</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.address || '—'}</dd>
                     </div>
                   </dl>
                 </div>
 
-                <hr className="border-gray-100 dark:border-gray-800" />
+                <hr className="border border-border" />
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-content-subtle mb-3">
                     Emergency Contact
                   </h4>
                   <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Contact Name</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{customer?.emergency_contact_name || '—'}</dd>
+                      <dt className="text-xs text-content-subtle">Contact Name</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.emergency_contact_name || '—'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Contact Phone</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
+                      <dt className="text-xs text-content-subtle">Contact Phone</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">
                         {customer?.emergency_contact_mobile ? (
                           <a href={`tel:${customer.emergency_contact_mobile}`} className="hover:underline">{customer.emergency_contact_mobile}</a>
                         ) : '—'}
@@ -650,36 +649,36 @@ const CustomerDetails = () => {
                   </dl>
                 </div>
 
-                <hr className="border-gray-100 dark:border-gray-800" />
+                <hr className="border border-border" />
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-content-subtle mb-3">
                     Account & System Metadata
                   </h4>
                   <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Customer Code</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{customer?.customer_code || '—'}</dd>
+                      <dt className="text-xs text-content-subtle">Customer Code</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.customer_code || '—'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Registration Source</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{customer?.source || '—'}</dd>
+                      <dt className="text-xs text-content-subtle">Registration Source</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.source || '—'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Account Status</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{customer?.is_active ? 'Active' : 'Inactive'}</dd>
+                      <dt className="text-xs text-content-subtle">Account Status</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.is_active ? 'Active' : 'Inactive'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Imported Record</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{customer?.is_imported ? 'Yes' : 'No'}</dd>
+                      <dt className="text-xs text-content-subtle">Imported Record</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{customer?.is_imported ? 'Yes' : 'No'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Joined Date</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{formatDate(customer?.created_at)}</dd>
+                      <dt className="text-xs text-content-subtle">Joined Date</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{formatDate(customer?.created_at)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-gray-500 dark:text-gray-400">Last Modified</dt>
-                      <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{formatDate(customer?.updated_at)}</dd>
+                      <dt className="text-xs text-content-subtle">Last Modified</dt>
+                      <dd className="mt-1 text-sm font-semibold text-content">{formatDate(customer?.updated_at)}</dd>
                     </div>
                   </dl>
                 </div>
@@ -691,25 +690,25 @@ const CustomerDetails = () => {
           {activeTab === 'documents' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
                   {tabData.documents?.length || 0} Documents Uploaded
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsDocumentUploadOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-indigo-400 shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-muted shadow-sm"
                 >
                   <Plus className="h-3.5 w-3.5" /> Upload document
                 </button>
               </div>
 
               {tabLoading ? (
-                <div className="p-12 text-center text-sm text-gray-400">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-indigo-600" />
+                <div className="p-12 text-center text-sm text-content-subtle">
+                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
                   Loading documents...
                 </div>
               ) : !tabData.documents || tabData.documents.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-400 dark:border-gray-700">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
                   No documents uploaded for this customer yet.
                 </p>
               ) : (
@@ -728,12 +727,12 @@ const CustomerDetails = () => {
                       actions={[
                         {
                           label: 'Preview Document',
-                          icon: <Eye className="h-4 w-4 text-indigo-500" />,
+                          icon: <Eye className="h-4 w-4 text-primary" />,
                           onClick: () => setPreviewDoc(doc),
                         },
                         {
                           label: 'Download Document',
-                          icon: <Download className="h-4 w-4 text-sky-500" />,
+                          icon: <Download className="h-4 w-4 text-info" />,
                           onClick: () => handleDocumentDownload(doc),
                         },
                       ]}
@@ -748,71 +747,69 @@ const CustomerDetails = () => {
           {activeTab === 'enquiries' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
                   {tabData.enquiries?.length || 0} Enquiries Recorded
                 </p>
               </div>
 
               {tabLoading ? (
-                <div className="p-12 text-center text-sm text-gray-400">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-indigo-600" />
+                <div className="p-12 text-center text-sm text-content-subtle">
+                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
                   Loading enquiries...
                 </div>
               ) : !tabData.enquiries || tabData.enquiries.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-400 dark:border-gray-700">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
                   No enquiry records found for this customer.
                 </p>
               ) : (
-                <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
-                  <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-800">
-                    <thead className="bg-gray-50 dark:bg-gray-800/70">
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+                    <thead className="bg-surface-muted">
                       <tr>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Enquiry Code</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Subject / Type</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Channel</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Travel Date</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Created</th>
-                        <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Enquiry Code</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Subject / Type</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Channel</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Travel Date</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Created</th>
+                        <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                    <tbody className="divide-y divide-border">
                       {tabData.enquiries.map((enq) => (
                         <tr
                           key={enq.id || enq.enquiry_code}
                           onClick={() => setSelectedEnquiry(enq)}
-                          className="cursor-pointer transition-colors hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10"
+                          className="cursor-pointer transition-colors hover:bg-primary-soft/50"
                         >
-                          <td className="px-4 py-3.5 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                          <td className="px-4 py-3.5 font-mono text-xs font-semibold text-primary">
                             {enq.enquiry_code || '—'}
                           </td>
 
                           <td className="px-4 py-3.5">
-                            <p className="font-semibold text-gray-900 dark:text-white truncate max-w-xs">
+                            <p className="font-semibold text-content truncate max-w-xs">
                               {enq.subject || enq.destination || 'General Enquiry'}
                             </p>
-                            <p className="text-xs text-gray-400 capitalize">{enq.enquiry_type?.replace(/_/g, ' ') || 'Fixed Tour'}</p>
+                            <p className="text-xs text-content-subtle capitalize">{enq.enquiry_type?.replace(/_/g, ' ') || 'Fixed Tour'}</p>
                           </td>
 
-                          <td className="px-4 py-3.5 text-xs font-medium text-gray-600 dark:text-gray-300">
+                          <td className="px-4 py-3.5 text-xs font-medium text-content-muted">
                             {enq.channel || 'WEBSITE'}
                           </td>
 
                           <td className="px-4 py-3.5">
                             <span
-                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                                statusColors[enq.status] || statusColors.NEW
-                              }`}
+                              className={`inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold ${ statusColors[enq.status] || statusColors.NEW }`}
                             >
                               {enq.status || 'NEW'}
                             </span>
                           </td>
 
-                          <td className="px-4 py-3.5 text-xs text-gray-500 dark:text-gray-400">
+                          <td className="px-4 py-3.5 text-xs text-content-subtle">
                             {enq.travel_date ? formatShortDate(enq.travel_date) : 'Flexible'}
                           </td>
 
-                          <td className="px-4 py-3.5 text-xs text-gray-500 dark:text-gray-400">
+                          <td className="px-4 py-3.5 text-xs text-content-subtle">
                             {formatDate(enq.created_at)}
                           </td>
 
@@ -823,7 +820,7 @@ const CustomerDetails = () => {
                                 actions={[
                                   {
                                     label: 'View Details',
-                                    icon: <Eye className="h-4 w-4 text-indigo-500" />,
+                                    icon: <Eye className="h-4 w-4 text-primary" />,
                                     onClick: () => setSelectedEnquiry(enq),
                                   },
                                 ]}
@@ -843,61 +840,59 @@ const CustomerDetails = () => {
           {activeTab === 'tours' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
                   {tabData.tours?.length || 0} Trips & Tours
                 </p>
               </div>
 
               {tabLoading ? (
-                <div className="p-12 text-center text-sm text-gray-400">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-indigo-600" />
+                <div className="p-12 text-center text-sm text-content-subtle">
+                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
                   Loading trips...
                 </div>
               ) : !tabData.tours || tabData.tours.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-400 dark:border-gray-700">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
                   No booked trips or tour packages found for this customer.
                 </p>
               ) : (
-                <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
-                  <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-800">
-                    <thead className="bg-gray-50 dark:bg-gray-800/70">
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+                    <thead className="bg-surface-muted">
                       <tr>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Tour Package</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Variant</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Departure Date</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Travelers</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Amount</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                        <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Tour Package</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Variant</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Departure Date</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Travelers</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Amount</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                        <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                    <tbody className="divide-y divide-border">
                       {tabData.tours.map((trip, idx) => (
                         <tr
                           key={trip.id || idx}
                           onClick={() => setSelectedTrip(trip)}
-                          className="cursor-pointer transition-colors hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10"
+                          className="cursor-pointer transition-colors hover:bg-primary-soft/50"
                         >
-                          <td className="px-4 py-3.5 font-semibold text-gray-900 dark:text-white">
+                          <td className="px-4 py-3.5 font-semibold text-content">
                             {trip.title || trip.package_name || 'Tour Package'}
                           </td>
-                          <td className="px-4 py-3.5 text-xs text-gray-600 dark:text-gray-300">
+                          <td className="px-4 py-3.5 text-xs text-content-muted">
                             {trip.variant_name || 'Standard Package'}
                           </td>
-                          <td className="px-4 py-3.5 text-xs text-gray-500 dark:text-gray-400">
+                          <td className="px-4 py-3.5 text-xs text-content-subtle">
                             {formatShortDate(trip.departure_date)}
                           </td>
-                          <td className="px-4 py-3.5 text-xs text-gray-600 dark:text-gray-300">
+                          <td className="px-4 py-3.5 text-xs text-content-muted">
                             {trip.travelers_count || trip.pax_no || 1} Pax
                           </td>
-                          <td className="px-4 py-3.5 font-semibold text-gray-900 dark:text-white">
+                          <td className="px-4 py-3.5 font-semibold text-content">
                             {trip.amount ? `₹${trip.amount}` : '—'}
                           </td>
                           <td className="px-4 py-3.5">
                             <span
-                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                                statusColors[trip.status] || statusColors.CONFIRMED
-                              }`}
+                              className={`inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold ${ statusColors[trip.status] || statusColors.CONFIRMED }`}
                             >
                               {trip.status || 'CONFIRMED'}
                             </span>
@@ -909,7 +904,7 @@ const CustomerDetails = () => {
                                 actions={[
                                   {
                                     label: 'View Trip Details',
-                                    icon: <Eye className="h-4 w-4 text-indigo-500" />,
+                                    icon: <Eye className="h-4 w-4 text-primary" />,
                                     onClick: () => setSelectedTrip(trip),
                                   },
                                 ]}
@@ -929,58 +924,58 @@ const CustomerDetails = () => {
           {activeTab === 'reviews' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
                   {tabData.reviews?.length || 0} Customer Reviews
                 </p>
               </div>
 
               {tabLoading ? (
-                <div className="p-12 text-center text-sm text-gray-400">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-indigo-600" />
+                <div className="p-12 text-center text-sm text-content-subtle">
+                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
                   Loading reviews...
                 </div>
               ) : !tabData.reviews || tabData.reviews.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-400 dark:border-gray-700">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
                   No reviews submitted by this customer.
                 </p>
               ) : (
-                <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
-                  <ManagementTable><table className="w-full table-fixed divide-y divide-gray-200 text-left text-sm dark:divide-gray-800">
-                    <thead className="bg-gray-50 dark:bg-gray-800/70">
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <ManagementTable><table className="w-full table-fixed divide-y divide-border text-left text-sm">
+                    <thead className="bg-surface-muted">
                       <tr>
-                        <th className="w-[18%] break-words px-1 py-3 font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Reviewer</th>
-                        <th className="w-[12%] break-words px-1 py-3 font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Rating</th>
-                        <th className="w-[15%] break-words px-1 py-3 font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Package</th>
-                        <th className="w-[13%] break-words px-1 py-3 font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Review</th>
-                        <th className="w-[12%] break-words px-1 py-3 font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Gallery</th>
-                        <th className="w-[12%] break-words px-1 py-3 font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Status</th>
-                        <th className="w-[8%] break-words px-1 py-3 font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Date</th>
-                        <th className="w-[10%] break-words px-1 py-3 text-right font-semibold text-gray-700 dark:text-gray-200 sm:px-2 lg:px-4">Actions</th>
+                        <th className="w-[18%] break-words px-1 py-3 font-semibold text-content-muted sm:px-2 lg:px-4">Reviewer</th>
+                        <th className="w-[12%] break-words px-1 py-3 font-semibold text-content-muted sm:px-2 lg:px-4">Rating</th>
+                        <th className="w-[15%] break-words px-1 py-3 font-semibold text-content-muted sm:px-2 lg:px-4">Package</th>
+                        <th className="w-[13%] break-words px-1 py-3 font-semibold text-content-muted sm:px-2 lg:px-4">Review</th>
+                        <th className="w-[12%] break-words px-1 py-3 font-semibold text-content-muted sm:px-2 lg:px-4">Gallery</th>
+                        <th className="w-[12%] break-words px-1 py-3 font-semibold text-content-muted sm:px-2 lg:px-4">Status</th>
+                        <th className="w-[8%] break-words px-1 py-3 font-semibold text-content-muted sm:px-2 lg:px-4">Date</th>
+                        <th className="w-[10%] break-words px-1 py-3 text-right font-semibold text-content-muted sm:px-2 lg:px-4">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                    <tbody className="divide-y divide-border">
                       {tabData.reviews.map((rev, idx) => (
                         <tr
                           key={rev.id || idx}
                           onClick={() => setSelectedReview(rev)}
-                          className="cursor-pointer transition-colors hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10"
+                          className="cursor-pointer transition-colors hover:bg-primary-soft/50"
                         >
                           <td className="min-w-0 px-1 py-3.5 sm:px-2 lg:px-4">
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-3">
                               {rev.customer_profile_picture ? (
                                 <img src={rev.customer_profile_picture} alt={rev.name || 'Reviewer'} className="h-9 w-9 shrink-0 rounded-full object-cover" />
                               ) : (
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">
                                   {(rev.name || 'C').charAt(0).toUpperCase()}
                                 </div>
                               )}
                               <div className="min-w-0">
-                                <p className="max-w-40 truncate font-semibold text-gray-900 dark:text-white">{rev.name || 'Anonymous'}</p>
+                                <p className="max-w-40 truncate font-semibold text-content">{rev.name || 'Anonymous'}</p>
                               </div>
                             </div>
                           </td>
                           <td className="px-1 py-3.5 sm:px-2 lg:px-4">
-                            <div className="flex flex-wrap items-center gap-0.5 text-amber-500" title={`${rev.rating || 0} out of 5`}>
+                            <div className="flex flex-wrap items-center gap-1 text-warning" title={`${rev.rating || 0} out of 5`}>
                               {Array.from({ length: 5 }).map((_, i) => (
                                 <Star
                                   key={i}
@@ -989,13 +984,13 @@ const CustomerDetails = () => {
                               ))}
                             </div>
                           </td>
-                          <td className="break-words px-1 py-3.5 text-xs text-gray-600 dark:text-gray-300 sm:px-2 lg:px-4">
+                          <td className="break-words px-1 py-3.5 text-xs text-content-muted sm:px-2 lg:px-4">
                             {rev.package_name || rev.package_title || '—'}
                           </td>
-                          <td className="px-1 py-3.5 text-xs text-gray-600 dark:text-gray-300 sm:px-2 lg:px-4">
+                          <td className="px-1 py-3.5 text-xs text-content-muted sm:px-2 lg:px-4">
                             <p className="line-clamp-2 break-words">{rev.review || 'No written text'}</p>
                           </td>
-                          <td className="min-w-0 px-1 py-3.5 text-xs text-gray-600 dark:text-gray-300 sm:px-2 lg:px-4">
+                          <td className="min-w-0 px-1 py-3.5 text-xs text-content-muted sm:px-2 lg:px-4">
                             {Array.isArray(rev.review_gallery) && rev.review_gallery.length > 0 ? (
                               <div className="flex min-w-0 flex-wrap items-center gap-1">
                                 {rev.review_gallery.slice(0, 1).map((media, mediaIndex) => {
@@ -1015,15 +1010,15 @@ const CustomerDetails = () => {
                           </td>
                           <td className="px-1 py-3.5 sm:px-2 lg:px-4">
                             <div className="flex flex-col items-start gap-1">
-                              <span title={rev.is_verified ? 'Verified' : 'Unverified'} className={`max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${rev.is_verified ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'}`}>
+                              <span title={rev.is_verified ? 'Verified' : 'Unverified'} className={`max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${rev.is_verified ? 'bg-success-soft text-success' : 'bg-surface-muted text-content-subtle'}`}>
                                 {rev.is_verified ? 'Verified' : 'Unverified'}
                               </span>
-                              <span title={rev.is_published ? 'Published' : 'Unpublished'} className={`max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${rev.is_published ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'}`}>
+                              <span title={rev.is_published ? 'Published' : 'Unpublished'} className={`max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${rev.is_published ? 'bg-info-soft text-info' : 'bg-surface-muted text-content-subtle'}`}>
                                 {rev.is_published ? 'Published' : 'Unpublished'}
                               </span>
                             </div>
                           </td>
-                          <td className="break-words px-1 py-3.5 text-xs text-gray-500 dark:text-gray-400 sm:px-2 lg:px-4">
+                          <td className="break-words px-1 py-3.5 text-xs text-content-subtle sm:px-2 lg:px-4">
                             {formatShortDate(rev.created_at)}
                           </td>
                           <td className="px-1 py-3.5 text-right sm:px-2 lg:px-4" onClick={(e) => e.stopPropagation()}>
@@ -1033,7 +1028,7 @@ const CustomerDetails = () => {
                                 actions={[
                                   {
                                     label: 'View Review',
-                                    icon: <Eye className="h-4 w-4 text-indigo-500" />,
+                                    icon: <Eye className="h-4 w-4 text-primary" />,
                                     onClick: () => setSelectedReview(rev),
                                   },
                                 ]}
@@ -1053,51 +1048,51 @@ const CustomerDetails = () => {
           {activeTab === 'referrals' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
                   {tabData.referrals?.length || 0} Referrals
                 </p>
               </div>
 
               {tabLoading ? (
-                <div className="p-12 text-center text-sm text-gray-400">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-indigo-600" />
+                <div className="p-12 text-center text-sm text-content-subtle">
+                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
                   Loading referrals...
                 </div>
               ) : !tabData.referrals || tabData.referrals.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-400 dark:border-gray-700">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
                   No referrals recorded for this customer.
                 </p>
               ) : (
-                <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
-                  <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-800">
-                    <thead className="bg-gray-50 dark:bg-gray-800/70">
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+                    <thead className="bg-surface-muted">
                       <tr>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Referred Contact</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Reward Points</th>
-                        <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Date</th>
-                        <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Referred Contact</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Reward Points</th>
+                        <th className="px-4 py-3 font-semibold text-content-muted">Date</th>
+                        <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                    <tbody className="divide-y divide-border">
                       {tabData.referrals.map((ref, idx) => (
                         <tr
                           key={ref.id || idx}
                           onClick={() => setSelectedReferral(ref)}
-                          className="cursor-pointer transition-colors hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10"
+                          className="cursor-pointer transition-colors hover:bg-primary-soft/50"
                         >
-                          <td className="px-4 py-3.5 font-medium text-gray-900 dark:text-white">
+                          <td className="px-4 py-3.5 font-medium text-content">
                             {ref.referred_name || ref.contact || 'Referee'}
                           </td>
                           <td className="px-4 py-3.5">
-                            <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                            <span className="inline-flex rounded-full bg-success-soft px-3 py-0.5 text-xs font-semibold text-success">
                               {ref.status || 'CONVERTED'}
                             </span>
                           </td>
-                          <td className="px-4 py-3.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                          <td className="px-4 py-3.5 text-xs font-semibold text-primary">
                             {ref.reward_points || 0} pts
                           </td>
-                          <td className="px-4 py-3.5 text-xs text-gray-500 dark:text-gray-400">
+                          <td className="px-4 py-3.5 text-xs text-content-subtle">
                             {formatShortDate(ref.created_at)}
                           </td>
                           <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
@@ -1107,7 +1102,7 @@ const CustomerDetails = () => {
                                 actions={[
                                   {
                                     label: 'View Referral Details',
-                                    icon: <Eye className="h-4 w-4 text-indigo-500" />,
+                                    icon: <Eye className="h-4 w-4 text-primary" />,
                                     onClick: () => setSelectedReferral(ref),
                                   },
                                 ]}
@@ -1126,12 +1121,12 @@ const CustomerDetails = () => {
           {['wishlist', 'invoices', 'ledger'].includes(activeTab) && (
             <div className="space-y-4">
               {tabLoading ? (
-                <div className="p-12 text-center text-sm text-gray-400">
-                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-indigo-600" />
+                <div className="p-12 text-center text-sm text-content-subtle">
+                  <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-primary" />
                   Loading {TABS.find((tab) => tab.key === activeTab)?.label.toLowerCase()}...
                 </div>
               ) : !tabData[activeTab]?.length ? (
-                <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-400 dark:border-gray-700">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-content-subtle">
                   No {TABS.find((tab) => tab.key === activeTab)?.label.toLowerCase()} records found for this customer.
                 </p>
               ) : activeTab === 'wishlist' ? (
@@ -1139,30 +1134,30 @@ const CustomerDetails = () => {
                   {tabData.wishlist.map((item, index) => (
                     <article
                       key={item.wishlist_id || item.id || item.package_id || index}
-                      className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+                      className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                     >
-                      <div className="flex items-start gap-4 bg-gradient-to-br from-rose-50 via-white to-indigo-50 p-4 dark:from-rose-950/20 dark:via-gray-900 dark:to-indigo-950/20">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-rose-500 shadow-sm dark:bg-gray-800">
+                      <div className="flex items-start gap-4 bg-gradient-to-br from-danger-soft via-white to-primary-soft p-4 from-danger/20 via-surface to-primary/20">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-surface text-danger shadow-sm">
                           <Heart className="h-5 w-5 fill-current" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            {item.tour_code && <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">{item.tour_code}</span>}
-                            {item.is_featured && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Featured</span>}
+                            {item.tour_code && <span className="text-[11px] font-bold uppercase tracking-wider text-primary">{item.tour_code}</span>}
+                            {item.is_featured && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-semibold text-warning">Featured</span>}
                           </div>
-                          <h3 className="mt-1 text-base font-bold text-gray-900 dark:text-white">{item.title || 'Saved tour'}</h3>
-                          <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+                          <h3 className="mt-1 text-base font-bold text-content">{item.title || 'Saved tour'}</h3>
+                          <p className="mt-1 text-xs font-medium text-content-subtle">
                             {[item.destination, item.type?.replace(/_/g, ' ')].filter(Boolean).join(' · ') || 'Tour package'}
                           </p>
                         </div>
                       </div>
                       <div className="space-y-3 p-4">
-                        <p className="line-clamp-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                        <p className="line-clamp-3 text-sm leading-6 text-content-muted">
                           {item.description || 'This tour is saved in the customer wishlist.'}
                         </p>
-                        <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3 text-xs dark:border-gray-800">
-                          <span className="text-gray-500 dark:text-gray-400">Added to wishlist</span>
-                          <span className="font-medium text-gray-700 dark:text-gray-200">{formatShortDate(item.wishlisted_at)}</span>
+                        <div className="flex items-center justify-between gap-3 border-t border-border pt-3 text-xs">
+                          <span className="text-content-subtle">Added to wishlist</span>
+                          <span className="font-medium text-content-muted">{formatShortDate(item.wishlisted_at)}</span>
                         </div>
                       </div>
                     </article>
@@ -1185,44 +1180,44 @@ const CustomerDetails = () => {
                     const lineItems = Array.isArray(breakdown.items) ? breakdown.items : [];
 
                     return (
-                      <article key={invoice.id || invoice.booking_id || invoice.invoice_id || index} className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
-                        <div className="flex flex-col justify-between gap-3 border-b border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-gray-800 dark:bg-gray-800/40 sm:flex-row sm:items-center">
+                      <article key={invoice.id || invoice.booking_id || invoice.invoice_id || index} className="overflow-hidden rounded-xl border border-border bg-surface">
+                        <div className="flex flex-col justify-between gap-3 border-b border-border bg-surface-muted/70 px-4 py-3 sm:flex-row sm:items-center">
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">{invoice.booking_code || invoice.invoice_number || 'Booking invoice'}</p>
-                            <h3 className="mt-1 truncate text-sm font-bold text-gray-900 dark:text-white">{invoice.tour_name || invoice.package_name || 'Travel booking'}</h3>
-                            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                            <p className="truncate text-xs font-semibold uppercase tracking-wide text-primary">{invoice.booking_code || invoice.invoice_number || 'Booking invoice'}</p>
+                            <h3 className="mt-1 truncate text-sm font-bold text-content">{invoice.tour_name || invoice.package_name || 'Travel booking'}</h3>
+                            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-content-subtle">
                               {invoice.passenger_count != null && <span>{invoice.passenger_count} passengers</span>}
                             </div>
                           </div>
-                          <span className={`inline-flex w-fit shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${getInvoiceStatusClass(status)}`}>{status.replace(/_/g, ' ')}</span>
+                          <span className={`inline-flex w-fit shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${getInvoiceStatusClass(status)}`}>{status.replace(/_/g, ' ')}</span>
                         </div>
 
                         <div className="space-y-4 p-4">
                           {lineItems.length > 0 && (
-                            <div className="divide-y divide-gray-100 rounded-lg border border-gray-100 px-3 dark:divide-gray-800 dark:border-gray-800">
+                            <div className="divide-y divide-border rounded-lg border border-border px-3">
                               {lineItems.map((item, itemIndex) => (
                                 <div key={item.id || itemIndex} className="flex items-center justify-between gap-3 py-2 text-sm">
                                   <div className="min-w-0">
-                                    <p className="truncate font-medium text-gray-800 dark:text-gray-200">{item.name || item.description || item.title || `Charge ${itemIndex + 1}`}</p>
-                                    {item.quantity != null && <p className="text-xs text-gray-500">Qty {item.quantity}</p>}
+                                    <p className="truncate font-medium text-content">{item.name || item.description || item.title || `Charge ${itemIndex + 1}`}</p>
+                                    {item.quantity != null && <p className="text-xs text-content-subtle">Qty {item.quantity}</p>}
                                   </div>
-                                  {(item.amount != null || item.total_price != null || item.price != null) && <span className="shrink-0 font-semibold text-gray-900 dark:text-white">{formatCurrencyAmount(item.amount ?? item.total_price ?? item.price, currency)}</span>}
+                                  {(item.amount != null || item.total_price != null || item.price != null) && <span className="shrink-0 font-semibold text-content">{formatCurrencyAmount(item.amount ?? item.total_price ?? item.price, currency)}</span>}
                                 </div>
                               ))}
                             </div>
                           )}
 
                           {amountRows.length > 0 ? (
-                            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                            <dl className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                               {amountRows.map((item) => (
-                                <div key={item.label} className={`min-w-0 rounded-lg px-3 py-2 ${item.strong ? 'bg-indigo-50 dark:bg-indigo-900/20' : item.due ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-gray-50 dark:bg-gray-800/60'}`}>
-                                  <dt className="truncate text-xs text-gray-500 dark:text-gray-400">{item.label}</dt>
-                                  <dd className={`mt-1 break-words text-sm font-semibold ${item.due ? 'text-amber-700 dark:text-amber-300' : 'text-gray-900 dark:text-white'}`}>{formatCurrencyAmount(item.value, currency)}</dd>
+                                <div key={item.label} className={`min-w-0 rounded-lg px-3 py-2 ${item.strong ? 'bg-primary-soft' : item.due ? 'bg-warning-soft' : 'bg-surface-muted'}`}>
+                                  <dt className="truncate text-xs text-content-subtle">{item.label}</dt>
+                                  <dd className={`mt-1 break-words text-sm font-semibold ${item.due ? 'text-warning' : 'text-content'}`}>{formatCurrencyAmount(item.value, currency)}</dd>
                                 </div>
                               ))}
                             </dl>
                           ) : (
-                            <p className="text-sm text-gray-500 dark:text-gray-400">No price breakdown available.</p>
+                            <p className="text-sm text-content-subtle">No price breakdown available.</p>
                           )}
                         </div>
                       </article>
@@ -1230,20 +1225,20 @@ const CustomerDetails = () => {
                   })}
                 </div>
               ) : (
-                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                <div className="divide-y divide-border">
                   {tabData[activeTab].map((record, index) => {
                     const fields = Object.entries(record || {});
                     return (
                       <dl key={record?.id || record?.invoice_id || record?.entry_id || index} className="grid grid-cols-1 gap-x-6 gap-y-3 py-4 first:pt-0 sm:grid-cols-2 lg:grid-cols-3">
                         {fields.length ? fields.map(([key, value]) => (
                           <div key={key} className="min-w-0">
-                            <dt className="text-xs capitalize text-gray-500 dark:text-gray-400">{key.replace(/_/g, ' ')}</dt>
-                            <dd className="mt-1 break-words text-sm font-medium text-gray-900 dark:text-white">{formatTabValue(value)}</dd>
+                            <dt className="text-xs capitalize text-content-subtle">{key.replace(/_/g, ' ')}</dt>
+                            <dd className="mt-1 break-words text-sm font-medium text-content">{formatTabValue(value)}</dd>
                           </div>
                         )) : (
                           <div className="sm:col-span-2 lg:col-span-3">
-                            <dt className="text-xs text-gray-500 dark:text-gray-400">Record</dt>
-                            <dd className="mt-1 break-all font-mono text-xs text-gray-700 dark:text-gray-300">{JSON.stringify(record)}</dd>
+                            <dt className="text-xs text-content-subtle">Record</dt>
+                            <dd className="mt-1 break-all font-mono text-xs text-content-muted">{JSON.stringify(record)}</dd>
                           </div>
                         )}
                       </dl>
@@ -1279,10 +1274,10 @@ const CustomerDetails = () => {
         size="lg"
         footer={(
           <div className="flex items-center justify-end gap-3">
-            <button type="button" onClick={closeDocumentUpload} className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800">
+            <button type="button" onClick={closeDocumentUpload} className="rounded-xl border border-border-strong px-4 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted">
               Cancel
             </button>
-            <button type="submit" form="customer-document-form" disabled={documentUploadSaving} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+            <button type="submit" form="customer-document-form" disabled={documentUploadSaving} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:opacity-60">
               {documentUploadSaving ? 'Uploading...' : 'Upload document'}
             </button>
           </div>
@@ -1290,7 +1285,7 @@ const CustomerDetails = () => {
       >
         <form id="customer-document-form" onSubmit={handleDocumentUpload} className="space-y-4 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Document type</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Document type</label>
             <SelectField
               options={['ID_PROOF', 'ADDRESS_PROOF', 'TOUR_DOCUMENT', 'OTHER'].map((type) => ({ value: type, label: type }))}
               value={{ value: documentUploadForm.document_type, label: documentUploadForm.document_type }}
@@ -1302,22 +1297,22 @@ const CustomerDetails = () => {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Title</label>
             <input
               value={documentUploadForm.title}
               onChange={(event) => setDocumentUploadForm((current) => ({ ...current, title: event.target.value }))}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary"
               placeholder="Enter title"
               required
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Description</label>
             <textarea
               value={documentUploadForm.description}
               onChange={(event) => setDocumentUploadForm((current) => ({ ...current, description: event.target.value }))}
               rows={3}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary"
               placeholder="Optional description"
             />
           </div>
@@ -1352,7 +1347,7 @@ const CustomerDetails = () => {
             <button
               type="button"
               onClick={() => setSelectedEnquiry(null)}
-              className="rounded-2xl border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="rounded-2xl border border-border-strong bg-surface px-5 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Close
             </button>
@@ -1362,19 +1357,17 @@ const CustomerDetails = () => {
         {selectedEnquiry && (
           <div className="space-y-5 p-1">
             {/* Header Badge Row */}
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-100 dark:border-gray-800">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-border">
               <div>
-                <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                <span className="font-mono text-xs font-bold text-primary">
                   {selectedEnquiry.enquiry_code || 'Enquiry'}
                 </span>
-                <h3 className="mt-0.5 text-base font-bold text-gray-900 dark:text-white">
+                <h3 className="mt-0.5 text-base font-bold text-content">
                   {selectedEnquiry.subject || 'Travel Enquiry'}
                 </h3>
               </div>
               <span
-                className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
-                  statusColors[selectedEnquiry.status] || statusColors.NEW
-                }`}
+                className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${ statusColors[selectedEnquiry.status] || statusColors.NEW }`}
               >
                 {selectedEnquiry.status || 'NEW'}
               </span>
@@ -1382,83 +1375,83 @@ const CustomerDetails = () => {
 
             {/* Message Content */}
             {selectedEnquiry.message && (
-              <div className="rounded-xl bg-slate-50 p-3.5 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800">
-                <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 mb-1">Message / Notes</p>
-                <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap">{selectedEnquiry.message}</p>
+              <div className="rounded-xl bg-surface-muted p-4 border border-border">
+                <p className="text-xs font-semibold text-content-subtle mb-1">Message / Notes</p>
+                <p className="text-sm text-content whitespace-pre-wrap">{selectedEnquiry.message}</p>
               </div>
             )}
 
             {/* Structured Fields */}
             <dl className="grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Enquirer Name</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.enquirer_name || customer?.name || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Enquirer Name</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.enquirer_name || customer?.name || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Enquirer Phone</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.enquirer_phone || customer?.mobile || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Enquirer Phone</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.enquirer_phone || customer?.mobile || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Enquiry Type</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white capitalize">{selectedEnquiry.enquiry_type?.replace(/_/g, ' ') || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Enquiry Type</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content capitalize">{selectedEnquiry.enquiry_type?.replace(/_/g, ' ') || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Channel</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.channel || 'WEBSITE'}</dd>
+                <dt className="text-xs text-content-subtle">Channel</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.channel || 'WEBSITE'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Destination</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.destination_name || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Destination</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.destination_name || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Travel Date</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.travel_date ? formatShortDate(selectedEnquiry.travel_date) : 'Flexible'}</dd>
+                <dt className="text-xs text-content-subtle">Travel Date</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.travel_date ? formatShortDate(selectedEnquiry.travel_date) : 'Flexible'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Duration</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">
+                <dt className="text-xs text-content-subtle">Duration</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">
                   {selectedEnquiry.travel_duration_day ? `${selectedEnquiry.travel_duration_day} Days / ${selectedEnquiry.travel_duration_night || 0} Nights` : '—'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Pax Count</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">
+                <dt className="text-xs text-content-subtle">Pax Count</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">
                   {Number(selectedEnquiry.adult_count || 0) +
                     Number(selectedEnquiry.child_count || 0) +
                     Number(selectedEnquiry.senior_count || 0) || '—'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Rooms Required</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.room_count || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Rooms Required</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.room_count || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Hotel Category</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.hotel_category || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Hotel Category</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.hotel_category || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Room Type</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.room_type || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Room Type</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.room_type || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Vehicle Type</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.vehicle_type || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Vehicle Type</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.vehicle_type || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Vehicle Count</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.vehicle_count || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Vehicle Count</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.vehicle_count || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Meal Plan</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.meal_plan || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Meal Plan</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.meal_plan || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Special Requirements</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedEnquiry.special_requirements || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Special Requirements</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedEnquiry.special_requirements || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500 dark:text-gray-400">Submitted At</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{formatDate(selectedEnquiry.created_at)}</dd>
+                <dt className="text-xs text-content-subtle">Submitted At</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{formatDate(selectedEnquiry.created_at)}</dd>
               </div>
             </dl>
           </div>
@@ -1477,7 +1470,7 @@ const CustomerDetails = () => {
             <button
               type="button"
               onClick={() => setSelectedTrip(null)}
-              className="rounded-2xl border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="rounded-2xl border border-border-strong bg-surface px-5 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Close
             </button>
@@ -1486,28 +1479,28 @@ const CustomerDetails = () => {
       >
         {selectedTrip && (
           <div className="space-y-4 p-1">
-            <div className="pb-3 border-b border-gray-100 dark:border-gray-800">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+            <div className="pb-3 border-b border-border">
+              <h3 className="text-lg font-bold text-content">
                 {selectedTrip.title || selectedTrip.package_name || 'Tour Package'}
               </h3>
-              <p className="text-xs text-gray-500">{selectedTrip.variant_name || 'Standard Variant'}</p>
+              <p className="text-xs text-content-subtle">{selectedTrip.variant_name || 'Standard Variant'}</p>
             </div>
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-4">
               <div>
-                <dt className="text-xs text-gray-500">Departure Date</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{formatShortDate(selectedTrip.departure_date)}</dd>
+                <dt className="text-xs text-content-subtle">Departure Date</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{formatShortDate(selectedTrip.departure_date)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Travelers</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedTrip.travelers_count || 1} Pax</dd>
+                <dt className="text-xs text-content-subtle">Travelers</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedTrip.travelers_count || 1} Pax</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Booking Amount</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedTrip.amount ? `₹${selectedTrip.amount}` : '—'}</dd>
+                <dt className="text-xs text-content-subtle">Booking Amount</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedTrip.amount ? `₹${selectedTrip.amount}` : '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Status</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedTrip.status || 'CONFIRMED'}</dd>
+                <dt className="text-xs text-content-subtle">Status</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedTrip.status || 'CONFIRMED'}</dd>
               </div>
             </dl>
           </div>
@@ -1526,7 +1519,7 @@ const CustomerDetails = () => {
             <button
               type="button"
               onClick={() => setSelectedReview(null)}
-              className="rounded-2xl border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="rounded-2xl border border-border-strong bg-surface px-5 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Close
             </button>
@@ -1539,16 +1532,16 @@ const CustomerDetails = () => {
               {selectedReview.customer_profile_picture ? (
                 <img src={selectedReview.customer_profile_picture} alt={selectedReview.name || 'Reviewer'} className="h-12 w-12 rounded-full object-cover" />
               ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft font-bold text-primary">
                   {(selectedReview.name || 'C').charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <p className="font-semibold text-gray-900 dark:text-white">{selectedReview.name || 'Anonymous'}</p>
+                <p className="font-semibold text-content">{selectedReview.name || 'Anonymous'}</p>
               </div>
             </div>
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-1 text-amber-500">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <div className="flex items-center gap-1 text-warning">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
                     key={i}
@@ -1556,26 +1549,26 @@ const CustomerDetails = () => {
                   />
                 ))}
               </div>
-              <span className="text-xs text-gray-400">{formatShortDate(selectedReview.created_at)}</span>
+              <span className="text-xs text-content-subtle">{formatShortDate(selectedReview.created_at)}</span>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-gray-400">Package: <span className="font-mono">{selectedReview.package_name || selectedReview.package_title || '—'}</span></p>
-              <p className="text-xs text-gray-400">Status: {selectedReview.is_verified ? 'Verified' : 'Unverified'} · {selectedReview.is_published ? 'Published' : 'Unpublished'}</p>
+              <p className="text-xs text-content-subtle">Package: <span className="font-mono">{selectedReview.package_name || selectedReview.package_title || '—'}</span></p>
+              <p className="text-xs text-content-subtle">Status: {selectedReview.is_verified ? 'Verified' : 'Unverified'} · {selectedReview.is_published ? 'Published' : 'Unpublished'}</p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 dark:bg-gray-800/60">
-              <p className="text-xs text-gray-400 mb-1">Review</p>
-              <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap">{selectedReview.review || 'No written review'}</p>
+            <div className="rounded-xl bg-surface-muted p-4">
+              <p className="text-xs text-content-subtle mb-1">Review</p>
+              <p className="text-sm text-content whitespace-pre-wrap">{selectedReview.review || 'No written review'}</p>
             </div>
             {Array.isArray(selectedReview.review_gallery) && selectedReview.review_gallery.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400">Review gallery</p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <p className="mb-2 text-xs font-semibold text-content-subtle">Review gallery</p>
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 sm:grid-cols-3">
                   {selectedReview.review_gallery.map((media, index) => {
                     const url = typeof media === 'string' ? media : media?.url;
                     if (!url) return null;
                     const isVideo = media?.type === 'video' || /\.(mp4|mov|webm|ogg)(\?|$)/i.test(url);
                     return isVideo ? (
-                      <video key={media.id || url} src={url} controls className="aspect-square w-full rounded-lg bg-black object-contain" />
+                      <video key={media.id || url} src={url} controls className="aspect-square w-full rounded-lg bg-canvas object-contain" />
                     ) : (
                       <img key={media.id || url} src={url} alt={media?.alt || `Review gallery item ${index + 1}`} className="aspect-square w-full rounded-lg object-cover" />
                     );
@@ -1599,7 +1592,7 @@ const CustomerDetails = () => {
             <button
               type="button"
               onClick={() => setSelectedReferral(null)}
-              className="rounded-2xl border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="rounded-2xl border border-border-strong bg-surface px-5 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Close
             </button>
@@ -1608,22 +1601,22 @@ const CustomerDetails = () => {
       >
         {selectedReferral && (
           <div className="space-y-4 p-1">
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-4">
               <div>
-                <dt className="text-xs text-gray-500">Referee Contact</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{selectedReferral.referred_name || selectedReferral.contact || '—'}</dd>
+                <dt className="text-xs text-content-subtle">Referee Contact</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{selectedReferral.referred_name || selectedReferral.contact || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Status</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-emerald-600">{selectedReferral.status || 'CONVERTED'}</dd>
+                <dt className="text-xs text-content-subtle">Status</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-success">{selectedReferral.status || 'CONVERTED'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Reward Points</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-indigo-600">{selectedReferral.reward_points || 0} pts</dd>
+                <dt className="text-xs text-content-subtle">Reward Points</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-primary">{selectedReferral.reward_points || 0} pts</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Referral Date</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">{formatShortDate(selectedReferral.created_at)}</dd>
+                <dt className="text-xs text-content-subtle">Referral Date</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-content">{formatShortDate(selectedReferral.created_at)}</dd>
               </div>
             </dl>
           </div>
@@ -1642,7 +1635,7 @@ const CustomerDetails = () => {
             <button
               type="button"
               onClick={() => setIsEditOpen(false)}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Cancel
             </button>
@@ -1650,7 +1643,7 @@ const CustomerDetails = () => {
               type="submit"
               form="customer-edit-form"
               disabled={saving}
-              className="rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? 'Saving…' : 'Save Changes'}
             </button>
@@ -1660,20 +1653,20 @@ const CustomerDetails = () => {
         <form id="customer-edit-form" onSubmit={handleEditSubmit} className="space-y-5 p-1">
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Full name <span className="text-red-500">*</span>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">
+                Full name <span className="text-danger">*</span>
               </label>
               <input
                 value={editForm.name}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Enter full name"
                 required
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Source</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Source</label>
               <SelectField
                 options={sourceOptions}
                 value={sourceOptions.find((o) => o.value === editForm.source) || null}
@@ -1685,63 +1678,63 @@ const CustomerDetails = () => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Mobile</label>
-              <input
+              <label htmlFor="customer-details-mobile" className="mb-1.5 block text-sm font-medium text-content-muted">Mobile</label>
+              <PhoneInput
+                id="customer-details-mobile"
+                label="Mobile"
                 value={editForm.mobile}
-                onChange={(e) => setEditForm((prev) => ({ ...prev, mobile: e.target.value }))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                placeholder="e.g. +91 9876543210"
+                onChange={(value) => setEditForm((prev) => ({ ...prev, mobile: value }))}
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Email</label>
               <input
                 type="email"
                 value={editForm.email}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, email: e.target.value }))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="customer@email.com"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Address</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Address</label>
               <input
                 value={editForm.address}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, address: e.target.value }))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Street, City, State"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Emergency contact name</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Emergency contact name</label>
               <input
                 value={editForm.emergency_contact_name}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, emergency_contact_name: e.target.value }))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Contact person name"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Emergency contact mobile</label>
-              <input
+              <label htmlFor="customer-details-emergency-mobile" className="mb-1.5 block text-sm font-medium text-content-muted">Emergency contact mobile</label>
+              <PhoneInput
+                id="customer-details-emergency-mobile"
+                label="Emergency contact mobile"
                 value={editForm.emergency_contact_mobile}
-                onChange={(e) => setEditForm((prev) => ({ ...prev, emergency_contact_mobile: e.target.value }))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                placeholder="+91 9876543210"
+                onChange={(value) => setEditForm((prev) => ({ ...prev, emergency_contact_mobile: value }))}
               />
             </div>
 
             <div className="flex items-center gap-6 md:col-span-2">
-              <label className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted cursor-pointer">
                 <input
                   type="checkbox"
                   checked={editForm.is_active}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, is_active: e.target.checked }))}
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
                 />
                 <UserCheck className="h-4 w-4" />
                 Active account

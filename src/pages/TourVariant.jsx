@@ -244,15 +244,15 @@ const TourVariant = () => {
         <button
           type="button"
           onClick={() => navigate('/tour-packages')}
-          className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
+          className="mb-3 inline-flex items-center gap-2 text-sm font-medium transition hover:text-content-muted text-content-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Back to packages
         </button>
-        <h1 className="bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300 md:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-content">
           {packageInfo ? packageInfo.title : 'Tour Package'}
         </h1>
         {packageInfo && (
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-content-subtle">
             {packageInfo.destination || packageInfo.tour_code || packageId}
           </p>
         )}
@@ -260,12 +260,12 @@ const TourVariant = () => {
 
       {/* ── Navigation hub tabs & Actions ── */}
       <div className="flex flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex w-fit gap-1 rounded-2xl border border-gray-200 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800">
+        <div className="flex w-fit gap-1 rounded-2xl border border-border bg-surface-muted p-1">
           <button
             type="button"
             aria-label="Variants"
             title="Variants"
-            className="flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm dark:bg-gray-900 dark:text-white"
+            className="flex items-center gap-2 rounded-xl bg-surface px-5 py-3 text-sm font-semibold text-content shadow-sm"
           >
             <Route className="h-4 w-4" />
             <span className="hidden sm:inline">Variants</span>
@@ -276,7 +276,7 @@ const TourVariant = () => {
               onClick={goToReviews}
               aria-label="Reviews"
               title="Reviews"
-              className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-gray-500 transition hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              className="flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-content-subtle transition hover:text-content-muted"
             >
               <Star className="h-4 w-4" />
               <span className="hidden sm:inline">Reviews</span>
@@ -290,7 +290,7 @@ const TourVariant = () => {
             onClick={() => loadVariants(currentPage, itemsPerPage)}
             aria-label="Refresh variants"
             title="Refresh variants"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 sm:px-3"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface p-3 text-sm font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -300,7 +300,7 @@ const TourVariant = () => {
             onClick={openCreateModal}
             aria-label="Add variant"
             title="Add variant"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 p-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 sm:px-4"
+            className="page-primary-action"
           >
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">Add variant</span>
@@ -312,12 +312,12 @@ const TourVariant = () => {
       <div className="px-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search variants..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -325,82 +325,82 @@ const TourVariant = () => {
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredVariants.length} record{filteredVariants.length === 1 ? '' : 's'}
           </span>
         </div>
       </div>
 
       {/* ── Variants table ── */}
-      <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.04)] dark:border-gray-700 dark:bg-gray-900">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_10px_30px_rgb(var(--color-canvas)/0.04)]">
         {loading ? (
-          <div className="p-12 text-center text-sm text-gray-500">Loading variants...</div>
+          <div className="p-12 text-center text-sm text-content-subtle">Loading variants...</div>
         ) : filteredVariants.length === 0 ? (
-          <div className="p-12 text-center text-sm text-gray-500">No variants available.</div>
+          <div className="p-12 text-center text-sm text-content-subtle">No variants available.</div>
         ) : (
           <div className="overflow-hidden">
             <div className="overflow-x-auto">
-              <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-                <thead className="bg-gray-50 dark:bg-gray-800/70">
+              <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+                <thead className="bg-surface-muted">
                   <tr>
-                    <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Variant</th>
-                    <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Season</th>
-                    <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Duration</th>
-                    <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Price</th>
-                    <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                    <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                    <th className="px-4 py-3 font-semibold text-content-muted">Variant</th>
+                    <th className="px-4 py-3 font-semibold text-content-muted">Season</th>
+                    <th className="px-4 py-3 font-semibold text-content-muted">Duration</th>
+                    <th className="px-4 py-3 font-semibold text-content-muted">Price</th>
+                    <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                    <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody className="divide-y divide-border">
                   {filteredVariants.map((variant) => (
                     <tr
                       key={variant.id}
                       onClick={() => goToDetails(variant)}
-                      className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                      className="cursor-pointer hover:bg-surface-muted"
                     >
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-100 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-300">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
                             <Route className="h-4 w-4" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-semibold text-gray-900 dark:text-white">{variant.name}</span>
+                              <span className="font-semibold text-content">{variant.name}</span>
                               {variant.is_default && (
-                                <span className="rounded-full bg-cyan-50 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300">
+                                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
                                   Default
                                 </span>
                               )}
                               {variant.badge && (
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                                <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-semibold text-warning">
                                   {variant.badge}
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-gray-500 dark:text-gray-400">{variant.slug}</div>
+                            <div className="text-xs text-content-subtle">{variant.slug}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                      <td className="px-4 py-4 text-sm text-content-muted">
                         {variant.season_name || 'N/A'}
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                      <td className="px-4 py-4 text-sm text-content-muted">
                         {variant.duration_days ?? 0}D / {variant.duration_nights ?? 0}N
                       </td>
                       <td className="px-4 py-4 text-sm">
                         <div className="flex items-baseline gap-2">
-                          <span className="font-semibold text-gray-900 dark:text-white">
+                          <span className="font-semibold text-content">
                             ₹{Number(variant.selling_price ?? variant.price ?? 0).toLocaleString('en-IN')}
                           </span>
                           {variant.list_price > (variant.selling_price ?? 0) && (
-                            <span className="text-xs text-gray-400 line-through">
+                            <span className="text-xs text-content-subtle line-through">
                               ₹{Number(variant.list_price).toLocaleString('en-IN')}
                             </span>
                           )}
@@ -409,10 +409,10 @@ const TourVariant = () => {
                       <td className="px-4 py-4">
                         <span
                           className={[
-                            'inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold',
+                            'inline-flex rounded-full border px-3 py-1 text-xs font-semibold',
                             variant.is_active === false
-                              ? 'border-red-200 bg-red-50 text-red-600 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300',
+                              ? 'border border-danger bg-danger-soft text-danger'
+                              : 'border border-success bg-success-soft text-success',
                           ].join(' ')}
                         >
                           {variant.is_active === false ? 'Inactive' : 'Active'}
@@ -425,18 +425,18 @@ const TourVariant = () => {
                             actions={[
                               {
                                 label: 'View Details',
-                                icon: <Eye className="h-4 w-4 text-cyan-500" />,
+                                icon: <Eye className="h-4 w-4 text-primary" />,
                                 onClick: () => goToDetails(variant),
                               },
                               {
                                 label: 'Edit Variant',
-                                icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                                icon: <Pencil className="h-4 w-4 text-info" />,
                                 onClick: () => openEditModal(variant),
                               },
                               {
                                 label: 'Delete Variant',
-                                icon: <Trash2 className="h-4 w-4 text-red-500" />,
-                                className: 'text-red-600',
+                                icon: <Trash2 className="h-4 w-4 text-danger" />,
+                                className: 'text-danger',
                                 onClick: () => handleDelete(variant),
                               },
                             ]}
@@ -485,7 +485,7 @@ const TourVariant = () => {
                 setIsModalOpen(false);
                 resetForm();
               }}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Cancel
             </button>
@@ -493,7 +493,7 @@ const TourVariant = () => {
               type="submit"
               form="tour-variant-form"
               disabled={saving}
-              className="rounded-2xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700 disabled:opacity-60"
+              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:opacity-60"
             >
               {saving ? 'Saving...' : editingVariant ? 'Save changes' : 'Create variant'}
             </button>
@@ -503,36 +503,36 @@ const TourVariant = () => {
         <form id="tour-variant-form" onSubmit={handleSubmit} className="space-y-5 p-1">
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Slug</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Slug</label>
               <input
                 value={formState.slug}
                 onChange={(e) => handleFieldChange('slug', e.target.value)}
                 required
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="variant-slug"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Name</label>
               <input
                 value={formState.name}
                 onChange={(e) => handleFieldChange('name', e.target.value)}
                 required
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Variant name"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Season</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Season</label>
               <input
                 value={formState.season_name}
                 onChange={(e) => handleFieldChange('season_name', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Monsoon, Winter..."
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Valid from</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Valid from</label>
               <CustomDatePicker
                 value={formState.valid_from}
                 includeTime={false}
@@ -540,7 +540,7 @@ const TourVariant = () => {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Valid to</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Valid to</label>
               <CustomDatePicker
                 value={formState.valid_to}
                 includeTime={false}
@@ -548,57 +548,57 @@ const TourVariant = () => {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Duration days</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Duration days</label>
               <input
                 type="text"
                 inputMode="numeric"
                 min="0"
                 value={formState.duration_days}
                 onChange={(e) => handleFieldChange('duration_days', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Duration nights</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Duration nights</label>
               <input
                 type="text"
                 inputMode="numeric"
                 min="0"
                 value={formState.duration_nights}
                 onChange={(e) => handleFieldChange('duration_nights', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">List price (₹)</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">List price (₹)</label>
               <input
                 type="text"
                 inputMode="decimal"
                 min="0"
                 value={formState.list_price}
                 onChange={(e) => handleFieldChange('list_price', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="e.g. 15000"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Selling price (₹)</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Selling price (₹)</label>
               <input
                 type="text"
                 inputMode="decimal"
                 min="0"
                 value={formState.selling_price}
                 onChange={(e) => handleFieldChange('selling_price', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="e.g. 12999"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Badge</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Badge</label>
               <input
                 value={formState.badge}
                 onChange={(e) => handleFieldChange('badge', e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="e.g. Best Seller"
               />
             </div>
@@ -609,13 +609,13 @@ const TourVariant = () => {
               ].map(([field, label]) => (
                 <label
                   key={field}
-                  className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted"
                 >
                   <input
                     type="checkbox"
                     checked={formState[field]}
                     onChange={(e) => handleFieldChange(field, e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300 text-cyan-600 focus:ring-cyan-500"
+                    className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
                   />
                   {label}
                 </label>

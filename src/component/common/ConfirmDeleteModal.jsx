@@ -20,12 +20,12 @@ const ConfirmDeleteModal = ({
       icon={Trash2}
       size="md"
       footer={(
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={confirming}
-            className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            className="border rounded-2xl border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-content-muted hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>
@@ -33,7 +33,8 @@ const ConfirmDeleteModal = ({
             type="button"
             onClick={onConfirm}
             disabled={confirming}
-            className="rounded-2xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-500/20 transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-2xl bg-danger px-4 py-2.5 text-sm font-semibold text-inverse shadow-md shadow-danger transition-colors duration-150 ease-out hover:bg-danger-hover disabled:cursor-not-allowed disabled:opacity-60"
+            aria-busy={confirming}
           >
             {confirming ? 'Deleting...' : confirmText}
           </button>
@@ -41,9 +42,9 @@ const ConfirmDeleteModal = ({
       )}
     >
       <div className="space-y-4 p-1">
-        <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
-          <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-rose-900 dark:text-rose-200">
-            <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+        <div className="border rounded-xl border-danger bg-danger-soft p-3.5 text-xs text-danger">
+          <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-danger">
+            <AlertTriangle className="h-4 w-4 text-danger" />
             Permanently delete {itemLabel || 'this item'}?
           </p>
           <p>{message}</p>

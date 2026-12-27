@@ -44,10 +44,10 @@ class RouteErrorBoundary extends React.Component {
     if (!this.state.error) return this.props.children;
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-5 dark:bg-slate-950">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Unable to load this page</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-5">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-center shadow-sm">
+          <h1 className="text-xl font-bold text-content">Unable to load this page</h1>
+          <p className="mt-2 text-sm leading-6 text-content-subtle">
             The app files may have changed. Reload to get the latest version.
           </p>
           <button
@@ -56,7 +56,7 @@ class RouteErrorBoundary extends React.Component {
               sessionStorage.removeItem(CHUNK_RELOAD_KEY);
               window.location.reload();
             }}
-            className="mt-5 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover transition-colors duration-150 ease-out"
           >
             Reload app
           </button>
@@ -105,16 +105,20 @@ const ServerUnavailable = lazyWithRetry(() => import('./pages/ServerUnavailable'
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 
 const RouteLoading = () => (
-  <div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-500 dark:text-slate-400" role="status" aria-live="polite">
-    Loading…
+  <div className="flex min-h-[40vh] items-center justify-center px-4" role="status" aria-live="polite" aria-busy="true">
+    <div className="w-full max-w-6xl space-y-4">
+      <span className="sr-only">Loading page…</span>
+      <div className="h-8 w-48 animate-pulse rounded-xl bg-surface-muted" />
+      <div className="h-48 animate-pulse rounded-2xl bg-surface-muted" />
+    </div>
   </div>
 );
 
 // Fallback placeholder component for other routes
 const UnderConstruction = ({ title }) => (
-  <div className="p-8 text-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm my-6">
-    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{title} Management</h2>
-    <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+  <div className="p-8 text-center bg-surface border border-border rounded-2xl shadow-sm my-6">
+    <h2 className="text-xl font-bold text-content mb-2">{title} Management</h2>
+    <p className="text-sm text-content-subtle max-w-md mx-auto">
       This module is being connected with your administrative backend. Check back soon.
     </p>
   </div>

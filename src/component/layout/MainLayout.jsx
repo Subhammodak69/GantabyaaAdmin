@@ -133,7 +133,7 @@ const MainLayout = ({ children }) => {
 
   return (
     <ThemeProvider>
-      <div className="h-[100dvh] flex flex-col bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-950 dark:to-gray-900 transition-colors duration-300 overflow-hidden">
+      <div className="h-[100dvh] flex flex-col bg-gradient-to-br from-canvas to-surface transition-colors duration-220 ease-out overflow-hidden">
         <Navbar
           toggleSidebar={toggleSidebar}
           isMobile={isMobile}
@@ -142,7 +142,7 @@ const MainLayout = ({ children }) => {
           realtimeStatus={realtimeStatus}
         />
 
-        <div className="flex flex-1 relative overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <div ref={sidebarRef} className="z-30">
             <Sidebar
               isMobile={isMobile}
@@ -155,7 +155,7 @@ const MainLayout = ({ children }) => {
 
           {isMobile && sidebarOpen && (
             <div
-              className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-20 transition-opacity duration-300"
+              className="fixed inset-0 bg-canvas/50 backdrop-blur-sm z-20 transition-opacity duration-220 ease-out"
               onClick={handleOverlayClick}
               style={{ top: '64px' }}
             />
@@ -164,16 +164,15 @@ const MainLayout = ({ children }) => {
           <main
             ref={mainRef}
             className={`
-              min-w-0 flex-1 transition-all duration-300 ease-out
+              min-h-0 min-w-0 flex-1 transition-[margin-left] duration-300 ease-out
               ${getContentMargin()}
               overflow-y-auto overflow-x-hidden
             `}
             style={{
-              transition: 'margin-left 0.3s ease-out',
               maxWidth: isMobile ? '100%' : `calc(100vw - ${desktopSidebarCollapsed ? '64px' : '256px'})`,
             }}
           >
-            <div className="w-full max-w-8xl px-2 py-2 sm:px-4 sm:py-3 xl:px-6 xl:py-4">
+            <div className="mx-auto w-full max-w-[1600px] px-3 py-3 sm:px-4 sm:py-4 xl:px-6 xl:py-6">
               {children || <Outlet />}
             </div>
           </main>

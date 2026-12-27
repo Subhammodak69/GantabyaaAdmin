@@ -240,20 +240,20 @@ const DestinationManagement = () => {
   };
 
   const inputClass =
-    'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
+    'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15';
 
-  const labelClass = 'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300';
+  const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
 
   return (
     <div className="space-y-3 pb-6">
       {/* Header */}
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-emerald-700 to-teal-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-emerald-300 dark:to-teal-300">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
               Destinations
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-content-subtle">
               Manage travel destinations — domestic and international locations for your tour catalog.
             </p>
           </div>
@@ -264,7 +264,7 @@ const DestinationManagement = () => {
               aria-label="Refresh destinations"
               title="Refresh destinations"
               onClick={() => loadDestinations(currentPage, itemsPerPage)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -274,7 +274,7 @@ const DestinationManagement = () => {
               aria-label="Add destination"
               title="Add destination"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 sm:px-4"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add destination</span>
@@ -287,12 +287,12 @@ const DestinationManagement = () => {
       <div className="mt-5 px-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search destinations..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
             />
           </div>
 
@@ -300,38 +300,38 @@ const DestinationManagement = () => {
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredDestinations.length} record{filteredDestinations.length === 1 ? '' : 's'}
           </span>
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden md:rounded-2xl md:border md:border-gray-200 md:bg-white md:shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div className="border overflow-hidden md:rounded-2xl md:border md:border-border md:bg-surface md:shadow-sm border-border bg-surface">
         {loading ? (
-          <div className="p-12 text-center text-sm text-gray-500">
+          <div className="p-12 text-center text-sm text-content-subtle">
             Loading destinations...
           </div>
         ) : filteredDestinations.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-400 dark:bg-emerald-900/20">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-success">
               <MapPin className="h-6 w-6" />
             </div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-content-subtle">
               {searchTerm ? 'No destinations match your search.' : 'No destinations added yet.'}
             </p>
             {!searchTerm && (
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="mt-1 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="mt-1 rounded-xl bg-success px-4 py-2 text-sm font-semibold text-inverse hover:bg-success-hover"
               >
                 Add your first destination
               </button>
@@ -339,34 +339,34 @@ const DestinationManagement = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800/70">
+            <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+              <thead className="bg-surface-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">
+                  <th className="px-4 py-3 font-semibold text-content-muted">
                     Destination
                   </th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">
+                  <th className="px-4 py-3 font-semibold text-content-muted">
                     Country / Slug
                   </th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">
+                  <th className="px-4 py-3 font-semibold text-content-muted">
                     Type
                   </th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">
+                  <th className="px-4 py-3 font-semibold text-content-muted">
                     Linked Records
                   </th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">
+                  <th className="px-4 py-3 font-semibold text-content-muted">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">
+                  <th className="px-4 py-3 text-right font-semibold text-content-muted">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {filteredDestinations.map((dest) => (
                   <tr
                     key={dest.id}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className="hover:bg-surface-muted"
                   >
                     {/* Name + image */}
                     <td className="px-4 py-4">
@@ -376,20 +376,20 @@ const DestinationManagement = () => {
                             src={dest.image_url}
                             alt={dest.name}
                             type="image"
-                            thumbnailClassName="h-10 w-10 rounded-xl object-cover ring-2 ring-emerald-100 dark:ring-emerald-950"
+                            thumbnailClassName="h-10 w-10 rounded-xl object-cover ring-2 ring-success"
                             className="block"
                           />
                         ) : (
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-500 dark:bg-emerald-900/20">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-soft text-success">
                             <ImageIcon className="h-4 w-4" />
                           </div>
                         )}
                         <div>
-                          <div className="font-semibold text-gray-900 dark:text-white">
+                          <div className="font-semibold text-content">
                             {dest.name || 'Untitled'}
                           </div>
                           {dest.is_featured && (
-                            <div className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:bg-amber-900/20 dark:text-amber-300">
+                            <div className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
                               <Star className="h-2.5 w-2.5" />
                               Featured
                             </div>
@@ -400,10 +400,10 @@ const DestinationManagement = () => {
 
                     {/* Country / Slug */}
                     <td className="px-4 py-4">
-                      <div className="text-sm text-gray-800 dark:text-gray-200">
+                      <div className="text-sm text-content">
                         {dest.country || '—'}
                       </div>
-                      <div className="text-xs text-gray-400 dark:text-gray-500">
+                      <div className="text-xs text-content-subtle">
                         /{dest.slug || '—'}
                       </div>
                     </td>
@@ -412,10 +412,10 @@ const DestinationManagement = () => {
                     <td className="px-4 py-4">
                       <span
                         className={[
-                          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold',
+                          'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
                           dest.is_domestic
-                            ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
-                            : 'bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300',
+                            ? 'bg-info-soft text-info'
+                            : 'bg-primary-soft text-primary',
                         ].join(' ')}
                       >
                         {dest.is_domestic ? (
@@ -433,7 +433,7 @@ const DestinationManagement = () => {
                         <button
                           type="button"
                           onClick={() => handleDestinationCountClick(dest, 'hotel')}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900/40 dark:bg-indigo-900/20 dark:text-indigo-300"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary-soft px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary-soft"
                         >
                           <Home className="h-3 w-3" />
                           {Number(dest.hotel_count || 0)} Hotels
@@ -441,7 +441,7 @@ const DestinationManagement = () => {
                         <button
                           type="button"
                           onClick={() => handleDestinationCountClick(dest, 'tour')}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 transition hover:bg-violet-100 dark:border-violet-900/40 dark:bg-violet-900/20 dark:text-violet-300"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary-soft px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary-soft"
                         >
                           <MapPin className="h-3 w-3" />
                           {Number(dest.tour_package_count || 0)} Packages
@@ -459,10 +459,10 @@ const DestinationManagement = () => {
                         aria-pressed={dest.is_active !== false}
                         title="Click to toggle status"
                         className={[
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition disabled:cursor-wait disabled:opacity-60',
+                          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition disabled:cursor-wait disabled:opacity-60',
                           dest.is_active === false
-                            ? 'border-red-200 bg-red-50 text-red-600 hover:bg-red-100 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300',
+                            ? 'border border-danger bg-danger-soft text-danger hover:bg-danger-soft'
+                            : 'border border-success bg-success-soft text-success hover:bg-success-soft',
                         ].join(' ')}
                       >
                         {updatingStatusIds.has(dest.id) ? (
@@ -484,21 +484,21 @@ const DestinationManagement = () => {
                           actions={[
                             {
                               label: 'Edit Destination',
-                              icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                              icon: <Pencil className="h-4 w-4 text-info" />,
                               onClick: () => openEditModal(dest),
                             },
                             {
                               label: dest.is_active === false ? 'Activate Destination' : 'Deactivate Destination',
                               icon: dest.is_active === false
-                                ? <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                                : <XCircle className="h-4 w-4 text-amber-500" />,
+                                ? <CheckCircle2 className="h-4 w-4 text-success" />
+                                : <XCircle className="h-4 w-4 text-warning" />,
                               disabled: updatingStatusIds.has(dest.id),
                               onClick: () => handleToggleActive(dest),
                             },
                             {
                               label: 'Delete Destination',
-                              icon: <Trash2 className="h-4 w-4 text-red-500" />,
-                              className: 'text-red-600 hover:text-red-700 dark:text-red-400',
+                              icon: <Trash2 className="h-4 w-4 text-danger" />,
+                              className: 'text-danger hover:text-danger',
                               onClick: () => handleDelete(dest),
                             },
                           ]}
@@ -546,7 +546,7 @@ const DestinationManagement = () => {
                 setIsModalOpen(false);
                 resetForm();
               }}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Cancel
             </button>
@@ -554,7 +554,7 @@ const DestinationManagement = () => {
               type="submit"
               form="destination-form"
               disabled={saving}
-              className="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-2xl bg-success px-4 py-3 text-sm font-semibold text-inverse hover:bg-success-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving
                 ? 'Saving...'
@@ -628,22 +628,22 @@ const DestinationManagement = () => {
 
             {/* Flags */}
             <div className="md:col-span-2 flex flex-wrap gap-4">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted">
                 <input
                   type="checkbox"
                   checked={formState.is_domestic}
                   onChange={(e) => handleFieldChange('is_domestic', e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                  className="border h-4 w-4 rounded border-border-strong text-success focus:ring-success"
                 />
                 Domestic
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted">
                 <input
                   type="checkbox"
                   checked={formState.is_featured}
                   onChange={(e) => handleFieldChange('is_featured', e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                  className="border h-4 w-4 rounded border-border-strong text-success focus:ring-success"
                 />
                 Featured
               </label>
