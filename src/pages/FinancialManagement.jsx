@@ -1084,8 +1084,17 @@ const FinancialManagement = () => {
       {activeView === 'transactions' && (
         <>
           <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-            {loadingTransactions ? <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-content-subtle"><RefreshCw className="h-4 w-4 animate-spin" />Loading transactions...</div> : transactions.length === 0 ? <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center"><Wallet className="h-9 w-9 text-content-muted" /><p className="text-sm font-semibold text-content-muted">No transactions found</p><p className="text-xs text-content-subtle">Adjust filters or add a financial transaction.</p></div> : <div className="overflow-x-auto"><ManagementTable><table className="min-w-full text-left text-sm">
-              <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-subtle"><tr><th className="px-4 py-3">Transaction</th><th className="px-4 py-3">Type / Category</th><th className="px-4 py-3">Related record</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
+            {loadingTransactions ? <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-content-subtle"><RefreshCw className="h-4 w-4 animate-spin" />Loading transactions...</div> : transactions.length === 0 ? <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center"><Wallet className="h-9 w-9 text-content-muted" /><p className="text-sm font-semibold text-content-muted">No transactions found</p><p className="text-xs text-content-subtle">Adjust filters or add a financial transaction.</p></div> : <ManagementTable><table className="w-full table-fixed text-left text-sm">
+              <colgroup>
+                <col className="w-[21%]" />
+                <col className="w-[13%]" />
+                <col className="w-[12%]" />
+                <col className="w-[13%]" />
+                <col className="w-[15%]" />
+                <col className="w-[16%]" />
+                <col className="w-[10%]" />
+              </colgroup>
+              <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-subtle"><tr><th className="px-2 py-3 sm:px-3">Transaction</th><th className="px-2 py-3 sm:px-3">Type / Category</th><th className="px-2 py-3 sm:px-3">Related record</th><th className="px-2 py-3 sm:px-3">Date</th><th className="px-2 py-3 sm:px-3">Amount</th><th className="px-2 py-3 sm:px-3">Status</th><th className="px-1 py-3 text-right sm:px-2">Actions</th></tr></thead>
               <tbody className="divide-y divide-border">
                 {transactions.map((transaction, index) => {
                   const isExpense = transaction.transaction_type === 'EXPENSE';
@@ -1120,7 +1129,7 @@ const FinancialManagement = () => {
                   }
                   return (
                     <tr key={transaction.id || index} className="hover:bg-surface-muted/70">
-                      <td className="max-w-xs px-4 py-3">
+                      <td className="max-w-xs px-2 py-3 sm:px-3">
                         <p className="truncate font-semibold text-content">
                           {transaction.description || transaction.reference_number || `Transaction ${index + 1}`}
                         </p>
@@ -1128,7 +1137,7 @@ const FinancialManagement = () => {
                           {transaction.transaction_code || transaction.reference_number || '—'}
                         </p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-2 py-3 sm:px-3">
                         <p className="font-medium text-content">
                           {prettyLabel(transaction.transaction_type || 'Transaction')}
                         </p>
@@ -1136,35 +1145,35 @@ const FinancialManagement = () => {
                           {prettyLabel(transaction.expense_type || transaction.category || 'Uncategorized')}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-content-muted">
+                      <td className="break-words px-2 py-3 text-xs text-content-muted sm:px-3">
                         {[transaction.booking_code, transaction.customer_name, transaction.vendor_name, transaction.hotel_name, transaction.vehicle_name].filter(Boolean).join(' · ') || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-content-subtle">
+                      <td className="whitespace-nowrap px-2 py-3 text-xs text-content-subtle sm:px-3">
                         {formatDate(transaction.transaction_date || transaction.created_at)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-semibold text-content">
+                      <td className="whitespace-nowrap px-2 py-3 font-semibold text-content sm:px-3">
                         {formatAmount(transaction.amount, transaction.currency)}
                       </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusClass(transaction.status)}`}>
+                      <td className="px-2 py-3 sm:px-3">
+                        <span className={`inline-flex max-w-full flex-wrap rounded-full px-3 py-1 text-xs font-semibold ${statusClass(transaction.status)}`}>
                           {prettyLabel(transaction.status || 'Unknown')}
                         </span>
                         {isExpense && (
-                          <span className={`mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusClass(transaction.expense_approval_status || 'APPROVED')}`}>
+                          <span className={`mt-1 inline-flex max-w-full flex-wrap rounded-full px-3 py-1 text-xs font-semibold ${statusClass(transaction.expense_approval_status || 'APPROVED')}`}>
                             {transaction.expense_approval_status
                               ? `${prettyLabel(transaction.expense_approval_status)} approval`
                               : 'Approved (legacy)'}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-1 py-3 text-right sm:px-2">
                         <ActionMenu menuId={`financial-${transaction.id || index}`} actions={actions} />
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table></ManagementTable></div>}
+            </table></ManagementTable>}
           </section>
 
           {/* Pagination */}

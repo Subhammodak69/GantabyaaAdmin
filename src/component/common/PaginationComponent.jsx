@@ -106,10 +106,10 @@ const Pagination = ({
         <div
             className={`px-3 ${className}`.trim()}
         >
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col items-center gap-2 min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-[1200px]:items-center min-[1200px]:gap-3">
                 {/* Info */}
-                {showInfo && (
-                    <p className="text-center text-xs text-content-muted sm:text-left sm:text-sm">
+                {showInfo ? (
+                    <p className="text-center text-xs text-content-muted sm:text-sm min-[1200px]:justify-self-start min-[1200px]:text-left">
                         Showing{''}
                         <span className="font-semibold text-content">
                             {startItem}–{endItem}
@@ -117,10 +117,12 @@ const Pagination = ({
                         of{''}
                         <span className="font-semibold text-content">{totalItems}</span>
                     </p>
+                ) : (
+                    <div className="hidden min-[1200px]:block" aria-hidden="true" />
                 )}
 
                 {/* Page controls */}
-                <div className="flex flex-wrap items-center justify-center gap-1">
+                <div className="flex flex-wrap items-center justify-center gap-1 min-[1200px]:justify-self-center">
                     <button
                         type="button"
                         onClick={() => changePage(1)}
@@ -189,7 +191,7 @@ const Pagination = ({
                 </div>
 
                 {/* Limit + jump */}
-                <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
+                <div className="flex flex-wrap items-center justify-center gap-3 min-[1200px]:w-full min-[1200px]:justify-end">
                     {handleLimitChange && (
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-medium text-content-muted sm:text-sm">
