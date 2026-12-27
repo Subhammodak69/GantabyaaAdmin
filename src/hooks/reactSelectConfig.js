@@ -42,6 +42,9 @@ export const getReactSelectStyles = (theme = 'light') => {
       whiteSpace: 'normal',
       overflowWrap: 'anywhere',
       wordBreak: 'break-word',
+      width: 'calc(100% - 0.5rem)',
+      margin: '0 0.25rem',
+      borderRadius: '0.375rem',
       backgroundColor: state.isSelected 
         ? colors.optionSelected
         : state.isFocused 

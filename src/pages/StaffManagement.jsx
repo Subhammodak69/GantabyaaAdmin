@@ -5,7 +5,6 @@ import { Plus, UserCog, Pencil, Trash2, Mail, Phone, ShieldCheck, Search, Refres
 import Modal from '../component/common/Modal';
 import PhoneInput from '../component/common/PhoneInput';
 import DragDropUpload from '../component/common/DragDropUpload';
-import MediaPreviewModal from '../component/common/MediaPreviewModal';
 import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
@@ -444,12 +443,10 @@ const StaffManagement = () => {
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         {staff.profile_pic ? (
-                          <MediaPreviewModal
+                          <img
                             src={staff.profile_pic}
-                            alt={staff.name}
-                            type="image"
-                            thumbnailClassName="h-10 w-10 rounded-full object-cover ring-2 ring-primary"
-                            className="block"
+                            alt={staff.name || 'Staff profile'}
+                            className="h-10 w-10 rounded-full object-cover ring-2 ring-primary"
                           />
                         ) : (
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary text-sm font-bold text-inverse">

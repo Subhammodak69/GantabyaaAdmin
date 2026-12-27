@@ -49,7 +49,7 @@ function NativeTableCards({ children, mobileDetailsLimit }) {
 
   return (
     <>
-      <div className="space-y-3 p-0 md:p-2 md:hidden">
+      <div className="divide-y divide-border p-0 md:p-2 md:hidden">
         {rows.map((row, rowIndex) => {
           const cells = React.Children.toArray(row.props.children).filter((cell) => React.isValidElement(cell) && cell.type === 'td');
           if (!cells.length) return null;
@@ -82,7 +82,7 @@ function NativeTableCards({ children, mobileDetailsLimit }) {
               onContextMenu={row.props.onContextMenu}
               role={row.props.onClick ? 'button' : undefined}
               tabIndex={row.props.onClick ? 0 : undefined}
-              className="border rounded-xl border-border bg-surface p-3 text-content shadow-sm"
+              className="bg-surface-muted/40 p-3 text-content"
             >
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">{primaryCell.props.children}</div>
