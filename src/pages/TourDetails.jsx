@@ -710,24 +710,24 @@ const TourDetails = () => {
 
             {bannerItems.length > 0 && (
               <div className="overflow-hidden rounded-xl border border-border">
-                <div className="grid grid-cols-[110px_minmax(0,1fr)_88px] gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
+                <div className="grid grid-cols-[56px_minmax(0,1fr)_72px] gap-2 border-b border-border bg-surface-muted px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-content-subtle sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3 sm:text-[11px] sm:tracking-[0.12em]">
                   <span>Type</span>
                   <span>Media</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {bannerItems.map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[110px_minmax(0,1fr)_88px] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0">
-                    <span className="text-sm font-medium capitalize text-content-muted">{item.type || 'image'}</span>
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div key={item.id || index} className="grid grid-cols-[56px_minmax(0,1fr)_72px] items-center gap-2 border-b border-border px-2 py-3 last:border-b-0 sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3">
+                    <span className="text-xs font-medium capitalize text-content-muted sm:text-sm">{item.type || 'image'}</span>
+                    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <MediaPreviewModal
                         src={item.url}
                         alt={item.alt || 'Banner media'}
                         type={item.type || 'image'}
-                        thumbnailClassName="h-12 w-20 rounded-lg object-cover"
+                        thumbnailClassName="h-10 w-14 rounded-lg object-cover sm:h-12 sm:w-20"
                         className="block shrink-0"
                       />
-                      <span className="truncate text-xs text-content-subtle">{item.url}</span>
+                      <span className="hidden min-w-0 truncate text-[10px] text-content-subtle min-[400px]:inline sm:text-xs">{item.url}</span>
                     </div>
                     <div className="flex justify-end gap-1">
                       <button type="button" onClick={() => openItemEditor('banner', index, item)} className={editBtnClass} title="Edit banner media" aria-label="Edit banner media">
@@ -766,26 +766,26 @@ const TourDetails = () => {
 
             {galleryItems.length > 0 && (
               <div className="overflow-hidden rounded-xl border border-border">
-                <div className="grid grid-cols-[110px_minmax(0,1fr)_88px] gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
+                <div className="grid grid-cols-[56px_minmax(0,1fr)_72px] gap-2 border-b border-border bg-surface-muted px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-content-subtle sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3 sm:text-[11px] sm:tracking-[0.12em]">
                   <span>Type</span>
                   <span>Media</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {galleryItems.map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[110px_minmax(0,1fr)_88px] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0">
-                    <span className="text-sm font-medium capitalize text-content-muted">{item.type || 'image'}</span>
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div key={item.id || index} className="grid grid-cols-[56px_minmax(0,1fr)_72px] items-center gap-2 border-b border-border px-2 py-3 last:border-b-0 sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3">
+                    <span className="text-xs font-medium capitalize text-content-muted sm:text-sm">{item.type || 'image'}</span>
+                    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <MediaPreviewModal
                         src={item.url}
                         alt={item.alt || 'Gallery media'}
                         type={item.type || 'image'}
-                        thumbnailClassName="h-12 w-20 rounded-lg object-cover"
+                        thumbnailClassName="h-10 w-14 rounded-lg object-cover sm:h-12 sm:w-20"
                         className="block shrink-0"
                       />
                       <div className="min-w-0">
                         <p className="truncate text-xs font-medium text-content-muted">{item.alt || 'Untitled'}</p>
-                        <p className="truncate text-[11px] text-content-subtle">{item.url}</p>
+                        <p className="hidden truncate text-[11px] text-content-subtle min-[400px]:block">{item.url}</p>
                       </div>
                     </div>
                     <div className="flex justify-end gap-1">
@@ -840,18 +840,18 @@ const TourDetails = () => {
 
             {itineraryItems.length > 0 && (
               <div className="overflow-hidden rounded-xl border border-border">
-                <div className="grid grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
+                <div className="grid grid-cols-[56px_minmax(0,1fr)_72px] min-[400px]:grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] gap-2 min-[400px]:gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
                   <span>Day</span>
                   <span>Title</span>
-                  <span>Description</span>
+                  <span className="hidden min-[400px]:block">Description</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {itineraryItems.map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] items-start gap-3 border-b border-border px-3 py-3 last:border-b-0">
+                  <div key={item.id || index} className="grid grid-cols-[56px_minmax(0,1fr)_72px] min-[400px]:grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] items-start gap-2 min-[400px]:gap-3 border-b border-border px-3 py-3 last:border-b-0">
                     <span className="text-sm font-medium text-content-muted">Day {item.day || index + 1}</span>
-                    <span className="text-sm font-medium text-content-muted">{item.title || 'Untitled'}</span>
-                    <p className="text-sm text-content-muted">{item.description || 'No description provided.'}</p>
+                    <span className="min-w-0 break-words text-sm font-medium text-content-muted">{item.title || 'Untitled'}</span>
+                    <p className="hidden min-[400px]:block text-sm text-content-muted">{item.description || 'No description provided.'}</p>
                     <div className="flex justify-end gap-1">
                       <button type="button" onClick={() => openItemEditor('itinerary', index, item)} className={editBtnClass} title="Edit itinerary day" aria-label="Edit itinerary day">
                         <Pencil className="h-3.5 w-3.5" />
@@ -1397,7 +1397,7 @@ const TourDetails = () => {
         </div>
       </div>
 
-      <div className="space-y-3 mx-4">
+      <div className="mx-2 space-y-3 sm:mx-4">
         <div className="mt-5">
           <div
             role="tablist"
@@ -1426,7 +1426,7 @@ const TourDetails = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+        <div className="rounded-2xl border border-border bg-surface p-3 shadow-sm sm:p-5">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-content">
