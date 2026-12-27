@@ -76,13 +76,13 @@ const ManagementWizardPage = ({
                         aria-current={isCurrent ? 'step' : undefined}
                         disabled={!isComplete}
                         onClick={() => isComplete && onStepChange(step.id)}
-                        className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-left transition-colors duration-150 ease-out ${
+                        className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors duration-150 ease-out ${
                           isCurrent
                             ? 'bg-primary text-inverse'
                             : isComplete
                             ? 'text-success hover:bg-success-soft'
                             : 'text-content-subtle'
-                        } ${!isComplete ? 'cursor-default' : 'cursor-pointer'}`}
+                        } ${!isComplete ? 'cursor-default disabled:opacity-100' : 'cursor-pointer'}`}
                       >
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
@@ -97,7 +97,7 @@ const ManagementWizardPage = ({
                         </span>
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold">{step.label}</span>
-                          <span className="mt-0.5 block text-[11px] leading-4 text-content-subtle">
+                          <span className={`mt-0.5 block text-[11px] leading-4 ${isCurrent ? 'text-inverse' : 'text-content-subtle'}`}>
                             {step.description}
                           </span>
                         </span>

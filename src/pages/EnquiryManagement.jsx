@@ -1280,7 +1280,7 @@ const EnquiryManagement = () => {
                         aria-current={isCurrent ? 'step' : undefined}
                         disabled={!isComplete}
                         onClick={() => setCreateStep(step.id)}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${isCurrent ? 'bg-primary-soft/80 text-primary' : isComplete ? 'text-success hover:bg-success-soft/70' : 'text-content-subtle'} ${!isComplete ? 'cursor-default' : 'cursor-pointer'}`}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${isCurrent ? 'bg-primary-soft/80 text-primary' : isComplete ? 'text-success hover:bg-success-soft/70' : 'text-content-subtle'} ${!isComplete ? 'cursor-default disabled:opacity-100' : 'cursor-pointer'}`}
                       >
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isCurrent ? 'bg-primary text-inverse' : isComplete ? 'bg-success-soft text-success' : 'bg-surface-muted text-content-subtle'}`}
@@ -1289,7 +1289,7 @@ const EnquiryManagement = () => {
                         </span>
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold">{step.label}</span>
-                          <span className="mt-0.5 block text-[11px] leading-4 text-content-subtle">
+                          <span className={`mt-0.5 block text-[11px] leading-4 ${isCurrent ? 'text-primary' : 'text-content-subtle'}`}>
                             {step.description}
                           </span>
                         </span>
