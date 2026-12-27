@@ -1,10 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import { ThemeProvider } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { createAdminRealtimeSocket, createNotificationSocket } from '../../realtime/socket';
+import PageSkeleton from '../common/PageSkeleton';
+import {
+  ADMIN_API_REQUEST_FINISHED,
+  ADMIN_API_REQUEST_STARTED,
+} from '../../utils/apiCall';
 
 const MainLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -23,6 +28,51 @@ const MainLayout = ({ children }) => {
   const { pathname } = useLocation();
   const { tokenInfo } = useAuth();
   const [realtimeStatus, setRealtimeStatus] = useState('disconnected');
+  const [routeLoading, setRouteLoading] = useState(true);
+
+  useLayoutEffect(() => {
+    let sawRequest = false;
+    let routeLoadResolved = false;
+    const activeRequests = new Set();
+    let noRequestTimer;
+    let settleTimer;
+
+    const finishRouteLoad = () => {
+      routeLoadResolved = true;
+      setRouteLoading(false);
+    };
+    const onRequestStarted = (event) => {
+      if (event.detail?.pathname !== pathname) return;
+      if (routeLoadResolved && sawRequest) return;
+      sawRequest = true;
+      routeLoadResolved = false;
+      activeRequests.add(event.detail.requestId);
+      setRouteLoading(true);
+      window.clearTimeout(noRequestTimer);
+      window.clearTimeout(settleTimer);
+    };
+    const onRequestFinished = (event) => {
+      if (event.detail?.pathname !== pathname) return;
+      activeRequests.delete(event.detail.requestId);
+      if (sawRequest && activeRequests.size === 0) {
+        settleTimer = window.setTimeout(finishRouteLoad, 200);
+      }
+    };
+
+    setRouteLoading(true);
+    window.addEventListener(ADMIN_API_REQUEST_STARTED, onRequestStarted);
+    window.addEventListener(ADMIN_API_REQUEST_FINISHED, onRequestFinished);
+    noRequestTimer = window.setTimeout(() => {
+      if (!sawRequest && activeRequests.size === 0) finishRouteLoad();
+    }, 300);
+
+    return () => {
+      window.clearTimeout(noRequestTimer);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener(ADMIN_API_REQUEST_STARTED, onRequestStarted);
+      window.removeEventListener(ADMIN_API_REQUEST_FINISHED, onRequestFinished);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
@@ -173,7 +223,16 @@ const MainLayout = ({ children }) => {
             }}
           >
             <div className="mx-auto w-full max-w-[1600px] px-3 py-3 sm:px-4 sm:py-4 xl:px-6 xl:py-6">
-              {children || <Outlet />}
+              <div className="relative min-h-[calc(100dvh-7rem)]">
+                <Suspense fallback={<PageSkeleton pathname={pathname} />}>
+                  {children || <Outlet />}
+                </Suspense>
+                {routeLoading && (
+                  <div className="absolute inset-0 z-10 min-h-full bg-canvas">
+                    <PageSkeleton pathname={pathname} />
+                  </div>
+                )}
+              </div>
             </div>
           </main>
         </div>

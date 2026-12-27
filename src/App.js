@@ -1,6 +1,8 @@
 import React, { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import ProtectedRoute from './component/ProtectedRoute';
+import MainLayout from './component/layout/MainLayout';
+import PageSkeleton from './component/common/PageSkeleton';
 import Login from './pages/Login';
 
 const CHUNK_RELOAD_KEY = 'gantabyaa-admin-chunk-reload';
@@ -66,10 +68,8 @@ class RouteErrorBoundary extends React.Component {
   }
 }
 
-// Keep the login route in the initial bundle. The authenticated modules are
-// loaded on demand so a user does not download every management screen at
-// startup.
-const MainLayout = lazyWithRetry(() => import('./component/layout/MainLayout'));
+// Keep page modules on demand, while the shared app shell is available
+// immediately so route changes never replace the whole workspace.
 const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
 const Analytics = lazyWithRetry(() => import('./pages/Analytics'));
 const Profile = lazyWithRetry(() => import('./pages/Profile'));
@@ -104,15 +104,10 @@ const HomePageEditor = lazy(() => import('./pages/HomePageEditor'));
 const ServerUnavailable = lazyWithRetry(() => import('./pages/ServerUnavailable'));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 
-const RouteLoading = () => (
-  <div className="flex min-h-[40vh] items-center justify-center px-4" role="status" aria-live="polite" aria-busy="true">
-    <div className="w-full max-w-6xl space-y-4">
-      <span className="sr-only">Loading page…</span>
-      <div className="h-8 w-48 animate-pulse rounded-xl bg-surface-muted" />
-      <div className="h-48 animate-pulse rounded-2xl bg-surface-muted" />
-    </div>
-  </div>
-);
+const RouteLoading = () => {
+  const { pathname } = useLocation();
+  return <PageSkeleton pathname={pathname} />;
+};
 
 // Fallback placeholder component for other routes
 const UnderConstruction = ({ title }) => (

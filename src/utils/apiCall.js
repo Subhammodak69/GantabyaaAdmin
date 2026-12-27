@@ -1,6 +1,10 @@
 import toast from 'react-hot-toast';
 import { API_BASE, UPLOAD_API_URL } from './config';
 
+export const ADMIN_API_REQUEST_STARTED = 'gantabyaa-admin:api-request-started';
+export const ADMIN_API_REQUEST_FINISHED = 'gantabyaa-admin:api-request-finished';
+let apiRequestSequence = 0;
+
 export const handleApiError = (error, fallbackMessage = null) => {
   const message =
     fallbackMessage ||
@@ -190,6 +194,12 @@ export const apiCall = async (endpoint, method = 'GET', body = null, customHeade
   // Handle absolute vs relative URLs cleanly
   const formattedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${formattedEndpoint}`;
+  const requestDetail = {
+    requestId: ++apiRequestSequence,
+    pathname: window.location.pathname,
+    method: String(method).toUpperCase(),
+  };
+  window.dispatchEvent(new CustomEvent(ADMIN_API_REQUEST_STARTED, { detail: requestDetail }));
 
   try {
     const response = await fetch(url, options);
@@ -228,6 +238,8 @@ export const apiCall = async (endpoint, method = 'GET', body = null, customHeade
   } catch (error) {
     console.error(`API Call Error (${url}):`, error);
     throw error;
+  } finally {
+    window.dispatchEvent(new CustomEvent(ADMIN_API_REQUEST_FINISHED, { detail: requestDetail }));
   }
 };
 
