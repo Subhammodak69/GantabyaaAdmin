@@ -300,7 +300,7 @@ const EnquiryManagement = () => {
       if (Array.isArray(payload?.data)) {
         const options = payload.data.map((v) => ({
           value: v.id,
-          label: `${v.name || 'Standard'} ${v.season_name ? `(${v.season_name})` : ''} - â‚¹${v.selling_price || v.list_price || 0}`,
+          label: `${v.name || 'Standard'} ${v.season_name ? `(${v.season_name})` : ''} - ₹${v.selling_price || v.list_price || 0}`,
           raw: v,
         }));
         setPackageVariants(options);
@@ -1405,10 +1405,10 @@ const EnquiryManagement = () => {
                         }));
                         if (t.value === 'CUSTOM_TOUR') setTripSelectionType('DESTINATION');
                       }}
-                      className={`rounded-xl border px-3 py-3 text-xs font-semibold text-left transition ${createForm.enquiry_type === t.value ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface-muted text-content-muted hover:border-border-strong hover:bg-surface-muted'}`}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left text-xs font-semibold transition ${createForm.enquiry_type === t.value ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface-muted text-content-muted hover:border-border-strong hover:bg-surface-muted'}`}
                     >
-                      {createForm.enquiry_type === t.value && <Check className="h-3 w-3 text-primary mb-1" />}
-                      {t.label}
+                      <span className="min-w-0">{t.label}</span>
+                      {createForm.enquiry_type === t.value && <Check className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />}
                     </button>
                   ))}
                 </div>
@@ -1420,10 +1420,10 @@ const EnquiryManagement = () => {
                   {CHANNELS.map((c) => (
                     <button key={c.value} type="button"
                       onClick={() => setCreateForm({ ...createForm, channel: c.value })}
-                      className={`rounded-xl border px-3 py-3 text-xs font-semibold text-left transition ${createForm.channel === c.value ? 'border border-success bg-success-soft text-success' : 'border border-border bg-surface-muted text-content-muted hover:border-border-strong hover:bg-surface-muted'}`}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left text-xs font-semibold transition ${createForm.channel === c.value ? 'border border-success bg-success-soft text-success' : 'border border-border bg-surface-muted text-content-muted hover:border-border-strong hover:bg-surface-muted'}`}
                     >
-                      {createForm.channel === c.value && <Check className="h-3 w-3 text-success mb-1" />}
-                      {c.label}
+                      <span className="min-w-0">{c.label}</span>
+                      {createForm.channel === c.value && <Check className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />}
                     </button>
                   ))}
                 </div>
@@ -1738,7 +1738,7 @@ const EnquiryManagement = () => {
               </div>
 
               <div>
-                <label className={labelClass}>Budget range (â‚¹)</label>
+                <label className={labelClass}>Budget range (₹)</label>
                 <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-3">
                   <input type="text" inputMode="decimal" min="0" placeholder="Minimum" value={createForm.budget_min} onChange={(e) => setCreateForm({ ...createForm, budget_min: sanitizeNumericInput(e.target.value) })} className={inputClass} />
                   <input type="text" inputMode="decimal" min="0" placeholder="Maximum" value={createForm.budget_max} onChange={(e) => setCreateForm({ ...createForm, budget_max: sanitizeNumericInput(e.target.value) })} className={inputClass} />
@@ -2025,7 +2025,7 @@ const EnquiryManagement = () => {
                     <dt className="text-content-subtle">Budget range</dt>
                     <dd className="font-semibold text-success text-sm mt-0.5">
                       {selectedEnquiry.budget_min || selectedEnquiry.budget_max
-                        ? `â‚¹${selectedEnquiry.budget_min || 0} - â‚¹${selectedEnquiry.budget_max || 0}`
+                        ? `₹${selectedEnquiry.budget_min || 0} - ₹${selectedEnquiry.budget_max || 0}`
                         : 'Flexible / Not stated'}
                     </dd>
                   </div>
