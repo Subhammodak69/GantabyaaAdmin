@@ -6,14 +6,14 @@ describe('PageSkeleton', () => {
   it('renders dashboard-shaped loading content for the dashboard route', () => {
     const { container } = render(<PageSkeleton pathname="/dashboard" />);
 
-    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeTruthy();
     expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(20);
   });
 
   it('renders detail-shaped loading content for a customer route', () => {
     render(<PageSkeleton pathname="/customers/customer-123" />);
 
-    expect(screen.getByRole('heading', { name: 'Customer details' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Customer details' })).toBeTruthy();
   });
 });

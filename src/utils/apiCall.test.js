@@ -1,4 +1,8 @@
-import { apiCall } from "./apiCall";
+import {
+  apiCall,
+  ADMIN_API_REQUEST_FINISHED,
+  ADMIN_API_REQUEST_STARTED,
+} from "./apiCall";
 
 function response(status, data) {
   return {
@@ -59,5 +63,37 @@ describe("apiCall session refresh", () => {
     expect(second.status).toBe(200);
     expect(refreshRequestCount).toBe(1);
     expect(localStorage.getItem("refresh_token")).toBe("rotated-refresh");
+  });
+
+  it("publishes the request lifecycle with the current route", async () => {
+    window.history.replaceState({}, "", "/dashboard");
+    let resolveFetch;
+    global.fetch = jest.fn(() => new Promise((resolve) => {
+      resolveFetch = resolve;
+    }));
+    const onStarted = jest.fn();
+    const onFinished = jest.fn();
+    window.addEventListener(ADMIN_API_REQUEST_STARTED, onStarted);
+    window.addEventListener(ADMIN_API_REQUEST_FINISHED, onFinished);
+
+    try {
+      const request = apiCall("/api/v1/admin/dashboard");
+
+      expect(onStarted).toHaveBeenCalledTimes(1);
+      expect(onStarted.mock.calls[0][0].detail).toMatchObject({
+        pathname: "/dashboard",
+        method: "GET",
+      });
+      expect(onFinished).not.toHaveBeenCalled();
+
+      resolveFetch(response(200, { data: {} }));
+      await request;
+
+      expect(onFinished).toHaveBeenCalledTimes(1);
+      expect(onFinished.mock.calls[0][0].detail).toEqual(onStarted.mock.calls[0][0].detail);
+    } finally {
+      window.removeEventListener(ADMIN_API_REQUEST_STARTED, onStarted);
+      window.removeEventListener(ADMIN_API_REQUEST_FINISHED, onFinished);
+    }
   });
 });
