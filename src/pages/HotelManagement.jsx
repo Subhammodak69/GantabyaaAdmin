@@ -257,13 +257,13 @@ const HotelManagement = () => {
   }, [hotels, searchTerm, categoryFilter, destinationFilter]);
 
   const categoryBadgeColors = {
-    BUDGET: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
-    STANDARD: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800',
-    DELUXE: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
-    LUXURY: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800',
-    PREMIUM: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-    RESORT: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800',
-    HERITAGE: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+    BUDGET: 'border bg-success-soft text-success border-success',
+    STANDARD: 'border bg-info-soft text-info border-info',
+    DELUXE: 'border bg-primary-soft text-primary border-primary',
+    LUXURY: 'border bg-primary-soft text-primary border-primary',
+    PREMIUM: 'border bg-warning-soft text-warning border-warning',
+    RESORT: 'border bg-primary-soft text-primary border-primary',
+    HERITAGE: 'border bg-danger-soft text-danger border-danger',
   };
 
   return (
@@ -284,13 +284,13 @@ const HotelManagement = () => {
       />
 
       {/* Header */}
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-indigo-600 to-violet-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-indigo-300 dark:to-violet-300">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
               Hotel Management
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-content-subtle">
               Manage hotel listings, categories, and destination assignments.
             </p>
           </div>
@@ -301,7 +301,7 @@ const HotelManagement = () => {
               aria-label="Refresh hotels"
               title="Refresh hotels"
               onClick={() => loadHotels(currentPage, itemsPerPage)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -311,7 +311,7 @@ const HotelManagement = () => {
               aria-label="Add hotel"
               title="Add hotel"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 shadow-xs border border-gray-200 sm:px-4 dark:border-gray-700 dark:bg-gray-800 dark:text-indigo-400 dark:hover:bg-gray-700"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add hotel</span>
@@ -322,30 +322,26 @@ const HotelManagement = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="mt-5 px-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search hotels..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              categoryFilter !== 'ALL' || destinationFilter !== 'ALL'
-                ? 'border-indigo-400 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${categoryFilter !== 'ALL' || destinationFilter !== 'ALL' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {(categoryFilter !== 'ALL' || destinationFilter !== 'ALL') && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
                 {[categoryFilter !== 'ALL', destinationFilter !== 'ALL'].filter(Boolean).length}
               </span>
             )}
@@ -359,14 +355,14 @@ const HotelManagement = () => {
                 setCategoryFilter('ALL');
                 syncDestinationFilter('ALL');
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredHotels.length} record{filteredHotels.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -388,14 +384,14 @@ const HotelManagement = () => {
                 syncDestinationFilter('ALL');
                 setIsFilterOpen(false);
               }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setIsFilterOpen(false)}
-              className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
             >
               Apply
             </button>
@@ -404,7 +400,7 @@ const HotelManagement = () => {
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Category</label>
             <SelectField
               options={[{ value: 'ALL', label: 'All Categories' }, ...categoryOptions]}
               value={[{ value: 'ALL', label: 'All Categories' }, ...categoryOptions].find((o) => o.value === categoryFilter)}
@@ -415,7 +411,7 @@ const HotelManagement = () => {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Destination</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Destination</label>
             <SelectField
               options={[{ value: 'ALL', label: 'All Destinations' }, ...destinations]}
               value={[{ value: 'ALL', label: 'All Destinations' }, ...destinations].find((d) => d.value === destinationFilter)}
@@ -429,17 +425,17 @@ const HotelManagement = () => {
       </Modal>
 
       {/* Hotel Cards / Table */}
-      <div className="overflow-hidden md:rounded-2xl md:border md:border-gray-200 md:bg-white md:shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? (
-          <div className="p-12 text-center text-sm text-gray-500">
+          <div className="p-12 text-center text-sm text-content-subtle">
             Loading hotels...
           </div>
         ) : filteredHotels.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-400">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-soft text-primary">
               <Building2 className="h-6 w-6" />
             </div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-content-subtle">
               {searchTerm || categoryFilter !== 'ALL' || destinationFilter !== 'ALL'
                 ? 'No hotels match your filters.'
                 : 'No hotels registered yet.'}
@@ -448,7 +444,7 @@ const HotelManagement = () => {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="mt-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="mt-1 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-inverse hover:bg-primary-hover"
               >
                 Add your first hotel
               </button>
@@ -456,44 +452,44 @@ const HotelManagement = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800/70">
+            <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+              <thead className="bg-surface-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Hotel</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Category</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Destination</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Contact & Address</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Hotel</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Category</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Destination</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Contact & Address</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {filteredHotels.map((hotel) => {
                   const destName = destinationMap[hotel.destination_id] || '—';
                   const badgeClass =
                     categoryBadgeColors[hotel.category?.toUpperCase()] ||
-                    'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700';
+                    'border bg-surface-muted text-content-muted border-border';
 
                   return (
                     <tr
                       key={hotel.id}
-                      className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                      className="hover:bg-surface-muted transition-colors"
                     >
                       {/* Hotel Info */}
                       <td className="px-4 py-4">
                         <div className="flex items-start gap-3">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-400">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                             <Building2 className="h-5 w-5" />
                           </div>
 
                           <div className="min-w-0">
                             <h4
-                              className="font-semibold text-gray-900 dark:text-white truncate max-w-xs"
+                              className="font-semibold text-content truncate max-w-xs"
                             >
                               {hotel.name || 'Untitled Hotel'}
                             </h4>
                             {hotel.description && (
-                              <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500 line-clamp-1 max-w-sm">
+                              <p className="mt-0.5 text-xs text-content-subtle line-clamp-1 max-w-sm">
                                 {hotel.description}
                               </p>
                             )}
@@ -504,7 +500,7 @@ const HotelManagement = () => {
                       {/* Category */}
                       <td className="px-4 py-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeClass}`}
+                          className={`inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold ${badgeClass}`}
                         >
                           {hotel.category || 'BUDGET'}
                         </span>
@@ -512,8 +508,8 @@ const HotelManagement = () => {
 
                       {/* Destination */}
                       <td className="px-4 py-4">
-                        <div className="flex items-center gap-1.5 text-gray-800 dark:text-gray-200">
-                          <MapPin className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                        <div className="flex items-center gap-1.5 text-content">
+                          <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
                           <span className="text-sm font-medium">{destName}</span>
                         </div>
                       </td>
@@ -521,21 +517,21 @@ const HotelManagement = () => {
                       {/* Address */}
                       <td className="px-4 py-4 max-w-xs">
                         {hotel.address ? (
-                          <p className="text-xs text-gray-400 dark:text-gray-500 line-clamp-1">
+                          <p className="text-xs text-content-subtle line-clamp-1">
                             {hotel.address}
                           </p>
                         ) : (
-                          <span className="text-xs text-gray-400 italic">No address provided</span>
+                          <span className="text-xs text-content-subtle italic">No address provided</span>
                         )}
                       </td>
 
                       {/* Status */}
                       <td className="px-4 py-4 whitespace-nowrap">
                         <span className={[
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold',
+                          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold',
                           hotel.is_active === false
-                            ? 'border-red-200 bg-red-50 text-red-600 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300',
+                            ? 'border border-danger bg-danger-soft text-danger'
+                            : 'border border-success bg-success-soft text-success',
                         ].join(' ')}>
                           {hotel.is_active === false ? <><XCircle className="h-3 w-3" /> Inactive</> : <><CheckCircle2 className="h-3 w-3" /> Active</>}
                         </span>
@@ -548,12 +544,12 @@ const HotelManagement = () => {
                           actions={[
                             {
                               label: 'Edit Hotel',
-                              icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                              icon: <Pencil className="h-4 w-4 text-info" />,
                               onClick: () => openEditModal(hotel),
                             },
                             {
                               label: 'Delete Hotel',
-                              icon: <Trash2 className="h-4 w-4 text-red-500" />,
+                              icon: <Trash2 className="h-4 w-4 text-danger" />,
                               onClick: () => handleDelete(hotel),
                               danger: true,
                             },
@@ -602,7 +598,7 @@ const HotelManagement = () => {
                 setIsModalOpen(false);
                 resetForm();
               }}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted transition"
             >
               Cancel
             </button>
@@ -610,7 +606,7 @@ const HotelManagement = () => {
               type="submit"
               form="hotel-form"
               disabled={saving}
-              className="rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 transition"
+              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 transition"
             >
               {saving ? 'Saving...' : editingHotel ? 'Save changes' : 'Create hotel'}
             </button>
@@ -621,8 +617,8 @@ const HotelManagement = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Hotel Name */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Hotel name <span className="text-red-500">*</span>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">
+                Hotel name <span className="text-danger">*</span>
               </label>
               <input
                 type="text"
@@ -630,13 +626,13 @@ const HotelManagement = () => {
                 value={formState.name}
                 onChange={(e) => handleFieldChange('name', e.target.value)}
                 placeholder="e.g. Grand Palace Resort"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
             </div>
 
             {/* Destination */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Destination</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Destination</label>
               <SelectField
                 options={destinations}
                 isLoading={destLoading}
@@ -652,7 +648,7 @@ const HotelManagement = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Category */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Category</label>
               <SelectField
                 options={categoryOptions}
                 value={categoryOptions.find((c) => c.value === formState.category) || null}
@@ -667,25 +663,25 @@ const HotelManagement = () => {
 
           {/* Address */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Full address</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Full address</label>
             <textarea
               rows={2}
               value={formState.address}
               onChange={(e) => handleFieldChange('address', e.target.value)}
               placeholder="e.g. Mall Road, Near Clock Tower, Manali, HP 175131"
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Description & amenities</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Description & amenities</label>
             <textarea
               rows={3}
               value={formState.description}
               onChange={(e) => handleFieldChange('description', e.target.value)}
               placeholder="Describe room amenities, dining, location perks, view, check-in policy..."
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 

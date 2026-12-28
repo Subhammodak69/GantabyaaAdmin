@@ -94,33 +94,35 @@ const Pagination = ({
     if (totalItems === 0) return null;
 
     const navBtnClass =
-        'inline-flex h-8 w-8 items-center justify-center rounded-2xl border border-slate-300 bg-slate-100 text-slate-700 transition hover:border-indigo-500/40 hover:bg-indigo-500/5 hover:text-indigo-600 disabled:pointer-events-none disabled:opacity-35 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-indigo-400';
+        'border inline-flex h-8 w-8 items-center justify-center rounded-xl border-border-strong bg-surface-muted text-content-muted transition-colors duration-150 ease-out hover:border-primary hover:bg-primary-soft hover:text-primary disabled:pointer-events-none disabled:opacity-35';
 
     const pageBtnClass = (active) =>
         `inline-flex h-8 min-w-8 items-center justify-center rounded-2xl px-2 text-sm font-semibold transition ${active
-            ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25'
-            : 'text-slate-700 hover:bg-slate-200 hover:text-indigo-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-indigo-400'
+            ? 'bg-primary text-inverse shadow-sm shadow-primary'
+            : 'text-content-muted hover:bg-surface-muted hover:text-primary'
         }`;
 
     return (
         <div
-            className={`px-3  ${className}`.trim()}
+            className={`px-3 ${className}`.trim()}
         >
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col items-center gap-2 min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-[1200px]:items-center min-[1200px]:gap-3">
                 {/* Info */}
-                {showInfo && (
-                    <p className="text-center text-xs text-slate-700 dark:text-slate-200 sm:text-left sm:text-sm">
-                        Showing{' '}
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                {showInfo ? (
+                    <p className="text-center text-xs text-content-muted sm:text-sm min-[1200px]:justify-self-start min-[1200px]:text-left">
+                        Showing{''}
+                        <span className="font-semibold text-content">
                             {startItem}–{endItem}
-                        </span>{' '}
-                        of{' '}
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">{totalItems}</span>
+                        </span>{''}
+                        of{''}
+                        <span className="font-semibold text-content">{totalItems}</span>
                     </p>
+                ) : (
+                    <div className="hidden min-[1200px]:block" aria-hidden="true" />
                 )}
 
                 {/* Page controls */}
-                <div className="flex items-center justify-center gap-1">
+                <div className="flex flex-wrap items-center justify-center gap-1 min-[1200px]:justify-self-center">
                     <button
                         type="button"
                         onClick={() => changePage(1)}
@@ -142,12 +144,12 @@ const Pagination = ({
                         <ChevronLeft size={15} />
                     </button>
 
-                    <div className="flex items-center gap-0.5 px-1">
+                    <div className="flex flex-wrap items-center gap-0.5 px-1">
                         {getPageNumbers().map((page, idx) =>
                             page === '...' ? (
                                 <span
                                     key={`dots-${idx}`}
-                                    className="inline-flex h-8 w-6 items-center justify-center text-xs text-slate-600 dark:text-slate-300"
+                                    className="inline-flex h-8 w-6 items-center justify-center text-xs text-content-muted"
                                 >
                                     …
                                 </span>
@@ -189,25 +191,27 @@ const Pagination = ({
                 </div>
 
                 {/* Limit + jump */}
-                <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
+                <div className="flex flex-wrap items-center justify-center gap-3 min-[1200px]:w-full min-[1200px]:justify-end">
                     {handleLimitChange && (
                         <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
+                            <span className="text-xs font-medium text-content-muted sm:text-sm">
                                 Rows
                             </span>
-                            <SelectField
-                                options={limitOptions}
-                                value={limitOptions.find((option) => option.value === itemsPerPage)}
-                                onChange={(selected) => changeLimit(selected?.value)}
-                                isSearchable={false}
-                                menuPlacement="top"
-                                classNamePrefix="react-select"
-                            />
+                            <div className="w-24 shrink-0">
+                                <SelectField
+                                    options={limitOptions}
+                                    value={limitOptions.find((option) => option.value === itemsPerPage)}
+                                    onChange={(selected) => changeLimit(selected?.value)}
+                                    isSearchable={false}
+                                    menuPlacement="top"
+                                    classNamePrefix="react-select"
+                                />
+                            </div>
                         </div>
                     )}
 
                     <form onSubmit={handleJump} className="flex items-center gap-2">
-                        <span className="text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
+                        <span className="text-xs font-medium text-content-muted sm:text-sm">
                             Page
                         </span>
                         <input
@@ -218,11 +222,11 @@ const Pagination = ({
                                 const val = e.target.value.replace(/[^0-9]/g, '');
                                 setJumpPage(val);
                             }}
-                            className="h-10 w-14 rounded-2xl border border-slate-200 bg-white text-center text-sm font-semibold text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                            className="border h-10 w-14 rounded-xl border-border bg-surface text-center text-sm font-semibold text-content outline-none transition-colors duration-150 ease-out focus:border-primary focus:ring-2 focus:ring-primary"
                             aria-label="Go to page"
                         />
-                        <span className="text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
-                            of <span className="font-semibold text-slate-900 dark:text-slate-100">{totalPages}</span>
+                        <span className="text-xs text-content-muted sm:text-sm">
+                            of <span className="font-semibold text-content">{totalPages}</span>
                         </span>
                     </form>
                 </div>

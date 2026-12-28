@@ -1,6 +1,8 @@
 import React, { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import ProtectedRoute from './component/ProtectedRoute';
+import MainLayout from './component/layout/MainLayout';
+import PageSkeleton from './component/common/PageSkeleton';
 import Login from './pages/Login';
 
 const CHUNK_RELOAD_KEY = 'gantabyaa-admin-chunk-reload';
@@ -44,10 +46,10 @@ class RouteErrorBoundary extends React.Component {
     if (!this.state.error) return this.props.children;
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-5 dark:bg-slate-950">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Unable to load this page</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-5">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-center shadow-sm">
+          <h1 className="text-xl font-bold text-content">Unable to load this page</h1>
+          <p className="mt-2 text-sm leading-6 text-content-subtle">
             The app files may have changed. Reload to get the latest version.
           </p>
           <button
@@ -56,7 +58,7 @@ class RouteErrorBoundary extends React.Component {
               sessionStorage.removeItem(CHUNK_RELOAD_KEY);
               window.location.reload();
             }}
-            className="mt-5 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover transition-colors duration-150 ease-out"
           >
             Reload app
           </button>
@@ -66,10 +68,8 @@ class RouteErrorBoundary extends React.Component {
   }
 }
 
-// Keep the login route in the initial bundle. The authenticated modules are
-// loaded on demand so a user does not download every management screen at
-// startup.
-const MainLayout = lazyWithRetry(() => import('./component/layout/MainLayout'));
+// Keep page modules on demand, while the shared app shell is available
+// immediately so route changes never replace the whole workspace.
 const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
 const Analytics = lazyWithRetry(() => import('./pages/Analytics'));
 const Profile = lazyWithRetry(() => import('./pages/Profile'));
@@ -104,17 +104,16 @@ const HomePageEditor = lazy(() => import('./pages/HomePageEditor'));
 const ServerUnavailable = lazyWithRetry(() => import('./pages/ServerUnavailable'));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 
-const RouteLoading = () => (
-  <div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-500 dark:text-slate-400" role="status" aria-live="polite">
-    Loading…
-  </div>
-);
+const RouteLoading = () => {
+  const { pathname } = useLocation();
+  return <PageSkeleton pathname={pathname} />;
+};
 
 // Fallback placeholder component for other routes
 const UnderConstruction = ({ title }) => (
-  <div className="p-8 text-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm my-6">
-    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{title} Management</h2>
-    <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+  <div className="p-8 text-center bg-surface border border-border rounded-2xl shadow-sm my-6">
+    <h2 className="text-xl font-bold text-content mb-2">{title} Management</h2>
+    <p className="text-sm text-content-subtle max-w-md mx-auto">
       This module is being connected with your administrative backend. Check back soon.
     </p>
   </div>

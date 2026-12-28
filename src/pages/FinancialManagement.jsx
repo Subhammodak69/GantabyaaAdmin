@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Download, FileText, Filter, Landmark, Layers, Pencil, Plus, RefreshCw, Search, Trash2, Wallet, X } from 'lucide-react';
 import ActionMenu from '../component/common/ActionMenu';
@@ -6,13 +6,14 @@ import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import CustomDatePicker from '../component/common/CustomDatePicker';
 import ManagementTable from '../component/common/ManagementTable';
 import Modal from '../component/common/Modal';
+import NumericInput from '../component/common/NumericInput';
 import Pagination from '../component/common/PaginationComponent';
 import SelectField from '../component/common/SelectField';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { downloadPdfResponse } from '../utils/downloadPdf';
 import { useAuth } from '../context/AuthContext';
 
-const inputClass = 'w-full h-[42px] rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
+const inputClass = 'w-full h-11 rounded-xl border border-border bg-surface px-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
 const today = new Date().toISOString().slice(0, 10);
 const getCurrentMonthRange = () => {
   const now = new Date();
@@ -108,11 +109,11 @@ const getRows = payload => {
 };
 const statusClass = status => {
   const value = String(status || '').toUpperCase();
-  if (['COMPLETED', 'PAID', 'SUCCESS', 'SETTLED', 'CONFIRMED'].includes(value)) return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
-  if (['FAILED', 'CANCELLED', 'REJECTED'].includes(value)) return 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300';
-  if (['PENDING', 'PROCESSING', 'PARTIALLY_PAID'].includes(value)) return 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300';
-  if (['REVERSED', 'REFUNDED'].includes(value)) return 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300';
-  return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+  if (['COMPLETED', 'PAID', 'SUCCESS', 'SETTLED', 'CONFIRMED'].includes(value)) return 'bg-success-soft text-success';
+  if (['FAILED', 'CANCELLED', 'REJECTED'].includes(value)) return 'bg-danger-soft text-danger';
+  if (['PENDING', 'PROCESSING', 'PARTIALLY_PAID'].includes(value)) return 'bg-warning-soft text-warning';
+  if (['REVERSED', 'REFUNDED'].includes(value)) return 'bg-primary-soft text-primary';
+  return 'bg-surface-muted text-content-muted';
 };
 
 const FinancialManagement = () => {
@@ -147,6 +148,8 @@ const FinancialManagement = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [approvingTransactionId, setApprovingTransactionId] = useState(null);
+  const [expandedApprovalId, setExpandedApprovalId] = useState(null);
+  const approvalDetailsRef = useRef(null);
   const [downloadingVoucherId, setDownloadingVoucherId] = useState(null);
 
   const [period, setPeriod] = useState('monthly');
@@ -158,6 +161,26 @@ const FinancialManagement = () => {
   const [loadingReport, setLoadingReport] = useState(false);
   const [downloadingFormat, setDownloadingFormat] = useState('');
   const [reportSearchTerm, setReportSearchTerm] = useState('');
+
+  useEffect(() => {
+    if (!expandedApprovalId) return undefined;
+
+    const dismissApprovalTooltip = event => {
+      if (!approvalDetailsRef.current?.contains(event.target)) {
+        setExpandedApprovalId(null);
+      }
+    };
+    const handleApprovalTooltipKeyDown = event => {
+      if (event.key === 'Escape') setExpandedApprovalId(null);
+    };
+
+    document.addEventListener('pointerdown', dismissApprovalTooltip);
+    document.addEventListener('keydown', handleApprovalTooltipKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', dismissApprovalTooltip);
+      document.removeEventListener('keydown', handleApprovalTooltipKeyDown);
+    };
+  }, [expandedApprovalId]);
 
   const loadTransactions = useCallback(async (page = currentPage, limit = pageSize) => {
     setLoadingTransactions(true);
@@ -570,13 +593,7 @@ const FinancialManagement = () => {
       const isPositive = !Number.isNaN(num) && num > 0;
       return (
         <span
-          className={`font-semibold ${
-            isNegative || col.includes('expense')
-              ? 'text-rose-600 dark:text-rose-400'
-              : isPositive || col.includes('income')
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : 'text-gray-900 dark:text-white'
-          }`}
+          className={`font-semibold ${isNegative || col.includes('expense') ? 'text-danger' : isPositive && col.includes('income') ? 'text-success' : 'text-content'}`}
         >
           {formatAmount(value)}
         </span>
@@ -585,7 +602,7 @@ const FinancialManagement = () => {
 
     if (col.includes('status')) {
       return (
-        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusClass(value)}`}>
+        <span className={`inline-flex rounded-full px-3 py-0.5 text-xs font-semibold ${statusClass(value)}`}>
           {prettyLabel(value)}
         </span>
       );
@@ -593,7 +610,7 @@ const FinancialManagement = () => {
 
     if (col.includes('date') || col.includes('created_at') || col.includes('updated_at')) {
       return (
-        <span className="whitespace-nowrap text-xs text-gray-600 dark:text-gray-300">
+        <span className="whitespace-nowrap text-xs text-content-muted">
           {formatDate(value)}
         </span>
       );
@@ -601,7 +618,7 @@ const FinancialManagement = () => {
 
     if (col.includes('id') || col.includes('code') || col.includes('ref')) {
       return (
-        <span className="font-mono text-xs text-gray-500 dark:text-gray-400" title={String(value)}>
+        <span className="font-mono text-xs text-content-subtle" title={String(value)}>
           {String(value)}
         </span>
       );
@@ -643,7 +660,7 @@ const FinancialManagement = () => {
     const isExpense = transactionType === 'EXPENSE';
     return (
       <form id={formId} onSubmit={saveTransaction} className="grid gap-4 p-1 sm:grid-cols-2">
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="text-sm font-medium text-content-muted">
           {isExpense ? 'Expense type' : 'Income category'}
           <SelectField
             required
@@ -661,29 +678,27 @@ const FinancialManagement = () => {
             classNamePrefix="react-select"
           />
         </label>
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="text-sm font-medium text-content-muted">
           Amount
-          <input
+          <NumericInput
             required
-            type="number"
             min="0.01"
             step="0.01"
             value={transactionForm.amount}
-            onChange={event => setTransactionForm(current => ({ ...current, amount: event.target.value }))}
+            onValueChange={value => setTransactionForm(current => ({ ...current, amount: value }))}
             className={`${inputClass} mt-1`}
           />
         </label>
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="text-sm font-medium text-content-muted">
           Transaction date
-          <input
-            required
-            type="date"
+          <CustomDatePicker
             value={transactionForm.transaction_date}
-            onChange={event => setTransactionForm(current => ({ ...current, transaction_date: event.target.value }))}
-            className={`${inputClass} mt-1`}
+            onChange={value => setTransactionForm(current => ({ ...current, transaction_date: value }))}
+            includeTime={false}
+            placeholder="Choose transaction date"
           />
         </label>
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="text-sm font-medium text-content-muted">
           Payment method
           <SelectField
             options={paymentMethodOptions}
@@ -698,7 +713,7 @@ const FinancialManagement = () => {
           />
         </label>
         {editingTransaction && (
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label className="text-sm font-medium text-content-muted">
             Transaction status
             <SelectField
               options={transactionEditStatusOptions}
@@ -712,7 +727,7 @@ const FinancialManagement = () => {
           </label>
         )}
         <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Booking</label>
+          <label className="text-sm font-medium text-content-muted">Booking</label>
           <SelectField
             options={bookingOptions}
             value={bookingOptions.find(option => option.value === transactionForm.booking_id)
@@ -732,7 +747,7 @@ const FinancialManagement = () => {
           />
         </div>
         <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Customer</label>
+          <label className="text-sm font-medium text-content-muted">Customer</label>
           <SelectField
             options={customerOptions}
             value={customerOptions.find(option => option.value === transactionForm.customer_id)
@@ -750,7 +765,7 @@ const FinancialManagement = () => {
         {isExpense && (
           <>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Vendor (optional)</label>
+              <label className="text-sm font-medium text-content-muted">Vendor (optional)</label>
               <SelectField
                 options={vendorOptions}
                 value={vendorOptions.find(option => option.value === transactionForm.vendor_id)
@@ -766,7 +781,7 @@ const FinancialManagement = () => {
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Hotel (optional)</label>
+              <label className="text-sm font-medium text-content-muted">Hotel (optional)</label>
               <SelectField
                 options={hotelOptions}
                 value={hotelOptions.find(option => option.value === transactionForm.hotel_id)
@@ -782,7 +797,7 @@ const FinancialManagement = () => {
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Vehicle (optional)</label>
+              <label className="text-sm font-medium text-content-muted">Vehicle (optional)</label>
               <SelectField
                 options={vehicleOptions}
                 value={vehicleOptions.find(option => option.value === transactionForm.vehicle_id)
@@ -799,19 +814,19 @@ const FinancialManagement = () => {
             </div>
           </>
         )}
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">
+        <label className="text-sm font-medium text-content-muted sm:col-span-2">
           Description
           <textarea
             required
             rows={3}
             value={transactionForm.description}
             onChange={event => setTransactionForm(current => ({ ...current, description: event.target.value }))}
-            className="mt-1 w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className="mt-1 w-full rounded-xl border border-border bg-surface p-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             placeholder={isExpense ? 'e.g. Tea and office supplies' : 'Describe the income'}
           />
         </label>
         {isExpense && (
-          <p className="sm:col-span-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+          <p className="sm:col-span-2 rounded-lg bg-warning-soft p-3 text-xs text-warning">
             New expenses require admin approval. Staff cannot edit or delete an expense after it is approved.
           </p>
         )}
@@ -826,18 +841,18 @@ const FinancialManagement = () => {
     { key: 'net_profit_loss', label: 'Net profit / loss', icon: Wallet, color: Number(statistics.net_profit_loss) < 0 ? 'rose' : 'cyan' },
   ] : [];
   const metricColors = {
-    emerald: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
-    rose: 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
-    blue: 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-    cyan: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300',
+    emerald: 'bg-success-soft text-success',
+    rose: 'bg-danger-soft text-danger',
+    blue: 'bg-info-soft text-info',
+    cyan: 'bg-primary-soft text-primary',
   };
 
   return (
     <div className="space-y-5 pb-8">
       <header className="flex flex-col gap-3 px-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Financial management</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Track transactions, review performance, and export financial reports.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-content">Financial management</h1>
+          <p className="mt-1 text-sm text-content-subtle">Track transactions, review performance, and export financial reports.</p>
         </div>
         <div className="flex gap-2">
           {activeView === 'transactions' && (
@@ -846,7 +861,7 @@ const FinancialManagement = () => {
               onClick={() => loadTransactions(currentPage, pageSize)}
               aria-label="Refresh transactions"
               title="Refresh transactions"
-              className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-content-muted"
             >
               <RefreshCw className={`h-4 w-4 ${loadingTransactions ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -857,18 +872,20 @@ const FinancialManagement = () => {
               <button
                 type="button"
                 onClick={() => openCreateTransaction('INCOME')}
-                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-700 shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:border-emerald-800 dark:bg-gray-800 dark:text-emerald-300 dark:hover:bg-emerald-900/30 dark:focus-visible:ring-offset-gray-900"
+                aria-label="New income"
+                className="page-primary-action page-primary-action-success whitespace-nowrap px-2 text-xs sm:px-4 sm:text-sm"
               >
                 <Plus className="h-4 w-4" />
-                <span>New income</span>
+                <span><span className="sm:hidden">Income</span><span className="hidden sm:inline">New income</span></span>
               </button>
               <button
                 type="button"
                 onClick={() => openCreateTransaction('EXPENSE')}
-                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 shadow-sm transition-colors hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:border-rose-800 dark:bg-gray-800 dark:text-rose-300 dark:hover:bg-rose-900/30 dark:focus-visible:ring-offset-gray-900"
+                aria-label="New expense"
+                className="page-primary-action page-primary-action-danger whitespace-nowrap px-2 text-xs sm:px-4 sm:text-sm"
               >
                 <Plus className="h-4 w-4" />
-                <span>New expense</span>
+                <span><span className="sm:hidden">Expense</span><span className="hidden sm:inline">New expense</span></span>
               </button>
             </div>
           )}
@@ -878,7 +895,7 @@ const FinancialManagement = () => {
               onClick={() => loadOutstandingBookings(outstandingPage, outstandingPageSize)}
               aria-label="Refresh outstanding bookings"
               title="Refresh outstanding bookings"
-              className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-content-muted"
             >
               <RefreshCw className={`h-4 w-4 ${loadingOutstanding ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -890,7 +907,7 @@ const FinancialManagement = () => {
               onClick={() => generateReport()}
               aria-label="Refresh report"
               title="Refresh report"
-              className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-content-muted"
             >
               <RefreshCw className={`h-4 w-4 ${loadingReport ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -902,7 +919,7 @@ const FinancialManagement = () => {
               onClick={loadStatistics}
               aria-label="Refresh statistics"
               title="Refresh statistics"
-              className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-content-muted"
             >
               <RefreshCw className={`h-4 w-4 ${loadingStatistics ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -911,7 +928,7 @@ const FinancialManagement = () => {
         </div>
       </header>
 
-      <nav aria-label="Financial views" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
+      <nav aria-label="Financial views" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1">
         {views.map(view => {
           const Icon = view.icon;
           return (
@@ -919,11 +936,7 @@ const FinancialManagement = () => {
               key={view.id}
               type="button"
               onClick={() => setActiveView(view.id)}
-              className={`inline-flex h-[42px] shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition ${
-                activeView === view.id
-                  ? 'bg-cyan-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
-              }`}
+              className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition ${ activeView === view.id ? 'bg-primary text-inverse' : 'text-content-muted hover:bg-surface-muted' }`}
             >
               <Icon className="h-4 w-4" />
               {view.label}
@@ -934,14 +947,14 @@ const FinancialManagement = () => {
 
       {/* Search & Filter Toolbar */}
       {activeView === 'transactions' && (
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={filters.search}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search transactions..."
-              className="w-full h-[42px] rounded-xl border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl h-11 rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -952,16 +965,12 @@ const FinancialManagement = () => {
               loadReferenceOptions();
               setIsFilterModalOpen(true);
             }}
-            className={`relative inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition sm:px-4 ${
-              activeFilterCount > 0
-                ? 'border-cyan-400 bg-cyan-50 text-cyan-700 dark:border-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition sm:px-4 ${activeFilterCount > 0 ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {activeFilterCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
                 {activeFilterCount}
               </span>
             )}
@@ -971,14 +980,14 @@ const FinancialManagement = () => {
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex h-[42px] shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-3 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+              className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 text-xs font-semibold text-content-muted hover:bg-surface-muted"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
@@ -986,8 +995,8 @@ const FinancialManagement = () => {
 
       {activeView === 'outstanding' && (
         <section className="space-y-4">
-          <div className="grid gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:grid-cols-2 xl:grid-cols-4">
-            <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-4">
+            <label className="text-xs font-semibold text-content-muted">
               Search
               <input
                 value={outstandingFilters.search}
@@ -999,43 +1008,51 @@ const FinancialManagement = () => {
                 className={`${inputClass} mt-1`}
               />
             </label>
-            <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+            <label className="text-xs font-semibold text-content-muted">
               Booking status
-              <select
-                value={outstandingFilters.status}
-                onChange={event => {
-                  setOutstandingFilters(current => ({ ...current, status: event.target.value }));
+              <SelectField
+                options={[
+                  { value: '', label: 'All statuses' },
+                  ...['TENTATIVE', 'CONFIRMED', 'PARTIALLY_PAID', 'FULLY_PAID', 'TRAVELLED', 'COMPLETED', 'ON_HOLD', 'CANCELLED', 'REFUNDED'].map(status => ({
+                    value: status,
+                    label: prettyLabel(status),
+                  })),
+                ]}
+                value={[
+                  { value: '', label: 'All statuses' },
+                  ...['TENTATIVE', 'CONFIRMED', 'PARTIALLY_PAID', 'FULLY_PAID', 'TRAVELLED', 'COMPLETED', 'ON_HOLD', 'CANCELLED', 'REFUNDED'].map(status => ({
+                    value: status,
+                    label: prettyLabel(status),
+                  })),
+                ].find(option => option.value === outstandingFilters.status) || null}
+                onChange={option => {
+                  setOutstandingFilters(current => ({ ...current, status: option?.value || '' }));
                   setOutstandingPage(1);
                 }}
-                className={`${inputClass} mt-1`}
-              >
-                <option value="">All statuses</option>
-                {['TENTATIVE', 'CONFIRMED', 'PARTIALLY_PAID', 'FULLY_PAID', 'TRAVELLED', 'COMPLETED', 'ON_HOLD', 'CANCELLED', 'REFUNDED'].map(status => (
-                  <option key={status} value={status}>{prettyLabel(status)}</option>
-                ))}
-              </select>
+                isSearchable={false}
+                className="mt-1"
+                menuPlacement="auto"
+              />
             </label>
-            <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+            <label className="text-xs font-semibold text-content-muted">
               Minimum due
-              <input
-                type="number"
+              <NumericInput
                 min="0"
                 value={outstandingFilters.min_due}
-                onChange={event => {
-                  setOutstandingFilters(current => ({ ...current, min_due: event.target.value }));
+                onValueChange={value => {
+                  setOutstandingFilters(current => ({ ...current, min_due: value }));
                   setOutstandingPage(1);
                 }}
                 className={`${inputClass} mt-1`}
               />
             </label>
-            <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+            <label className="text-xs font-semibold text-content-muted">
               Maximum due
-              <input
-                type="number"
+              <NumericInput
                 min="0"
                 value={outstandingFilters.max_due}
-                onChange={event => {
-                  setOutstandingFilters(current => ({ ...current, max_due: event.target.value }));
+                onValueChange={value => {
+                  setOutstandingFilters(current => ({ ...current, max_due: value }));
                   setOutstandingPage(1);
                 }}
                 className={`${inputClass} mt-1`}
@@ -1043,31 +1060,31 @@ const FinancialManagement = () => {
             </label>
           </div>
 
-          <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
             {loadingOutstanding ? (
-              <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-gray-500"><RefreshCw className="h-4 w-4 animate-spin" />Loading outstanding bookings...</div>
+              <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-content-subtle"><RefreshCw className="h-4 w-4 animate-spin" />Loading outstanding bookings...</div>
             ) : outstandingBookings.length === 0 ? (
               <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center">
-                <Wallet className="h-9 w-9 text-gray-300" />
-                <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">No outstanding bookings found</p>
-                <p className="text-xs text-gray-500">Try changing the filters or search term.</p>
+                <Wallet className="h-9 w-9 text-content-muted" />
+                <p className="text-sm font-semibold text-content-muted">No outstanding bookings found</p>
+                <p className="text-xs text-content-subtle">Try changing the filters or search term.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <ManagementTable><table className="min-w-full text-left text-sm">
-                  <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-800/70 dark:text-gray-400">
+                  <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-subtle">
                     <tr><th className="px-4 py-3">Booking</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Departure</th><th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3 text-right">Paid</th><th className="px-4 py-3 text-right">Due</th></tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <tbody className="divide-y divide-border">
                     {outstandingBookings.map(booking => (
-                      <tr key={booking.booking_id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/40">
-                        <td className="px-4 py-3"><p className="font-semibold text-gray-900 dark:text-white">{booking.booking_code || 'Booking'}</p><p className="text-xs text-gray-500">Created {formatDate(booking.created_at)}</p></td>
-                        <td className="px-4 py-3"><p className="font-medium text-gray-800 dark:text-gray-200">{booking.customer_name || '—'}</p><p className="text-xs text-gray-500">{booking.customer_email || booking.customer_mobile || '—'}</p></td>
-                        <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(booking.status)}`}>{prettyLabel(booking.status || 'Unknown')}</span></td>
-                        <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500 dark:text-gray-400">{formatDate(booking.departure_date)}</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700 dark:text-gray-200">{formatAmount(booking.total_amount, booking.currency)}</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700 dark:text-gray-200">{formatAmount(booking.paid_amount, booking.currency)}</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-rose-600 dark:text-rose-400">{formatAmount(booking.due_amount, booking.currency)}</td>
+                      <tr key={booking.booking_id} className="hover:bg-surface-muted/70">
+                        <td className="px-4 py-3"><p className="font-semibold text-content">{booking.booking_code || 'Booking'}</p><p className="text-xs text-content-subtle">Created {formatDate(booking.created_at)}</p></td>
+                        <td className="px-4 py-3"><p className="font-medium text-content">{booking.customer_name || '—'}</p><p className="text-xs text-content-subtle">{booking.customer_email || booking.customer_mobile || '—'}</p></td>
+                        <td className="px-4 py-3"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusClass(booking.status)}`}>{prettyLabel(booking.status || 'Unknown')}</span></td>
+                        <td className="whitespace-nowrap px-4 py-3 text-xs text-content-subtle">{formatDate(booking.departure_date)}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right text-content-muted">{formatAmount(booking.total_amount, booking.currency)}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right text-content-muted">{formatAmount(booking.paid_amount, booking.currency)}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-danger">{formatAmount(booking.due_amount, booking.currency)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1090,23 +1107,35 @@ const FinancialManagement = () => {
 
       {activeView === 'transactions' && (
         <>
-          <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            {loadingTransactions ? <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-gray-500"><RefreshCw className="h-4 w-4 animate-spin" />Loading transactions...</div> : transactions.length === 0 ? <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center"><Wallet className="h-9 w-9 text-gray-300" /><p className="text-sm font-semibold text-gray-700 dark:text-gray-200">No transactions found</p><p className="text-xs text-gray-500">Adjust filters or add a financial transaction.</p></div> : <div className="overflow-x-auto"><ManagementTable><table className="min-w-full text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-800/70 dark:text-gray-400"><tr><th className="px-4 py-3">Transaction</th><th className="px-4 py-3">Type / Category</th><th className="px-4 py-3">Related record</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+            {loadingTransactions ? <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-content-subtle"><RefreshCw className="h-4 w-4 animate-spin" />Loading transactions...</div> : transactions.length === 0 ? <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center"><Wallet className="h-9 w-9 text-content-muted" /><p className="text-sm font-semibold text-content-muted">No transactions found</p><p className="text-xs text-content-subtle">Adjust filters or add a financial transaction.</p></div> : <ManagementTable><table className="w-full table-fixed text-left text-sm">
+              <colgroup>
+                <col className="w-[21%]" />
+                <col className="w-[13%]" />
+                <col className="w-[12%]" />
+                <col className="w-[13%]" />
+                <col className="w-[15%]" />
+                <col className="w-[16%]" />
+                <col className="w-[10%]" />
+              </colgroup>
+              <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-subtle"><tr><th className="px-2 py-3 sm:px-3">Transaction</th><th className="px-2 py-3 sm:px-3">Type / Category</th><th className="px-2 py-3 sm:px-3">Related record</th><th className="px-2 py-3 sm:px-3">Date</th><th className="px-2 py-3 sm:px-3">Amount</th><th className="px-2 py-3 sm:px-3">Status</th><th className="px-1 py-3 text-right sm:px-2">Actions</th></tr></thead>
+              <tbody className="divide-y divide-border">
                 {transactions.map((transaction, index) => {
                   const isExpense = transaction.transaction_type === 'EXPENSE';
                   const isApprovedExpense = isExpense && transaction.expense_approval_status !== 'PENDING';
+                  const approvalStatus = transaction.expense_approval_status || 'APPROVED';
+                  const approvalDetailsKey = `financial-approval-${transaction.id || index}`;
+                  const approvalDetailsOpen = expandedApprovalId === approvalDetailsKey;
                   const canManage = isAdmin || !isApprovedExpense;
                   const actions = [{
                     label: downloadingVoucherId === transaction.id ? 'Downloading voucher...' : 'Download voucher',
-                    icon: <Download className="h-4 w-4 text-cyan-600" />,
+                    icon: <Download className="h-4 w-4 text-primary" />,
                     onClick: () => downloadVoucher(transaction),
                   }];
                   if (isAdmin && isExpense && transaction.expense_approval_status === 'PENDING') {
                     actions.push({
                       label: approvingTransactionId === transaction.id ? 'Approving expense...' : 'Approve expense',
-                      icon: <Wallet className="h-4 w-4 text-emerald-600" />,
+                      icon: <Wallet className="h-4 w-4 text-success" />,
                       onClick: () => approveExpense(transaction),
                     });
                   }
@@ -1114,64 +1143,92 @@ const FinancialManagement = () => {
                     actions.push(
                       {
                         label: 'Edit transaction',
-                        icon: <Pencil className="h-4 w-4 text-blue-600" />,
+                        icon: <Pencil className="h-4 w-4 text-info" />,
                         onClick: () => openEditTransaction(transaction),
                       },
                       {
                         label: 'Delete transaction',
-                        icon: <Trash2 className="h-4 w-4 text-rose-600" />,
+                        icon: <Trash2 className="h-4 w-4 text-danger" />,
                         onClick: () => setDeleteTarget(transaction),
-                        className: 'text-rose-600 dark:text-rose-400',
+                        className: 'text-danger',
                       },
                     );
                   }
                   return (
-                    <tr key={transaction.id || index} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/40">
-                      <td className="max-w-xs px-4 py-3">
-                        <p className="truncate font-semibold text-gray-900 dark:text-white">
+                    <tr key={transaction.id || index} className="hover:bg-surface-muted/70">
+                      <td className="max-w-xs px-2 py-3 sm:px-3">
+                        <p className="truncate font-semibold text-content">
                           {transaction.description || transaction.reference_number || `Transaction ${index + 1}`}
                         </p>
-                        <p className="mt-0.5 truncate font-mono text-[10px] text-gray-400">
+                        <p className="mt-0.5 truncate font-mono text-[10px] text-content-subtle">
                           {transaction.transaction_code || transaction.reference_number || '—'}
                         </p>
                       </td>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-gray-800 dark:text-gray-200">
+                      <td className="px-2 py-3 sm:px-3">
+                        <p className="font-medium text-content">
                           {prettyLabel(transaction.transaction_type || 'Transaction')}
                         </p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-content-subtle">
                           {prettyLabel(transaction.expense_type || transaction.category || 'Uncategorized')}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
+                      <td className="break-words px-2 py-3 text-xs text-content-muted sm:px-3">
                         {[transaction.booking_code, transaction.customer_name, transaction.vendor_name, transaction.hotel_name, transaction.vehicle_name].filter(Boolean).join(' · ') || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500 dark:text-gray-400">
+                      <td className="whitespace-nowrap px-2 py-3 text-xs text-content-subtle sm:px-3">
                         {formatDate(transaction.transaction_date || transaction.created_at)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900 dark:text-white">
+                      <td className="whitespace-nowrap px-2 py-3 font-semibold text-content sm:px-3">
                         {formatAmount(transaction.amount, transaction.currency)}
                       </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(transaction.status)}`}>
+                      <td className="px-2 py-3 sm:px-3">
+                        <span className={`inline-flex max-w-full flex-wrap rounded-full px-3 py-1 text-xs font-semibold ${statusClass(transaction.status)}`}>
                           {prettyLabel(transaction.status || 'Unknown')}
                         </span>
                         {isExpense && (
-                          <span className={`mt-1 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(transaction.expense_approval_status || 'APPROVED')}`}>
-                            {transaction.expense_approval_status
-                              ? `${prettyLabel(transaction.expense_approval_status)} approval`
-                              : 'Approved (legacy)'}
-                          </span>
+                          <div className="mt-1">
+                            {approvalStatus === 'APPROVED' ? (
+                              <span
+                                ref={approvalDetailsOpen ? approvalDetailsRef : null}
+                                className="relative inline-flex"
+                              >
+                                <button
+                                  type="button"
+                                  aria-expanded={approvalDetailsOpen}
+                                  aria-describedby={approvalDetailsOpen ? approvalDetailsKey : undefined}
+                                  onClick={() => setExpandedApprovalId((current) => (
+                                    current === approvalDetailsKey ? null : approvalDetailsKey
+                                  ))}
+                                  className={`inline-flex max-w-full whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${statusClass(approvalStatus)}`}
+                                >
+                                  {prettyLabel(approvalStatus)}
+                                </button>
+                                {approvalDetailsOpen && (
+                                  <span
+                                    id={approvalDetailsKey}
+                                    role="tooltip"
+                                    className="absolute bottom-full left-0 z-20 mb-2 w-max max-w-[16rem] break-words rounded-lg border border-border bg-surface px-3 py-2 text-xs font-normal text-content-muted shadow-lg"
+                                  >
+                                    Approved by: <span className="font-semibold text-content">{transaction.approved_by_name || 'Not recorded'}</span>
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className={`inline-flex max-w-full whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusClass(approvalStatus)}`}>
+                                {prettyLabel(approvalStatus)}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-1 py-3 text-right sm:px-2">
                         <ActionMenu menuId={`financial-${transaction.id || index}`} actions={actions} />
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table></ManagementTable></div>}
+            </table></ManagementTable>}
           </section>
 
           {/* Pagination */}
@@ -1192,27 +1249,27 @@ const FinancialManagement = () => {
 
       {activeView === 'statistics' && (
         <section className="space-y-4">
-          <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:flex-row sm:items-end">
-            <label className="min-w-40 flex-1 text-xs font-semibold text-gray-600 dark:text-gray-300">Reporting period<SelectField options={periodOptions} value={periodOptions.find(option => option.value === period) || null} onChange={option => setPeriod(option?.value || 'monthly')} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
-            <label className="flex-1 text-xs font-semibold text-gray-600 dark:text-gray-300">Start date<input type="date" value={dateRange.start_date} onChange={event => setDateRange({ ...dateRange, start_date: event.target.value })} className={`${inputClass} mt-1`} /></label>
-            <label className="flex-1 text-xs font-semibold text-gray-600 dark:text-gray-300">End date<input type="date" value={dateRange.end_date} onChange={event => setDateRange({ ...dateRange, end_date: event.target.value })} className={`${inputClass} mt-1`} /></label>
-            <button type="button" onClick={loadStatistics} disabled={loadingStatistics} className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white disabled:opacity-60"><CalendarDays className="h-4 w-4" />Update</button>
+          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:flex-row sm:items-end">
+            <label className="min-w-40 flex-1 text-xs font-semibold text-content-muted">Reporting period<SelectField options={periodOptions} value={periodOptions.find(option => option.value === period) || null} onChange={option => setPeriod(option?.value || 'monthly')} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
+            <label className="flex-1 text-xs font-semibold text-content-muted">Start date<CustomDatePicker value={dateRange.start_date} onChange={value => setDateRange({ ...dateRange, start_date: value })} includeTime={false} placeholder="Choose start date" /></label>
+            <label className="flex-1 text-xs font-semibold text-content-muted">End date<CustomDatePicker value={dateRange.end_date} onChange={value => setDateRange({ ...dateRange, end_date: value })} includeTime={false} placeholder="Choose end date" /></label>
+            <button type="button" onClick={loadStatistics} disabled={loadingStatistics} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-inverse disabled:opacity-60"><CalendarDays className="h-4 w-4" />Update</button>
           </div>
-          {loadingStatistics ? <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-gray-500"><RefreshCw className="h-4 w-4 animate-spin" />Loading statistics...</div> : statistics ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(metric => { const Icon = metric.icon; return <article key={metric.key} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"><div className="flex items-center justify-between"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">{metric.label}</p><span className={`rounded-xl p-2 ${metricColors[metric.color]}`}><Icon className="h-4 w-4" /></span></div><p className="mt-4 text-2xl font-bold text-gray-900 dark:text-white">{formatAmount(statistics[metric.key])}</p><p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{statistics.start_date || 'Period start not specified'}{statistics.end_date ? ` to ${statistics.end_date}` : ''}</p></article>; })}</div> : <div className="p-12 text-center text-sm text-gray-500">No statistics available.</div>}
+          {loadingStatistics ? <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-content-subtle"><RefreshCw className="h-4 w-4 animate-spin" />Loading statistics...</div> : statistics ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(metric => { const Icon = metric.icon; return <article key={metric.key} className="rounded-2xl border border-border bg-surface p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm font-medium text-content-subtle">{metric.label}</p><span className={`rounded-xl p-2 ${metricColors[metric.color]}`}><Icon className="h-4 w-4" /></span></div><p className="mt-4 text-2xl font-bold text-content">{formatAmount(statistics[metric.key])}</p><p className="mt-2 text-xs text-content-subtle">{statistics.start_date || 'Period start not specified'}{statistics.end_date ? `to ${statistics.end_date}` : ''}</p></article>; })}</div> : <div className="p-12 text-center text-sm text-content-subtle">No statistics available.</div>}
         </section>
       )}
 
       {activeView === 'reports' && (
         <section className="space-y-5">
           {/* Controls Card */}
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+          <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
             <div className="flex flex-col gap-4">
               {/* Statement Type Segmented Control */}
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-semibold uppercase tracking-wider text-content-subtle">
                   Select Statement Type
                 </span>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="mt-2 grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 sm:grid-cols-4">
                   {reportTypes.map(rt => {
                     const Icon = rt.icon;
                     const isActive = reportType === rt.id;
@@ -1221,13 +1278,9 @@ const FinancialManagement = () => {
                         key={rt.id}
                         type="button"
                         onClick={() => handleReportTypeSelect(rt.id)}
-                        className={`inline-flex h-[42px] items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition sm:text-sm ${
-                          isActive
-                            ? 'border-cyan-600 bg-cyan-50/80 text-cyan-700 shadow-sm dark:border-cyan-500 dark:bg-cyan-950/40 dark:text-cyan-300'
-                            : 'border-gray-200 bg-gray-50/50 text-gray-600 hover:border-gray-300 hover:bg-gray-100/70 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-300 dark:hover:bg-gray-800'
-                        }`}
+                        className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition sm:text-sm ${isActive ? 'border border-primary bg-primary-soft/80 text-primary shadow-sm' : 'border border-border bg-surface-muted/50 text-content-muted hover:border-border-strong hover:bg-surface-muted/70'}`}
                       >
-                        <Icon className={`h-4 w-4 ${isActive ? 'text-cyan-600 dark:text-cyan-400' : 'text-gray-400'}`} />
+                        <Icon className={`h-4 w-4 ${isActive ? 'text-primary' : 'text-content-subtle'}`} />
                         <span>{rt.label}</span>
                       </button>
                     );
@@ -1237,7 +1290,7 @@ const FinancialManagement = () => {
 
               {/* Quick Period Presets */}
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-semibold uppercase tracking-wider text-content-subtle">
                   Quick Date Presets
                 </span>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -1250,11 +1303,7 @@ const FinancialManagement = () => {
                         key={preset.label}
                         type="button"
                         onClick={() => applyPreset(preset)}
-                        className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                          isActive
-                            ? 'bg-cyan-600 text-white shadow-sm shadow-cyan-600/25'
-                            : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
-                        }`}
+                        className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${ isActive ? 'bg-primary text-inverse shadow-sm shadow-primary/25' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted' }`}
                       >
                         {preset.label}
                       </button>
@@ -1266,25 +1315,25 @@ const FinancialManagement = () => {
               {/* Custom Date Range & Action Buttons */}
               <form onSubmit={generateReport} className="flex flex-col gap-3 pt-1 lg:flex-row lg:items-end">
                 <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+                  <label className="text-xs font-semibold text-content-muted">
                     From date
                     <div className="relative mt-1">
-                      <input
-                        type="date"
+                      <CustomDatePicker
                         value={dateRange.start_date}
-                        onChange={event => setDateRange({ ...dateRange, start_date: event.target.value })}
-                        className={inputClass}
+                        onChange={value => setDateRange({ ...dateRange, start_date: value })}
+                        includeTime={false}
+                        placeholder="Choose from date"
                       />
                     </div>
                   </label>
-                  <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+                  <label className="text-xs font-semibold text-content-muted">
                     To date
                     <div className="relative mt-1">
-                      <input
-                        type="date"
+                      <CustomDatePicker
                         value={dateRange.end_date}
-                        onChange={event => setDateRange({ ...dateRange, end_date: event.target.value })}
-                        className={inputClass}
+                        onChange={value => setDateRange({ ...dateRange, end_date: value })}
+                        includeTime={false}
+                        placeholder="Choose to date"
                       />
                     </div>
                   </label>
@@ -1294,18 +1343,18 @@ const FinancialManagement = () => {
                   <button
                     type="submit"
                     disabled={loadingReport}
-                    className="inline-flex h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-cyan-700 disabled:opacity-60 sm:flex-none"
+                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-inverse shadow-sm hover:bg-primary-hover disabled:opacity-60 sm:flex-none"
                   >
                     <ChartNoAxesCombined className={`h-4 w-4 ${loadingReport ? 'animate-spin' : ''}`} />
                     <span>{loadingReport ? 'Generating...' : 'Generate report'}</span>
                   </button>
 
                   <div className="flex flex-1 items-center gap-1.5 sm:flex-none">
-                    <span className="hidden text-xs font-semibold text-gray-400 sm:inline">Export:</span>
+                    <span className="hidden text-xs font-semibold text-content-subtle sm:inline">Export:</span>
                     {[
-                      { format: 'csv', label: 'CSV', color: 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' },
-                      { format: 'excel', label: 'Excel', color: 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300' },
-                      { format: 'pdf', label: 'PDF', color: 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300' },
+                      { format: 'csv', label: 'CSV', color: 'border border-success bg-success-soft text-success hover:bg-success-soft' },
+                      { format: 'excel', label: 'Excel', color: 'border border-info bg-info-soft text-info hover:bg-info-soft' },
+                      { format: 'pdf', label: 'PDF', color: 'border border-danger bg-danger-soft text-danger hover:bg-danger-soft' },
                     ].map(({ format, label, color }) => (
                       <button
                         key={format}
@@ -1313,7 +1362,7 @@ const FinancialManagement = () => {
                         disabled={Boolean(downloadingFormat)}
                         onClick={() => downloadReport(format)}
                         title={`Download as ${label}`}
-                        className={`inline-flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition disabled:opacity-50 sm:flex-none ${color}`}
+                        className={`inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition disabled:opacity-50 sm:flex-none ${color}`}
                       >
                         <Download className={`h-3.5 w-3.5 ${downloadingFormat === format ? 'animate-bounce' : ''}`} />
                         <span>{downloadingFormat === format ? '...' : label}</span>
@@ -1327,27 +1376,27 @@ const FinancialManagement = () => {
 
           {/* Loading state */}
           {loadingReport && (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
-              <RefreshCw className="h-7 w-7 animate-spin text-cyan-600 dark:text-cyan-400" />
-              <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">Generating report statement...</p>
-              <p className="text-xs text-gray-500">Aggregating records for {dateRange.start_date || 'start'} to {dateRange.end_date || 'today'}</p>
+            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-8 text-center">
+              <RefreshCw className="h-7 w-7 animate-spin text-primary" />
+              <p className="text-sm font-semibold text-content-muted">Generating report statement...</p>
+              <p className="text-xs text-content-subtle">Aggregating records for {dateRange.start_date || 'start'} to {dateRange.end_date || 'today'}</p>
             </div>
           )}
 
           {/* No Report yet state */}
           {!report && !loadingReport && (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center dark:border-gray-700 dark:bg-gray-900">
-              <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800">
-                <FileText className="h-8 w-8 text-gray-400" />
+            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center">
+              <div className="rounded-2xl bg-surface-muted p-4">
+                <FileText className="h-8 w-8 text-content-subtle" />
               </div>
               <div>
-                <p className="text-base font-semibold text-gray-800 dark:text-gray-200">No report generated yet</p>
-                <p className="mt-1 text-xs text-gray-500">Select a statement type and date range above, then click Generate report.</p>
+                <p className="text-base font-semibold text-content">No report generated yet</p>
+                <p className="mt-1 text-xs text-content-subtle">Select a statement type and date range above, then click Generate report.</p>
               </div>
               <button
                 type="button"
                 onClick={() => generateReport()}
-                className="mt-2 inline-flex h-[42px] items-center gap-1.5 rounded-xl bg-cyan-600 px-4 text-xs font-semibold text-white hover:bg-cyan-700"
+                className="mt-2 inline-flex h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-inverse hover:bg-primary-hover"
               >
                 <ChartNoAxesCombined className="h-3.5 w-3.5" />
                 Generate this month's report
@@ -1359,37 +1408,37 @@ const FinancialManagement = () => {
           {report && !loadingReport && (
             <div className="space-y-5">
               {reportTotal !== undefined && (
-                <div className="rounded-2xl border border-cyan-100 bg-cyan-50 p-4 dark:border-cyan-900/50 dark:bg-cyan-950/30">
-                  <p className="text-sm font-medium text-cyan-800 dark:text-cyan-200">
+                <div className="rounded-2xl border border-primary bg-primary-soft p-4">
+                  <p className="text-sm font-medium text-primary">
                     {reportType === 'expenses' ? 'Net expenses' : 'Report total'}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-cyan-950 dark:text-white">
+                  <p className="mt-1 text-2xl font-bold text-primary">
                     {formatAmount(reportTotal)}
                   </p>
                   {reportType === 'expenses' && (
-                    <p className="mt-1 text-xs text-cyan-700 dark:text-cyan-300">
+                    <p className="mt-1 text-xs text-primary">
                       Reversed vendor payments remain visible in transaction history and are excluded from net expenses.
                     </p>
                   )}
                 </div>
               )}
               {/* Table Card */}
-              <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <div className="flex flex-col gap-3 border-b border-gray-100 p-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+              <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-base font-bold text-gray-900 dark:text-white">Report Details</h2>
-                    <p className="text-xs text-gray-500">
+                    <h2 className="text-base font-bold text-content">Report Details</h2>
+                    <p className="text-xs text-content-subtle">
                       Showing {filteredReportRows.length} of {reportRows.length} total entries
                     </p>
                   </div>
                   {reportRows.length > 0 && (
                     <div className="relative w-full sm:w-64">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
                       <input
                         value={reportSearchTerm}
                         onChange={e => setReportSearchTerm(e.target.value)}
                         placeholder="Search report entries..."
-                        className="h-[42px] w-full rounded-xl border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                        className="h-11 w-full max-w-2xl rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                       />
                     </div>
                   )}
@@ -1399,7 +1448,7 @@ const FinancialManagement = () => {
                   <div className="overflow-x-auto">
                     <ManagementTable>
                       <table className="min-w-full text-left text-sm">
-                        <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-800/70 dark:text-gray-400">
+                        <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-subtle">
                           <tr>
                             {reportColumns.map(column => (
                               <th key={column} className="whitespace-nowrap px-4 py-3 font-semibold">
@@ -1408,9 +1457,9 @@ const FinancialManagement = () => {
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                        <tbody className="divide-y divide-border">
                           {filteredReportRows.map((row, index) => (
-                            <tr key={row.id || index} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/40">
+                            <tr key={row.id || index} className="hover:bg-surface-muted/70">
                               {reportColumns.map(column => (
                                 <td key={column} className="max-w-sm px-4 py-3 text-xs">
                                   {renderReportCell(column, row[column])}
@@ -1423,7 +1472,7 @@ const FinancialManagement = () => {
                     </ManagementTable>
                   </div>
                 ) : (
-                  <div className="p-12 text-center text-sm text-gray-500">
+                  <div className="p-12 text-center text-sm text-content-subtle">
                     {reportSearchTerm ? 'No report entries match your search.' : 'No statement rows for this period.'}
                   </div>
                 )}
@@ -1439,21 +1488,21 @@ const FinancialManagement = () => {
         title="Filter transactions"
         icon={Filter}
         size="lg"
-        footer={<div className="flex w-full flex-col-reverse justify-between gap-3 sm:flex-row"><button type="button" onClick={() => { setFilterDraft(emptyFilters); setFilters(emptyFilters); setCurrentPage(1); setIsFilterModalOpen(false); }} className="inline-flex h-[42px] items-center rounded-xl px-3 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Clear filters</button><div className="flex justify-end gap-2"><button type="button" onClick={() => { setFilterDraft(filters); setIsFilterModalOpen(false); }} className="inline-flex h-[42px] items-center justify-center rounded-xl border border-gray-300 px-4 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200">Cancel</button><button type="submit" form="financial-filter-form" className="inline-flex h-[42px] items-center justify-center rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white hover:bg-cyan-700">Apply filters</button></div></div>}
+        footer={<div className="flex w-full flex-col-reverse justify-between gap-3 sm:flex-row"><button type="button" onClick={() => { setFilterDraft(emptyFilters); setFilters(emptyFilters); setCurrentPage(1); setIsFilterModalOpen(false); }} className="inline-flex h-11 items-center rounded-xl px-3 text-sm font-semibold text-content-muted hover:bg-surface-muted">Clear filters</button><div className="flex justify-end gap-2"><button type="button" onClick={() => { setFilterDraft(filters); setIsFilterModalOpen(false); }} className="inline-flex h-11 items-center justify-center rounded-xl border border-border-strong px-4 text-sm font-semibold text-content-muted">Cancel</button><button type="submit" form="financial-filter-form" className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-inverse hover:bg-primary-hover">Apply filters</button></div></div>}
       >
         <form id="financial-filter-form" onSubmit={applyFilters} className="grid gap-4 p-1 sm:grid-cols-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">Search<div className="relative mt-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" /><input autoFocus value={filterDraft.search} onChange={event => setFilterDraft({ ...filterDraft, search: event.target.value })} className={`${inputClass} pl-9`} placeholder="Search transactions" /></div></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Transaction type<SelectField options={transactionTypeOptions} value={transactionTypeOptions.find(option => option.value === filterDraft.transaction_type) || transactionTypeOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, transaction_type: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Status<SelectField options={transactionStatusOptions} value={transactionStatusOptions.find(option => option.value === filterDraft.status) || transactionStatusOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, status: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Expense approval<SelectField options={approvalFilterOptions} value={approvalFilterOptions.find(option => option.value === filterDraft.approval_status) || approvalFilterOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, approval_status: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Payment method<SelectField options={paymentMethodFilterOptions} value={paymentMethodFilterOptions.find(option => option.value === filterDraft.payment_method) || paymentMethodFilterOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, payment_method: option?.value || '' })} isSearchable className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Category<input value={filterDraft.category} onChange={event => setFilterDraft({ ...filterDraft, category: event.target.value })} className={`${inputClass} mt-1`} placeholder="Category" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Booking<SelectField options={bookingOptions} value={bookingOptions.find(option => option.value === filterDraft.booking_id) || (filterDraft.booking_id ? { value: filterDraft.booking_id, label: 'Selected booking' } : null)} onChange={option => setFilterDraft({ ...filterDraft, booking_id: option?.value || '' })} isSearchable isClearable isLoading={loadingReferences} className="mt-1" placeholder="Search bookings..." noOptionsMessage={() => loadingReferences ? 'Loading bookings...' : 'No bookings found'} menuPlacement="auto" classNamePrefix="react-select" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Customer<SelectField options={customerOptions} value={customerOptions.find(option => option.value === filterDraft.customer_id) || (filterDraft.customer_id ? { value: filterDraft.customer_id, label: 'Selected customer' } : null)} onChange={option => setFilterDraft({ ...filterDraft, customer_id: option?.value || '' })} isSearchable isClearable isLoading={loadingReferences} className="mt-1" placeholder="Search customers..." noOptionsMessage={() => loadingReferences ? 'Loading customers...' : 'No customers found'} menuPlacement="auto" classNamePrefix="react-select" /></label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">Vendor<SelectField options={vendorOptions} value={vendorOptions.find(option => option.value === filterDraft.vendor_id) || (filterDraft.vendor_id ? { value: filterDraft.vendor_id, label: 'Selected vendor' } : null)} onChange={option => setFilterDraft({ ...filterDraft, vendor_id: option?.value || '' })} isSearchable isClearable isLoading={loadingReferences} className="mt-1" placeholder="Search vendors..." noOptionsMessage={() => loadingReferences ? 'Loading vendors...' : 'No vendors found'} menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-content-muted sm:col-span-2">Search<div className="relative mt-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" /><input autoFocus value={filterDraft.search} onChange={event => setFilterDraft({ ...filterDraft, search: event.target.value })} className={`${inputClass} max-w-2xl pl-9`} placeholder="Search transactions" /></div></label>
+          <label className="text-sm font-medium text-content-muted">Transaction type<SelectField options={transactionTypeOptions} value={transactionTypeOptions.find(option => option.value === filterDraft.transaction_type) || transactionTypeOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, transaction_type: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-content-muted">Status<SelectField options={transactionStatusOptions} value={transactionStatusOptions.find(option => option.value === filterDraft.status) || transactionStatusOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, status: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-content-muted">Expense approval<SelectField options={approvalFilterOptions} value={approvalFilterOptions.find(option => option.value === filterDraft.approval_status) || approvalFilterOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, approval_status: option?.value || '' })} isSearchable={false} className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-content-muted">Payment method<SelectField options={paymentMethodFilterOptions} value={paymentMethodFilterOptions.find(option => option.value === filterDraft.payment_method) || paymentMethodFilterOptions[0]} onChange={option => setFilterDraft({ ...filterDraft, payment_method: option?.value || '' })} isSearchable className="mt-1" menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-content-muted">Category<input value={filterDraft.category} onChange={event => setFilterDraft({ ...filterDraft, category: event.target.value })} className={`${inputClass} mt-1`} placeholder="Category" /></label>
+          <label className="text-sm font-medium text-content-muted">Booking<SelectField options={bookingOptions} value={bookingOptions.find(option => option.value === filterDraft.booking_id) || (filterDraft.booking_id ? { value: filterDraft.booking_id, label: 'Selected booking' } : null)} onChange={option => setFilterDraft({ ...filterDraft, booking_id: option?.value || '' })} isSearchable isClearable isLoading={loadingReferences} className="mt-1" placeholder="Search bookings..." noOptionsMessage={() => loadingReferences ? 'Loading bookings...' : 'No bookings found'} menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-content-muted">Customer<SelectField options={customerOptions} value={customerOptions.find(option => option.value === filterDraft.customer_id) || (filterDraft.customer_id ? { value: filterDraft.customer_id, label: 'Selected customer' } : null)} onChange={option => setFilterDraft({ ...filterDraft, customer_id: option?.value || '' })} isSearchable isClearable isLoading={loadingReferences} className="mt-1" placeholder="Search customers..." noOptionsMessage={() => loadingReferences ? 'Loading customers...' : 'No customers found'} menuPlacement="auto" classNamePrefix="react-select" /></label>
+          <label className="text-sm font-medium text-content-muted sm:col-span-2">Vendor<SelectField options={vendorOptions} value={vendorOptions.find(option => option.value === filterDraft.vendor_id) || (filterDraft.vendor_id ? { value: filterDraft.vendor_id, label: 'Selected vendor' } : null)} onChange={option => setFilterDraft({ ...filterDraft, vendor_id: option?.value || '' })} isSearchable isClearable isLoading={loadingReferences} className="mt-1" placeholder="Search vendors..." noOptionsMessage={() => loadingReferences ? 'Loading vendors...' : 'No vendors found'} menuPlacement="auto" classNamePrefix="react-select" /></label>
           <div className="grid gap-4 sm:grid-cols-2 sm:col-span-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Start date<CustomDatePicker value={filterDraft.start_date} onChange={value => setFilterDraft({ ...filterDraft, start_date: value })} includeTime={false} placeholder="Choose start date" /></label>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">End date<CustomDatePicker value={filterDraft.end_date} onChange={value => setFilterDraft({ ...filterDraft, end_date: value })} includeTime={false} placeholder="Choose end date" /></label>
+            <label className="text-sm font-medium text-content-muted">Start date<CustomDatePicker value={filterDraft.start_date} onChange={value => setFilterDraft({ ...filterDraft, start_date: value })} includeTime={false} placeholder="Choose start date" /></label>
+            <label className="text-sm font-medium text-content-muted">End date<CustomDatePicker value={filterDraft.end_date} onChange={value => setFilterDraft({ ...filterDraft, end_date: value })} includeTime={false} placeholder="Choose end date" /></label>
           </div>
         </form>
       </Modal>
@@ -1476,7 +1525,7 @@ const FinancialManagement = () => {
                   type="button"
                   onClick={() => setTransactionModalType(null)}
                   disabled={savingTransaction}
-                  className="inline-flex h-[42px] items-center justify-center rounded-xl border border-gray-300 px-4 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200"
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-border-strong px-4 text-sm font-semibold text-content-muted"
                 >
                   Cancel
                 </button>
@@ -1484,7 +1533,7 @@ const FinancialManagement = () => {
                   type="submit"
                   form={formId}
                   disabled={savingTransaction}
-                  className="inline-flex h-[42px] items-center justify-center rounded-xl bg-cyan-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-inverse disabled:opacity-60"
                 >
                   {savingTransaction ? 'Saving...' : editingTransaction ? 'Save changes' : `Create ${label}`}
                 </button>

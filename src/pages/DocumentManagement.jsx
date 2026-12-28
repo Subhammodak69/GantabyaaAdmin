@@ -5,9 +5,11 @@ import Modal from '../component/common/Modal';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import MediaViewerModal from '../component/common/MediaViewerModal';
 import DragDropUpload from '../component/common/DragDropUpload';
+import CustomDatePicker from '../component/common/CustomDatePicker';
 import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
-import DocumentListItem from '../component/common/DocumentListItem';
+import ManagementTable from '../component/common/ManagementTable';
+import ActionMenu from '../component/common/ActionMenu';
 import PrivateDocumentPreview from '../component/common/PrivateDocumentPreview';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { downloadPrivateDocument } from '../hooks/usePrivateDocumentFile';
@@ -98,6 +100,7 @@ const DocumentManagement = () => {
   const [editSaving, setEditSaving] = useState(false);
 
   const [selectedIds, setSelectedIds] = useState(new Set());
+  const [isBulkSelectionMode, setIsBulkSelectionMode] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteIds, setDeleteIds] = useState([]);
@@ -300,6 +303,7 @@ const DocumentManagement = () => {
     }));
     setSelectedCustomer(null);
     setSelectedIds(new Set());
+    setIsBulkSelectionMode(false);
     if (scope === 'booking') loadBookings();
   };
 
@@ -501,11 +505,11 @@ const DocumentManagement = () => {
   const allOnPageSelected = selectableDocuments.length > 0
     && selectableDocuments.every((doc) => selectedIds.has(doc.id));
 
-  const toggleSelectAll = () => {
-    setSelectedIds((current) => {
-      if (allOnPageSelected) return new Set();
-      return new Set(selectableDocuments.map((doc) => doc.id));
-    });
+  const selectAllOnPage = () => {
+    setSelectedIds((current) => new Set([
+      ...current,
+      ...selectableDocuments.map((doc) => doc.id),
+    ]));
   };
 
   const toggleSelectOne = (id) => {
@@ -523,7 +527,7 @@ const DocumentManagement = () => {
   const hasDocuments = documents.length > 0;
 
   return (
-    <div className=" space-y-3 pb-6">
+    <div className="space-y-3 pb-6">
       <ConfirmDeleteModal
         isOpen={isDeleteModalOpen}
         onClose={() => {
@@ -541,11 +545,11 @@ const DocumentManagement = () => {
         confirmText={deleteIds.length > 1 ? 'Delete selected' : 'Delete document'}
       />
 
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300">Document Management</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage all uploaded traveler and booking documents in one place.</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">Document Management</h1>
+            <p className="mt-1 text-sm text-content-subtle">Manage all uploaded traveler and booking documents in one place.</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -554,7 +558,7 @@ const DocumentManagement = () => {
               aria-label="Refresh documents"
               title="Refresh documents"
               onClick={() => loadDocuments(currentPage, itemsPerPage)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -567,14 +571,14 @@ const DocumentManagement = () => {
                 setIsModalOpen(true);
                 if (documentScope === 'booking') loadBookings();
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 sm:px-4"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Upload document</span>
             </button>
           </div>
         </div>
-        <div className="mt-4 flex gap-2 border-b border-gray-200 dark:border-gray-700">
+        <div className="mt-4 flex gap-2 border-b border-border">
           {[
             { key: 'identity', label: 'Identity documents' },
             { key: 'booking', label: 'Booking documents' },
@@ -583,11 +587,7 @@ const DocumentManagement = () => {
               key={scope.key}
               type="button"
               onClick={() => handleScopeChange(scope.key)}
-              className={`border-b-2 px-3 py-2 text-sm font-semibold transition ${
-                documentScope === scope.key
-                  ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
-              }`}
+              className={`border-b-2 px-3 py-2 text-sm font-semibold transition ${ documentScope === scope.key ? 'border-success text-success' : 'border-transparent text-content-subtle hover:text-content-muted' }`}
             >
               {scope.label}
             </button>
@@ -596,8 +596,8 @@ const DocumentManagement = () => {
       </div>
 
       <div className="mt-5 px-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label className="w-full text-xs font-medium text-gray-600 dark:text-gray-300 sm:w-52">
+        <div className="flex items-end gap-2">
+          <label className="min-w-0 flex-1 text-[10px] font-medium text-content-muted sm:w-52 sm:flex-none sm:text-xs">
             Status
             <SelectField
               className="mt-1"
@@ -608,7 +608,7 @@ const DocumentManagement = () => {
               menuPlacement="auto"
             />
           </label>
-          <label className="w-full text-xs font-medium text-gray-600 dark:text-gray-300 sm:w-60">
+          <label className="min-w-0 flex-1 text-[10px] font-medium text-content-muted sm:w-60 sm:flex-none sm:text-xs">
             Document type
             <SelectField
               className="mt-1"
@@ -624,108 +624,195 @@ const DocumentManagement = () => {
             onClick={openFilterModal}
             aria-label="More filters"
             title="More filters"
-            className="relative ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-content-muted transition hover:bg-surface-muted"
           >
             <Filter className="h-4 w-4" />
             {(filters.from_date || filters.to_date || filters.customer_id || filters.booking_id || filters.uploaded_by) && (
-              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-gray-900" />
+              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-inverse ring-border" />
             )}
           </button>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          {selectedIds.size > 0 ? (
-            <button
-              type="button"
-              onClick={handleBulkDelete}
-              disabled={bulkDeleting}
-              className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-red-900/20 dark:text-red-400"
-            >
-              <Trash2 className="h-4 w-4" />
-              {bulkDeleting ? 'Deleting...' : `Delete selected (${selectedIds.size})`}
-            </button>
-          ) : (
-            <span />
-          )}
-          <div className="text-sm text-gray-600 dark:text-gray-300">{totalItems} total records</div>
-        </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
-        {loading ? (
-          <div className="p-12 text-center text-sm text-gray-500">Loading documents...</div>
-        ) : !hasDocuments ? (
-          <div className="p-12 text-center text-sm text-gray-500">No documents uploaded yet.</div>
-        ) : (
-          <div className="space-y-3 p-3 sm:p-4">
-            {selectableDocuments.length > 0 && (
-              <label className="flex w-fit cursor-pointer items-center gap-2 px-1 pb-1 text-xs font-medium text-gray-600 dark:text-gray-300">
-                <input
-                  type="checkbox"
-                  aria-label="Select all active documents on this page"
-                  checked={allOnPageSelected}
-                  onChange={toggleSelectAll}
-                  className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                />
-                Select all on this page
-              </label>
-            )}
-            <div className="mb-1 hidden grid-cols-[minmax(0,2fr)_minmax(140px,1fr)_minmax(140px,1fr)_minmax(130px,0.9fr)_minmax(130px,0.9fr)_auto] gap-4 px-4 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 lg:grid">
-              <span>Document</span>
-              <span>Customer</span>
-              <span>Uploaded by</span>
-              <span>Type</span>
-              <span>Uploaded date</span>
-              <span className="sr-only">Actions</span>
-            </div>
-            {documents.map((doc) => (
-              <DocumentListItem
-                key={doc.id}
-                document={doc}
-                subtitle={doc.description || (documentScope === 'booking' ? doc.booking_code || 'Booking document' : 'Identity document')}
-                onPreview={setPreviewDoc}
-                selected={selectedIds.has(doc.id)}
-                onSelect={toggleSelectOne}
-                details={[
-                  {
-                    label: documentScope === 'booking' ? 'Booking / customer' : 'Customer',
-                    value: documentScope === 'booking'
-                      ? `${doc.booking_code || 'Booking'} · ${doc.customer_name || 'N/A'}`
-                      : doc.customer_name || 'N/A',
-                  },
-                  { label: 'Uploaded by', value: doc.uploader_name || 'N/A' },
-                  { label: 'Type', value: (doc.document_type || 'N/A').replaceAll('_', ' '), badge: true },
-                  { label: 'Uploaded date', value: formatDate(doc.uploaded_at) },
-                ]}
-                actions={[
-                  {
-                    label: 'Preview Document',
-                    icon: <Eye className="h-4 w-4 text-emerald-500" />,
-                    onClick: () => doc.is_active && setPreviewDoc(doc),
-                    disabled: !doc.is_active,
-                  },
-                  {
-                    label: 'Download Document',
-                    icon: <Download className="h-4 w-4 text-sky-500" />,
-                    onClick: () => handleDownload(doc),
-                    disabled: !doc.is_active,
-                  },
-                  {
-                    label: 'Edit Document',
-                    icon: <Pencil className="h-4 w-4 text-indigo-500" />,
-                    onClick: () => openEditModal(doc),
-                    disabled: !doc.is_active,
-                  },
-                  {
-                    label: 'Delete Document',
-                    icon: <Trash2 className="h-4 w-4 text-red-500" />,
-                    className: 'text-red-600 hover:text-red-700 dark:text-red-400',
-                    onClick: () => handleDelete(doc),
-                    disabled: !doc.is_active,
-                  },
-                ]}
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-muted/40 px-3 py-3 sm:px-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className={`inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-medium text-content-muted ${
+              selectableDocuments.length && !loading ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+            }`}>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Bulk selection mode"
+                checked={isBulkSelectionMode}
+                disabled={!selectableDocuments.length || loading}
+                onChange={(event) => {
+                  const enabled = event.target.checked;
+                  setIsBulkSelectionMode(enabled);
+                  if (!enabled) setSelectedIds(new Set());
+                }}
+                className="peer sr-only"
               />
-            ))}
+              <span
+                aria-hidden="true"
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-success ${
+                  isBulkSelectionMode ? 'bg-success' : 'bg-border-strong'
+                }`}
+              >
+                <span className={`h-4 w-4 rounded-full bg-surface shadow-sm transition-transform ${
+                  isBulkSelectionMode ? 'translate-x-4' : 'translate-x-0.5'
+                }`} />
+              </span>
+              Bulk selection
+            </label>
+            {isBulkSelectionMode && (
+              <>
+                <button
+                  type="button"
+                  onClick={selectAllOnPage}
+                  disabled={!selectableDocuments.length || allOnPageSelected}
+                  className="h-10 rounded-xl border border-border px-3 text-sm font-medium text-content-muted transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Select all on this page
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set())}
+                  disabled={!selectedIds.size}
+                  className="h-10 rounded-xl border border-border px-3 text-sm font-medium text-content-muted transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Clear all
+                </button>
+                <span className="text-xs text-content-subtle" aria-live="polite">
+                  {selectedIds.size} selected
+                </span>
+              </>
+            )}
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {isBulkSelectionMode && selectedIds.size > 0 ? (
+              <button
+                type="button"
+                onClick={handleBulkDelete}
+                disabled={bulkDeleting}
+                className="inline-flex items-center gap-2 rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Trash2 className="h-4 w-4" />
+                {bulkDeleting ? 'Deleting...' : `Delete selected (${selectedIds.size})`}
+              </button>
+            ) : null}
+            <div className="text-sm text-content-muted">{totalItems} total records</div>
+          </div>
+        </div>
+        {loading ? (
+          <div className="p-12 text-center text-sm text-content-subtle">Loading documents...</div>
+        ) : !hasDocuments ? (
+          <div className="p-12 text-center text-sm text-content-subtle">No documents uploaded yet.</div>
+        ) : (
+          <ManagementTable>
+            <table className="w-full min-w-[860px] divide-y divide-border text-left text-sm">
+              <thead className="bg-surface-muted">
+                <tr>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Document</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Customer</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Uploaded by</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Type</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Uploaded date</th>
+                  <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {documents.map((doc) => {
+                  const isActive = doc.is_active !== false;
+                  const isSelected = isBulkSelectionMode && selectedIds.has(doc.id);
+                  const actions = [
+                    {
+                      label: 'Preview Document',
+                      icon: <Eye className="h-4 w-4 text-success" />,
+                      onClick: () => isActive && setPreviewDoc(doc),
+                      disabled: !isActive,
+                    },
+                    {
+                      label: 'Download Document',
+                      icon: <Download className="h-4 w-4 text-info" />,
+                      onClick: () => handleDownload(doc),
+                      disabled: !isActive,
+                    },
+                    {
+                      label: 'Edit Document',
+                      icon: <Pencil className="h-4 w-4 text-primary" />,
+                      onClick: () => openEditModal(doc),
+                      disabled: !isActive,
+                    },
+                    {
+                      label: 'Delete Document',
+                      icon: <Trash2 className="h-4 w-4 text-danger" />,
+                      className: 'text-danger hover:text-danger',
+                      onClick: () => handleDelete(doc),
+                      disabled: !isActive,
+                    },
+                  ];
+
+                  return (
+                    <tr
+                      key={doc.id}
+                      className={`transition-colors hover:bg-surface-muted/50 ${
+                        isSelected ? 'bg-primary-soft/40' : ''
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          {isBulkSelectionMode && (
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${doc.title || 'document'}`}
+                              checked={selectedIds.has(doc.id)}
+                              onChange={() => toggleSelectOne(doc.id)}
+                              disabled={!isActive}
+                              className="h-4 w-4 shrink-0 rounded border border-border-strong text-success focus:ring-success"
+                            />
+                          )}
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success">
+                            <FileText className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => isActive && setPreviewDoc(doc)}
+                              disabled={!isActive}
+                              className="block max-w-full truncate text-left font-semibold text-content transition-colors hover:text-success disabled:cursor-default"
+                            >
+                              {doc.title || doc.file_name || 'Untitled document'}
+                            </button>
+                            <div className="mt-0.5 truncate text-xs text-content-subtle">
+                              {doc.description || (documentScope === 'booking' ? doc.booking_code || 'Booking document' : 'Identity document')}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-content-muted">
+                        {documentScope === 'booking'
+                          ? `${doc.booking_code || 'Booking'} · ${doc.customer_name || 'N/A'}`
+                          : doc.customer_name || 'N/A'}
+                      </td>
+                      <td className="px-4 py-3 text-content-muted">{doc.uploader_name || 'N/A'}</td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex max-w-full rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
+                          {(doc.document_type || 'N/A').replaceAll('_', ' ')}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-content-muted">{formatDate(doc.uploaded_at)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex justify-end">
+                          <ActionMenu menuId={`document-${doc.id}`} actions={actions} />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </ManagementTable>
         )}
 
       </div>
@@ -754,38 +841,38 @@ const DocumentManagement = () => {
         size="lg"
         footer={(
           <div className="flex w-full flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => setIsFilterModalOpen(false)} className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200">
+            <button type="button" onClick={() => setIsFilterModalOpen(false)} className="rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold text-content-muted">
               Cancel
             </button>
-            <button type="button" onClick={handleResetFilters} className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200">
+            <button type="button" onClick={handleResetFilters} className="rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold text-content-muted">
               Reset
             </button>
-            <button type="button" onClick={() => handleApplyFilters(filterDraft)} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+            <button type="button" onClick={() => handleApplyFilters(filterDraft)} className="rounded-xl bg-success px-4 py-3 text-sm font-semibold text-inverse hover:bg-success-hover">
               Apply filters
             </button>
           </div>
         )}
       >
         <div className="grid gap-4 p-1 sm:grid-cols-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label className="text-sm font-medium text-content-muted">
             From date
-            <input
-              type="date"
+            <CustomDatePicker
               value={filterDraft.from_date}
-              onChange={(event) => setFilterDraft((current) => ({ ...current, from_date: event.target.value }))}
-              className="mt-1 block w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              onChange={(value) => setFilterDraft((current) => ({ ...current, from_date: value }))}
+              includeTime={false}
+              placeholder="Choose from date"
             />
           </label>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label className="text-sm font-medium text-content-muted">
             To date
-            <input
-              type="date"
+            <CustomDatePicker
               value={filterDraft.to_date}
-              onChange={(event) => setFilterDraft((current) => ({ ...current, to_date: event.target.value }))}
-              className="mt-1 block w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              onChange={(value) => setFilterDraft((current) => ({ ...current, to_date: value }))}
+              includeTime={false}
+              placeholder="Choose to date"
             />
           </label>
-          <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <div className="text-sm font-medium text-content-muted">
             Customer
             <SelectField
               className="mt-1"
@@ -811,7 +898,7 @@ const DocumentManagement = () => {
               classNamePrefix="react-select"
             />
           </div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label className="text-sm font-medium text-content-muted">
             Uploaded by
             <SelectField
               className="mt-1"
@@ -823,7 +910,7 @@ const DocumentManagement = () => {
             />
           </label>
           {documentScope === 'booking' && (
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">
+            <label className="text-sm font-medium text-content-muted sm:col-span-2">
               Booking
               <SelectField
                 className="mt-1"
@@ -853,10 +940,10 @@ const DocumentManagement = () => {
         size="lg"
         footer={(
           <div className="flex items-center justify-end gap-3">
-            <button type="button" onClick={closeUploadModal} className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+            <button type="button" onClick={closeUploadModal} className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted">
               Cancel
             </button>
-            <button type="submit" form="document-form" disabled={saving} className="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" form="document-form" disabled={saving} className="rounded-2xl bg-success px-4 py-3 text-sm font-semibold text-inverse hover:bg-success-hover disabled:cursor-not-allowed disabled:opacity-60">
               {saving ? 'Uploading...' : 'Upload document'}
             </button>
           </div>
@@ -865,7 +952,7 @@ const DocumentManagement = () => {
         <form id="document-form" onSubmit={handleSubmit} className="space-y-5 p-1">
           <div className="grid gap-5 md:grid-cols-2">
             {documentScope === 'identity' ? <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Customer</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Customer</label>
               <SelectField
                 options={customerOptions}
                 value={selectedCustomer}
@@ -885,7 +972,7 @@ const DocumentManagement = () => {
               />
             </div> : (
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Booking</label>
+                <label className="mb-1.5 block text-sm font-medium text-content-muted">Booking</label>
                 <SelectField
                   options={bookingOptions}
                   value={bookingOptions.find((option) => option.value === formState.booking_id) || null}
@@ -907,7 +994,7 @@ const DocumentManagement = () => {
             )}
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Document type</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Document type</label>
               <SelectField
                 options={documentTypes[documentScope].map((type) => ({ value: type, label: type.replace(/_/g, ' ') }))}
                 value={documentTypes[documentScope].map((type) => ({ value: type, label: type.replace(/_/g, ' ') })).find((option) => option.value === formState.document_type) || null}
@@ -920,23 +1007,23 @@ const DocumentManagement = () => {
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Title</label>
               <input
                 value={formState.title}
                 onChange={(event) => handleFieldChange('title', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
                 placeholder="Enter title"
                 required
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Description</label>
               <textarea
                 value={formState.description}
                 onChange={(event) => handleFieldChange('description', event.target.value)}
                 rows={4}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
                 placeholder="Optional description"
               />
             </div>
@@ -966,10 +1053,10 @@ const DocumentManagement = () => {
         size="lg"
         footer={(
           <div className="flex items-center justify-end gap-3">
-            <button type="button" onClick={() => setIsEditModalOpen(false)} className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+            <button type="button" onClick={() => setIsEditModalOpen(false)} className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted">
               Cancel
             </button>
-            <button type="submit" form="document-edit-form" disabled={editSaving} className="rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" form="document-edit-form" disabled={editSaving} className="rounded-2xl bg-success px-4 py-3 text-sm font-semibold text-inverse hover:bg-success-hover disabled:cursor-not-allowed disabled:opacity-60">
               {editSaving ? 'Saving...' : 'Save changes'}
             </button>
           </div>
@@ -978,7 +1065,7 @@ const DocumentManagement = () => {
         <form id="document-edit-form" onSubmit={handleEditSubmit} className="space-y-5 p-1">
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Document type</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Document type</label>
               <SelectField
                 options={documentTypes[documentScope].map((type) => ({ value: type, label: type.replace(/_/g, ' ') }))}
                 value={documentTypes[documentScope].map((type) => ({ value: type, label: type.replace(/_/g, ' ') })).find((option) => option.value === editForm.document_type) || null}
@@ -991,23 +1078,23 @@ const DocumentManagement = () => {
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Title</label>
               <input
                 value={editForm.title}
                 onChange={(event) => handleEditFieldChange('title', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
                 placeholder="Enter title"
                 required
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Description</label>
               <textarea
                 value={editForm.description}
                 onChange={(event) => handleEditFieldChange('description', event.target.value)}
                 rows={4}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
                 placeholder="Optional description"
               />
             </div>

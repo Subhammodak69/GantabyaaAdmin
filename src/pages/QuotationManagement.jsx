@@ -28,7 +28,7 @@ import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { useEnums } from '../context/EnumsContext';
 
-const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 read-only:cursor-not-allowed dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
+const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 read-only:cursor-not-allowed';
 const emptyLineItem = { item_type: 'other', name: '', description: '', quantity: 1, unit_price: '0', total_price: '0' };
 const emptyHotel = { hotel_id: '', hotel_name: '', check_in: '', check_out: '', nights: 1, room_count: 1, room_type: 'SINGLE' };
 const emptyVehicle = { vehicle_id: '', vehicle_name: '', vehicle_type: 'ANY', start_date: '', end_date: '', rental_minutes: 1, quantity: 1 };
@@ -95,13 +95,13 @@ const getPreferredDeparture = (dates, preferredDate = '') => {
     || null;
 };
 const statusClasses = {
-  DRAFT: 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  SENT: 'border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-900/50 dark:bg-cyan-950/30 dark:text-cyan-300',
-  VIEWED: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300',
-  ACCEPTED: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300',
-  REJECTED: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300',
-  EXPIRED: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300',
-  CANCELLED: 'border-gray-200 bg-gray-100 text-gray-700 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-300',
+  DRAFT: 'border border-border bg-surface-muted text-content-muted',
+  SENT: 'border border-primary bg-primary-soft text-primary',
+  VIEWED: 'border border-info bg-info-soft text-info',
+  ACCEPTED: 'border border-success bg-success-soft text-success',
+  REJECTED: 'border border-danger bg-danger-soft text-danger',
+  EXPIRED: 'border border-warning bg-warning-soft text-warning',
+  CANCELLED: 'border border-border bg-surface-muted text-content-muted',
 };
 const quotationStatusOptions = [
   { value: 'DRAFT', label: 'Draft' },
@@ -209,8 +209,7 @@ const QuotationManagement = () => {
     });
   };
 
-  const handleStatusFilterChange = (e) => {
-    const val = e.target.value;
+  const handleStatusFilterChange = (val) => {
     setStatusFilter(val);
     setCurrentPage(1);
     setSearchParams((prev) => {
@@ -258,7 +257,7 @@ const QuotationManagement = () => {
       if (packagesResponse.ok) {
         setPackageOptions((Array.isArray(packagesPayload?.data) ? packagesPayload.data : []).map((pkg) => ({
           value: pkg.id,
-          label: `${pkg.name || pkg.title || 'Unnamed package'}${pkg.code ? ` - ${pkg.code}` : ''}`,
+          label: `${pkg.name || pkg.title || 'Unnamed package'}${pkg.code ? `- ${pkg.code}` : ''}`,
           raw: pkg,
         })));
       }
@@ -271,14 +270,14 @@ const QuotationManagement = () => {
       if (hotelsResponse.ok) {
         setHotelOptions((Array.isArray(hotelsPayload?.data) ? hotelsPayload.data : []).map((hotel) => ({
           value: hotel.id,
-          label: `${hotel.name || 'Unnamed hotel'}${hotel.category ? ` - ${hotel.category}` : ''}`,
+          label: `${hotel.name || 'Unnamed hotel'}${hotel.category ? `- ${hotel.category}` : ''}`,
           raw: hotel,
         })));
       }
       if (vehiclesResponse.ok) {
         setVehicleOptions((Array.isArray(vehiclesPayload?.data) ? vehiclesPayload.data : []).map((vehicle) => ({
           value: vehicle.id,
-          label: `${vehicle.name || 'Unnamed vehicle'}${vehicle.vehicle_type ? ` - ${vehicle.vehicle_type}` : ''}`,
+          label: `${vehicle.name || 'Unnamed vehicle'}${vehicle.vehicle_type ? `- ${vehicle.vehicle_type}` : ''}`,
           raw: vehicle,
         })));
       }
@@ -412,7 +411,7 @@ const QuotationManagement = () => {
         if (!isCurrent) return;
         setVariantOptions(response.ok && Array.isArray(payload?.data) ? payload.data.map((variant) => ({
           value: variant.id,
-          label: `${variant.name || 'Unnamed variant'}${variant.season_name ? ` - ${variant.season_name}` : ''}`,
+          label: `${variant.name || 'Unnamed variant'}${variant.season_name ? `- ${variant.season_name}` : ''}`,
           raw: variant,
         })) : []);
       })
@@ -579,7 +578,7 @@ const QuotationManagement = () => {
       .filter(Boolean).join(' ').toLowerCase().includes(term));
   }, [quotations, searchTerm]);
 
-  const labelClass = 'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300';
+  const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
   const renderInput = (label, field, type = 'text') => {
     const variantDateLocked = tripSelectionType === 'PACKAGE'
       && Boolean(form.variant_id)
@@ -596,37 +595,37 @@ const QuotationManagement = () => {
     );
   };
   const renderNestedRows = (field, label, template, fields) => (
-    <section className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-gray-700">
-      <div className="flex items-center justify-between"><h3 className="font-semibold text-slate-900 dark:text-slate-100">{label}</h3><button type="button" onClick={() => addArrayItem(field, template)} className="text-sm font-semibold text-cyan-700 hover:text-cyan-800 dark:text-cyan-300">Add</button></div>
-      {form[field].map((item, index) => <div key={`${field}-${index}`} className="grid gap-3 rounded-xl bg-slate-50 p-3 dark:bg-gray-900/50 md:grid-cols-2">
-        {fields.map(([key, fieldLabel, type]) => <div key={key}><label className={labelClass}>{fieldLabel}</label>{type === 'select' ? <SelectField options={quotationItemTypeOptions} value={quotationItemTypeOptions.find((option) => option.value === item[key]) || null} onChange={(option) => updateArrayItem(field, index, key, option?.value || 'other')} isSearchable={false} menuPlacement="auto" /> : type === 'datetime-local' || type === 'date' ? <CustomDatePicker value={item[key] ?? ''} includeTime={type === 'datetime-local'} onChange={(value) => updateArrayItem(field, index, key, value)} /> : <input type="text" inputMode={type === 'number' ? 'decimal' : undefined} readOnly={type === 'calculated'} value={item[key] ?? ''} onChange={(event) => updateArrayItem(field, index, key, type === 'number' ? numericValue(event.target.value) : event.target.value)} className={`${inputClass} ${type === 'calculated' ? 'bg-slate-100 font-semibold dark:bg-gray-800' : ''}`} />}</div>)}
-        <button type="button" onClick={() => removeArrayItem(field, index)} className="justify-self-start text-sm font-medium text-rose-600">Remove</button>
+    <section className="space-y-3 rounded-2xl border border-border p-4">
+      <div className="flex items-center justify-between"><h3 className="font-semibold text-content">{label}</h3><button type="button" onClick={() => addArrayItem(field, template)} className="text-sm font-semibold text-primary hover:text-primary">Add</button></div>
+      {form[field].map((item, index) => <div key={`${field}-${index}`} className="grid gap-3 rounded-xl bg-surface-muted p-3 md:grid-cols-2">
+        {fields.map(([key, fieldLabel, type]) => <div key={key}><label className={labelClass}>{fieldLabel}</label>{type === 'select' ? <SelectField options={quotationItemTypeOptions} value={quotationItemTypeOptions.find((option) => option.value === item[key]) || null} onChange={(option) => updateArrayItem(field, index, key, option?.value || 'other')} isSearchable={false} menuPlacement="auto" /> : type === 'datetime-local' || type === 'date' ? <CustomDatePicker value={item[key] ?? ''} includeTime={type === 'datetime-local'} onChange={(value) => updateArrayItem(field, index, key, value)} /> : <input type="text" inputMode={type === 'number' ? 'decimal' : undefined} readOnly={type === 'calculated'} value={item[key] ?? ''} onChange={(event) => updateArrayItem(field, index, key, type === 'number' ? numericValue(event.target.value) : event.target.value)} className={`${inputClass} ${type === 'calculated' ? 'bg-surface-muted font-semibold' : ''}`} />}</div>)}
+        <button type="button" onClick={() => removeArrayItem(field, index)} className="justify-self-start text-sm font-medium text-danger">Remove</button>
       </div>)}
     </section>
   );
   const renderHotelRows = () => (
-    <section className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-gray-700">
-      <div className="flex items-center justify-between"><h3 className="font-semibold text-slate-900 dark:text-slate-100">Hotels</h3><button type="button" onClick={() => addArrayItem('hotels', emptyHotel)} className="text-sm font-semibold text-cyan-700">Add</button></div>
-      {form.hotels.map((hotel, index) => <div key={`hotel-${index}`} className="grid gap-3 rounded-xl bg-slate-50 p-3 dark:bg-gray-900/50 md:grid-cols-2">
-        <div><label className={labelClass}>Hotel reference</label><SelectField options={hotelOptions} isLoading={referencesLoading} isSearchable value={hotelOptions.find((option) => option.value === hotel.hotel_id) || null} onChange={(option) => { updateArrayItem('hotels', index, 'hotel_id', option?.value || ''); updateArrayItem('hotels', index, 'hotel_name', option?.raw?.name || option?.label?.split(' - ')[0] || ''); }} placeholder="Select hotel or enter a name below" isClearable menuPlacement="auto" /></div>
-        <div><label className={labelClass}>Hotel name <span className="text-rose-500">*</span></label><input type="text" value={hotel.hotel_name || ''} onChange={(event) => updateArrayItem('hotels', index, 'hotel_name', event.target.value)} className={inputClass} placeholder="e.g. Mountain View Resort" /></div>
+    <section className="space-y-3 rounded-2xl border border-border p-4">
+      <div className="flex items-center justify-between"><h3 className="font-semibold text-content">Hotels</h3><button type="button" onClick={() => addArrayItem('hotels', emptyHotel)} className="text-sm font-semibold text-primary">Add</button></div>
+      {form.hotels.map((hotel, index) => <div key={`hotel-${index}`} className="grid gap-3 rounded-xl bg-surface-muted p-3 md:grid-cols-2">
+        <div><label className={labelClass}>Hotel reference</label><SelectField options={hotelOptions} isLoading={referencesLoading} isSearchable value={hotelOptions.find((option) => option.value === hotel.hotel_id) || null} onChange={(option) => { updateArrayItem('hotels', index, 'hotel_id', option?.value || ''); updateArrayItem('hotels', index, 'hotel_name', option?.raw?.name || option?.label?.split('-')[0] || ''); }} placeholder="Select hotel or enter a name below" isClearable menuPlacement="auto" /></div>
+        <div><label className={labelClass}>Hotel name <span className="text-danger">*</span></label><input type="text" value={hotel.hotel_name || ''} onChange={(event) => updateArrayItem('hotels', index, 'hotel_name', event.target.value)} className={inputClass} placeholder="e.g. Mountain View Resort" /></div>
         {['check_in', 'check_out'].map((key) => <div key={key}><label className={labelClass}>{key === 'check_in' ? 'Check in' : 'Check out'}</label><CustomDatePicker value={hotel[key] || ''} includeTime onChange={(value) => updateArrayItem('hotels', index, key, value)} /></div>)}
         {[['nights', 'Nights'], ['room_count', 'Rooms']].map(([key, label]) => <div key={key}><label className={labelClass}>{label}</label><input type="text" inputMode="decimal" value={hotel[key] ?? ''} onChange={(event) => updateArrayItem('hotels', index, key, numericValue(event.target.value))} className={inputClass} /></div>)}
         <div><label className={labelClass}>Room type</label><SelectField options={roomTypeOptions} value={roomTypeOptions.find((option) => option.value === hotel.room_type) || null} onChange={(option) => updateArrayItem('hotels', index, 'room_type', option?.value || '')} isSearchable={false} menuPlacement="auto" /></div>
-        <button type="button" onClick={() => removeArrayItem('hotels', index)} className="justify-self-start text-sm font-medium text-rose-600">Remove</button>
+        <button type="button" onClick={() => removeArrayItem('hotels', index)} className="justify-self-start text-sm font-medium text-danger">Remove</button>
       </div>)}
     </section>
   );
   const renderVehicleRows = () => (
-    <section className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-gray-700">
-      <div className="flex items-center justify-between"><h3 className="font-semibold text-slate-900 dark:text-slate-100">Vehicles</h3><button type="button" onClick={() => addArrayItem('vehicles', emptyVehicle)} className="text-sm font-semibold text-cyan-700">Add</button></div>
-      {form.vehicles.map((vehicle, index) => <div key={`vehicle-${index}`} className="grid gap-3 rounded-xl bg-slate-50 p-3 dark:bg-gray-900/50 md:grid-cols-2">
-        <div><label className={labelClass}>Vehicle reference</label><SelectField options={vehicleOptions} isLoading={referencesLoading} isSearchable value={vehicleOptions.find((option) => option.value === vehicle.vehicle_id) || null} onChange={(option) => { updateArrayItem('vehicles', index, 'vehicle_id', option?.value || ''); updateArrayItem('vehicles', index, 'vehicle_name', option?.raw?.name || option?.label?.split(' - ')[0] || ''); }} placeholder="Select vehicle or enter a name below" isClearable menuPlacement="auto" /></div>
-        <div><label className={labelClass}>Vehicle name <span className="text-rose-500">*</span></label><input type="text" value={vehicle.vehicle_name || ''} onChange={(event) => updateArrayItem('vehicles', index, 'vehicle_name', event.target.value)} className={inputClass} placeholder="e.g. Innova Crysta" /></div>
+    <section className="space-y-3 rounded-2xl border border-border p-4">
+      <div className="flex items-center justify-between"><h3 className="font-semibold text-content">Vehicles</h3><button type="button" onClick={() => addArrayItem('vehicles', emptyVehicle)} className="text-sm font-semibold text-primary">Add</button></div>
+      {form.vehicles.map((vehicle, index) => <div key={`vehicle-${index}`} className="grid gap-3 rounded-xl bg-surface-muted p-3 md:grid-cols-2">
+        <div><label className={labelClass}>Vehicle reference</label><SelectField options={vehicleOptions} isLoading={referencesLoading} isSearchable value={vehicleOptions.find((option) => option.value === vehicle.vehicle_id) || null} onChange={(option) => { updateArrayItem('vehicles', index, 'vehicle_id', option?.value || ''); updateArrayItem('vehicles', index, 'vehicle_name', option?.raw?.name || option?.label?.split('-')[0] || ''); }} placeholder="Select vehicle or enter a name below" isClearable menuPlacement="auto" /></div>
+        <div><label className={labelClass}>Vehicle name <span className="text-danger">*</span></label><input type="text" value={vehicle.vehicle_name || ''} onChange={(event) => updateArrayItem('vehicles', index, 'vehicle_name', event.target.value)} className={inputClass} placeholder="e.g. Innova Crysta" /></div>
         <div><label className={labelClass}>Vehicle type</label><SelectField options={vehicleTypeOptions} value={vehicleTypeOptions.find((option) => option.value === vehicle.vehicle_type) || null} onChange={(option) => updateArrayItem('vehicles', index, 'vehicle_type', option?.value || '')} isSearchable={false} menuPlacement="auto" /></div>
         {['start_date', 'end_date'].map((key) => <div key={key}><label className={labelClass}>{key === 'start_date' ? 'Start date' : 'End date'}</label><CustomDatePicker value={vehicle[key] || ''} includeTime onChange={(value) => updateArrayItem('vehicles', index, key, value)} /></div>)}
         {[['rental_minutes', 'Rental minutes'], ['quantity', 'Quantity']].map(([key, label]) => <div key={key}><label className={labelClass}>{label}</label><input type="text" inputMode="decimal" value={vehicle[key] ?? ''} onChange={(event) => updateArrayItem('vehicles', index, key, numericValue(event.target.value))} className={inputClass} /></div>)}
-        <button type="button" onClick={() => removeArrayItem('vehicles', index)} className="justify-self-start text-sm font-medium text-rose-600">Remove</button>
+        <button type="button" onClick={() => removeArrayItem('vehicles', index)} className="justify-self-start text-sm font-medium text-danger">Remove</button>
       </div>)}
     </section>
   );
@@ -642,20 +641,20 @@ const QuotationManagement = () => {
     return next;
   });
   const renderItineraryRows = () => (
-    <section className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-gray-700">
+    <section className="space-y-3 rounded-2xl border border-border p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-slate-900 dark:text-slate-100">Itinerary</h3>
-          {itineraryLoading && <p className="text-xs text-gray-500">Loading package itinerary...</p>}
+          <h3 className="font-semibold text-content">Itinerary</h3>
+          {itineraryLoading && <p className="text-xs text-content-subtle">Loading package itinerary...</p>}
         </div>
         <div className="flex items-center gap-3">
-          <button type="button" disabled={!form.itinerary.length} onClick={toggleAllItineraryDays} className="text-sm font-semibold text-cyan-700 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" disabled={!form.itinerary.length} onClick={toggleAllItineraryDays} className="text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-50">
             {allItineraryDaysExpanded ? 'Collapse all' : 'Expand all'}
           </button>
-          <button type="button" onClick={() => addArrayItem('itinerary', { ...emptyItinerary, day_number: form.itinerary.length + 1, sort_order: form.itinerary.length })} className="text-sm font-semibold text-cyan-700">Add day</button>
+          <button type="button" onClick={() => addArrayItem('itinerary', { ...emptyItinerary, day_number: form.itinerary.length + 1, sort_order: form.itinerary.length })} className="text-sm font-semibold text-primary">Add day</button>
         </div>
       </div>
-      {form.itinerary.length === 0 && <p className="text-sm text-gray-500">No itinerary days added.</p>}
+      {form.itinerary.length === 0 && <p className="text-sm text-content-subtle">No itinerary days added.</p>}
       {form.itinerary.map((day, index) => {
         const isExpanded = expandedItineraryDays.has(index);
         const detailsId = `quotation-itinerary-day-${index}-details`;
@@ -665,7 +664,7 @@ const QuotationManagement = () => {
           day.meal_plan,
         ].filter(Boolean).join(' · ');
         return (
-          <div key={`itinerary-${index}`} className="overflow-hidden rounded-xl bg-slate-50 dark:bg-gray-900/50">
+          <div key={`itinerary-${index}`} className="overflow-hidden rounded-xl bg-surface-muted">
             <div className="flex items-center justify-between gap-3 p-3">
               <button
                 type="button"
@@ -674,17 +673,17 @@ const QuotationManagement = () => {
                 onClick={() => toggleItineraryDay(index)}
                 className="flex min-w-0 flex-1 items-center gap-2 text-left"
               >
-                {isExpanded ? <ChevronUp size={16} className="shrink-0 text-cyan-700" /> : <ChevronDown size={16} className="shrink-0 text-cyan-700" />}
+                {isExpanded ? <ChevronUp size={16} className="shrink-0 text-primary" /> : <ChevronDown size={16} className="shrink-0 text-primary" />}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="block truncate text-sm font-semibold text-content">
                     Day {day.day_number || index + 1}: {day.title || 'Untitled day'}
                   </span>
-                  <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
+                  <span className="block truncate text-xs text-content-subtle">
                     {summary || 'Click to view day details'}
                   </span>
                 </span>
               </button>
-              <button type="button" onClick={() => removeArrayItem('itinerary', index)} className="shrink-0 text-sm font-medium text-rose-600">Remove</button>
+              <button type="button" onClick={() => removeArrayItem('itinerary', index)} className="shrink-0 text-sm font-medium text-danger">Remove</button>
             </div>
             {isExpanded && (
               <div id={detailsId} className="grid gap-3 px-3 pb-3 md:grid-cols-2">
@@ -704,8 +703,8 @@ const QuotationManagement = () => {
     {!isCreatePage && <>
     <div className="flex flex-col gap-3 px-2 md:flex-row md:items-end md:justify-between">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Quotations</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Build, review, and send customer-ready travel quotations.</p>
+        <h1 className="text-3xl font-bold tracking-tight text-content">Quotations</h1>
+        <p className="mt-1 text-sm text-content-subtle">Build, review, and send customer-ready travel quotations.</p>
       </div>
       <div className="flex gap-2">
         <button
@@ -713,7 +712,7 @@ const QuotationManagement = () => {
           aria-label="Refresh quotations"
           title="Refresh quotations"
           onClick={() => loadQuotations(currentPage, itemsPerPage, enquiryFilter, statusFilter, searchTerm)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-2.5 text-sm font-semibold text-gray-700 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface p-3 text-sm font-semibold text-content-muted sm:px-3"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           <span className="hidden sm:inline">Refresh</span>
@@ -723,7 +722,7 @@ const QuotationManagement = () => {
           aria-label="New quotation"
           title="New quotation"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 p-2.5 text-sm font-semibold text-white hover:bg-cyan-700 sm:px-4"
+          className="page-primary-action"
         >
           <Plus className="h-4 w-4" />
           <span className="hidden sm:inline">New quotation</span>
@@ -732,30 +731,26 @@ const QuotationManagement = () => {
     </div>
 
     {/* Search & Filter Toolbar */}
-    <div className="flex items-center gap-2">
-      <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+    <div className="flex items-center justify-start gap-2">
+      <div className="relative min-w-0 w-full max-w-2xl flex-1">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
         <input
           value={searchTerm}
           onChange={(event) => { setSearchTerm(event.target.value); setCurrentPage(1); }}
           placeholder="Search quotations..."
-          className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+          className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
         />
       </div>
 
       <button
         type="button"
         onClick={() => setIsFilterOpen(true)}
-        className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-          enquiryFilter || statusFilter
-            ? 'border-cyan-400 bg-cyan-50 text-cyan-700 dark:border-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-300'
-            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-        }`}
+        className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${enquiryFilter || statusFilter ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
       >
         <Filter className="h-4 w-4" />
         <span className="hidden sm:inline">Filter</span>
         {(enquiryFilter || statusFilter) && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white">
+          <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
             {[enquiryFilter, statusFilter].filter(Boolean).length}
           </span>
         )}
@@ -765,14 +760,14 @@ const QuotationManagement = () => {
         <button
           type="button"
           onClick={clearAllFilters}
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
         >
           <X className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Clear</span>
         </button>
       )}
 
-      <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+      <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
         {totalItems} record{totalItems === 1 ? '' : 's'}
       </span>
     </div>
@@ -786,18 +781,18 @@ const QuotationManagement = () => {
       size="sm"
       footer={(
         <div className="flex w-full justify-end gap-3">
-          <button type="button" onClick={closeStatusModal} className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200">Cancel</button>
-          <button type="submit" form="quotation-status-form" disabled={statusSaving || !statusTarget || statusForm.status === statusTarget?.status} className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{statusSaving ? 'Updating...' : 'Save status'}</button>
+          <button type="button" onClick={closeStatusModal} className="rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold text-content-muted">Cancel</button>
+          <button type="submit" form="quotation-status-form" disabled={statusSaving || !statusTarget || statusForm.status === statusTarget?.status} className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse disabled:cursor-not-allowed disabled:opacity-50">{statusSaving ? 'Updating...' : 'Save status'}</button>
         </div>
       )}
     >
       <form id="quotation-status-form" onSubmit={updateQuotationStatus} className="space-y-4 p-1">
         <div>
-          <p className="text-sm text-gray-500">Change the lifecycle status for <span className="font-semibold text-gray-700 dark:text-gray-200">{statusTarget?.quotation_code || 'this quotation'}</span>.</p>
-          <p className="mt-1 text-xs text-gray-400">Sending the quotation email is handled from the quotation details page.</p>
+          <p className="text-sm text-content-subtle">Change the lifecycle status for <span className="font-semibold text-content-muted">{statusTarget?.quotation_code || 'this quotation'}</span>.</p>
+          <p className="mt-1 text-xs text-content-subtle">Sending the quotation email is handled from the quotation details page.</p>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+          <label className="mb-1.5 block text-sm font-medium text-content-muted">Status</label>
           <SelectField
             options={quotationStatusOptions}
             value={quotationStatusOptions.find((option) => option.value === statusForm.status) || null}
@@ -806,8 +801,8 @@ const QuotationManagement = () => {
             menuPlacement="auto"
           />
         </div>
-        {statusForm.status === 'REJECTED' && <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-300">A rejected quotation can be revised from its details page by creating a new version.</p>}
-        {statusForm.status === 'ACCEPTED' && <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-300">Use “Create booking” after acceptance to continue the booking workflow.</p>}
+        {statusForm.status === 'REJECTED' && <p className="rounded-xl border border-danger bg-danger-soft p-3 text-xs text-danger">A rejected quotation can be revised from its details page by creating a new version.</p>}
+        {statusForm.status === 'ACCEPTED' && <p className="rounded-xl border border-success bg-success-soft p-3 text-xs text-success">Use “Create booking” after acceptance to continue the booking workflow.</p>}
       </form>
     </Modal>
 
@@ -825,14 +820,14 @@ const QuotationManagement = () => {
               clearAllFilters();
               setIsFilterOpen(false);
             }}
-            className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+            className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
           >
             Clear all
           </button>
           <button
             type="button"
             onClick={() => setIsFilterOpen(false)}
-            className="flex-1 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700"
+            className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
           >
             Apply
           </button>
@@ -841,7 +836,7 @@ const QuotationManagement = () => {
     >
       <div className="space-y-4 p-1">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Enquiry</label>
+          <label className="mb-1.5 block text-sm font-medium text-content-muted">Enquiry</label>
           <SelectField
             options={enquiryOptions}
             isLoading={referencesLoading}
@@ -854,26 +849,25 @@ const QuotationManagement = () => {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-          <select
-            value={statusFilter}
-            onChange={handleStatusFilterChange}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-          >
-            <option value="">All Statuses</option>
-            {quotationStatusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
+          <label className="mb-1.5 block text-sm font-medium text-content-muted">Status</label>
+          <SelectField
+            options={[{ value: '', label: 'All Statuses' }, ...quotationStatusOptions]}
+            value={[{ value: '', label: 'All Statuses' }, ...quotationStatusOptions].find(option => option.value === statusFilter) || null}
+            onChange={option => handleStatusFilterChange(option?.value || '')}
+            isSearchable={false}
+            menuPlacement="auto"
+          />
         </div>
       </div>
     </Modal>
 
     {/* Filter status indicator badge if filtered by enquiry */}
     {enquiryFilter && (
-      <div className="flex items-center justify-between rounded-xl border border-cyan-200 bg-cyan-50/70 px-4 py-2.5 text-xs text-cyan-900 dark:border-cyan-900/50 dark:bg-cyan-950/30 dark:text-cyan-200">
+      <div className="flex items-center justify-between rounded-xl border border-primary bg-primary-soft/70 px-4 py-3 text-xs text-primary">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
+          <Filter className="h-4 w-4 shrink-0 text-primary" />
           <span>
-            Showing quotations for enquiry:{' '}
+            Showing quotations for enquiry:{''}
             <strong>
               {selectedFilterEnquiry?.label || enquiryFilter}
             </strong>
@@ -882,25 +876,25 @@ const QuotationManagement = () => {
         <button
           type="button"
           onClick={() => handleEnquiryFilterChange(null)}
-          className="font-semibold text-cyan-700 hover:underline dark:text-cyan-300"
+          className="font-semibold text-primary hover:underline"
         >
           Clear filter
         </button>
       </div>
     )}
 
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
       {loading ? (
-        <div className="flex min-h-[240px] items-center justify-center text-sm text-gray-500">Loading quotations...</div>
+        <div className="flex min-h-[240px] items-center justify-center text-sm text-content-subtle">Loading quotations...</div>
       ) : visibleQuotations.length === 0 ? (
-        <div className="flex min-h-[240px] flex-col items-center justify-center gap-2 text-sm text-gray-500">
-          <FileText className="h-9 w-9 text-gray-300" />
-          <p>No quotations found{enquiryFilter ? ' for this enquiry' : ''}.</p>
+        <div className="flex min-h-[240px] flex-col items-center justify-center gap-2 text-sm text-content-subtle">
+          <FileText className="h-9 w-9 text-content-muted" />
+          <p>No quotations found{enquiryFilter ? 'for this enquiry' : ''}.</p>
           {enquiryFilter && (
             <button
               type="button"
               onClick={() => handleEnquiryFilterChange(null)}
-              className="mt-1 text-xs font-semibold text-cyan-600 hover:underline"
+              className="mt-1 text-xs font-semibold text-primary hover:underline"
             >
               Show all quotations
             </button>
@@ -910,38 +904,38 @@ const QuotationManagement = () => {
         <>
           <div className="space-y-2 p-0 md:p-3 md:hidden">
             {visibleQuotations.map((quotation, index) => (
-              <div key={quotation.id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cyan-50 text-xs font-bold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">
+              <div key={quotation.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">
                   {(currentPage - 1) * itemsPerPage + index + 1}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <button type="button" onClick={() => navigate(`/quotations/${quotation.id}`)} className="block w-full truncate text-left text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <button type="button" onClick={() => navigate(`/quotations/${quotation.id}`)} className="block w-full truncate text-left text-sm font-semibold text-content">
                     {quotation.quotation_code || 'Draft quotation'}
                   </button>
-                  <div className="truncate text-xs text-slate-500 dark:text-slate-400">{quotation.tour_name || 'Untitled tour'} · v{quotation.version || 1}</div>
+                  <div className="truncate text-xs text-content-subtle">{quotation.tour_name || 'Untitled tour'} · v{quotation.version || 1}</div>
                   {quotation.enquiry_id && (
-                    <div className="truncate text-[11px] text-cyan-700 dark:text-cyan-400">
+                    <div className="truncate text-[11px] text-primary">
                       Enquiry: {quotation.enquiry_code || 'Linked enquiry'}
                     </div>
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className={`max-w-full truncate rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusClasses[quotation.status] || statusClasses.DRAFT}`}>{quotation.status || 'DRAFT'}</span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{formatDate(quotation.travel_date)}</span>
-                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">{formatAmount(quotation.total_amount)}</span>
+                    <span className="text-[11px] text-content-subtle">{formatDate(quotation.travel_date)}</span>
+                    <span className="text-xs font-semibold text-content">{formatAmount(quotation.total_amount)}</span>
                   </div>
                 </div>
                 <ActionMenu actions={[
                   { label: 'Open quotation', icon: <ArrowRight className="h-4 w-4" />, onClick: () => navigate(`/quotations/${quotation.id}`) },
                   { label: 'Update status', icon: <Pencil className="h-4 w-4" />, onClick: () => openStatusModal(quotation) },
                   { label: 'Create booking', icon: <Plus className="h-4 w-4" />, onClick: () => navigate('/bookings/new', { state: { quotation_id: quotation.id, enquiry_id: quotation.enquiry_id, customer_id: quotation.customer_id } }) },
-                  { label: 'Delete quotation', icon: <Trash2 className="h-4 w-4" />, onClick: () => { setDeleteTarget(quotation); setIsDeleteOpen(true); }, className: 'text-rose-600 dark:text-rose-400' }
+                  { label: 'Delete quotation', icon: <Trash2 className="h-4 w-4" />, onClick: () => { setDeleteTarget(quotation); setIsDeleteOpen(true); }, className: 'text-danger' }
                 ]} />
               </div>
             ))}
           </div>
           <div className="hidden overflow-x-auto md:block">
             <ManagementTable><table className="w-full table-fixed text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
+              <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-muted">
                 <tr>
                   <th className="w-[30%] px-4 py-3">Quotation</th>
                   <th className="w-[25%] px-4 py-3">Travel dates</th>
@@ -950,27 +944,27 @@ const QuotationManagement = () => {
                   <th className="w-[13%] px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {visibleQuotations.map((quotation) => (
-                  <tr key={quotation.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
+                  <tr key={quotation.id} className="hover:bg-surface-muted">
                     <td className="break-words px-4 py-4">
                       <button type="button" onClick={() => navigate(`/quotations/${quotation.id}`)} className="text-left">
-                        <div className="break-words font-semibold text-slate-900 hover:text-cyan-700 dark:text-slate-100 dark:hover:text-cyan-300">{quotation.quotation_code || 'Draft quotation'}</div>
-                        <div className="mt-1 break-words text-xs text-slate-500">{quotation.tour_name || 'Untitled tour'} · v{quotation.version || 1}</div>
+                        <div className="break-words font-semibold text-content hover:text-primary">{quotation.quotation_code || 'Draft quotation'}</div>
+                        <div className="mt-1 break-words text-xs text-content-subtle">{quotation.tour_name || 'Untitled tour'} · v{quotation.version || 1}</div>
                         {quotation.enquiry_id && (
-                          <div className="mt-1 text-[11px] text-cyan-700 dark:text-cyan-400">
+                          <div className="mt-1 text-[11px] text-primary">
                             Enquiry: {quotation.enquiry_code || 'Linked enquiry'}
                           </div>
                         )}
                       </button>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="flex flex-wrap items-center gap-2 text-slate-700 dark:text-slate-200">
-                        <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-                        {formatDate(quotation.travel_date)} <span className="text-slate-400">to</span> {formatDate(quotation.return_date)}
+                      <div className="flex flex-wrap items-center gap-2 text-content-muted">
+                        <Calendar className="h-4 w-4 shrink-0 text-content-subtle" />
+                        {formatDate(quotation.travel_date)} <span className="text-content-subtle">to</span> {formatDate(quotation.return_date)}
                       </div>
                     </td>
-                    <td className="break-words px-4 py-4 font-semibold text-slate-900 dark:text-slate-100">{formatAmount(quotation.total_amount)}</td>
+                    <td className="break-words px-4 py-4 font-semibold text-content">{formatAmount(quotation.total_amount)}</td>
                     <td className="px-4 py-4">
                       <span className={`rounded-full border px-2 py-1 text-xs font-semibold ${statusClasses[quotation.status] || statusClasses.DRAFT}`}>{quotation.status || 'DRAFT'}</span>
                     </td>
@@ -979,7 +973,7 @@ const QuotationManagement = () => {
                         { label: 'Open quotation', icon: <ArrowRight className="h-4 w-4" />, onClick: () => navigate(`/quotations/${quotation.id}`) },
                         { label: 'Update status', icon: <Pencil className="h-4 w-4" />, onClick: () => openStatusModal(quotation) },
                         { label: 'Create booking', icon: <Plus className="h-4 w-4" />, onClick: () => navigate('/bookings/new', { state: { quotation_id: quotation.id, enquiry_id: quotation.enquiry_id, customer_id: quotation.customer_id } }) },
-                        { label: 'Delete quotation', icon: <Trash2 className="h-4 w-4" />, onClick: () => { setDeleteTarget(quotation); setIsDeleteOpen(true); }, className: 'text-rose-600 dark:text-rose-400' }
+                        { label: 'Delete quotation', icon: <Trash2 className="h-4 w-4" />, onClick: () => { setDeleteTarget(quotation); setIsDeleteOpen(true); }, className: 'text-danger' }
                       ]} />
                     </td>
                   </tr>
@@ -1017,27 +1011,152 @@ const QuotationManagement = () => {
       onClose={() => !saving && closeCreate()}
       footer={(
         <div className="flex w-full items-center justify-between gap-3">
-          <span className="text-xs text-gray-500">Step {createStep} of {quotationSteps.length}</span>
+          <span className="text-xs text-content-subtle">Step {createStep} of {quotationSteps.length}</span>
           <div className="flex gap-2">
-            {createStep > 1 && <button type="button" onClick={goPreviousStep} className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:border-gray-600 dark:text-gray-200"><ArrowLeft className="h-4 w-4" />Back</button>}
-            {createStep < quotationSteps.length ? <button type="button" onClick={goNextStep} disabled={!isCreateStepValid(createStep)} className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Continue<ArrowRight className="h-4 w-4" /></button> : <button type="submit" form="quotation-create-form" onClick={() => { createSubmitRequestedRef.current = true; }} disabled={saving || !isCreateStepValid(createStep)} className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Creating...' : <><Check className="h-4 w-4" />Create quotation</>}</button>}
+            {createStep > 1 && <button type="button" onClick={goPreviousStep} className="inline-flex items-center gap-1.5 rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold text-content-muted"><ArrowLeft className="h-4 w-4" />Back</button>}
+            {createStep < quotationSteps.length ? <button type="button" onClick={goNextStep} disabled={!isCreateStepValid(createStep)} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse disabled:cursor-not-allowed disabled:opacity-50">Continue<ArrowRight className="h-4 w-4" /></button> : <button type="submit" form="quotation-create-form" onClick={() => { createSubmitRequestedRef.current = true; }} disabled={saving || !isCreateStepValid(createStep)} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Creating...' : <><Check className="h-4 w-4" />Create quotation</>}</button>}
           </div>
         </div>
       )}
     >
       <form id="quotation-create-form" onSubmit={saveQuotation} onKeyDown={(event) => { if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA' && event.target.type !== 'submit') event.preventDefault(); }} className="space-y-5 p-1">
-        {createStep === 1 && <div className="space-y-4"><div><h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Enquiry reference</h3><p className="text-sm text-gray-500">Select an enquiry that can receive a new quotation. Enquiries with an active quotation are excluded.</p></div><div><label className={labelClass}>Enquiry <span className="text-rose-500">*</span></label><SelectField options={eligibleEnquiryOptions} isLoading={eligibleEnquiriesLoading} isSearchable value={eligibleEnquiryOptions.find((option) => option.value === form.enquiry_id) || null} onChange={handleEnquiryChange} isClearable placeholder="Search by enquirer name, phone, email, or enquiry code" menuPlacement="auto" /></div>{selectedEnquiry && <div className="rounded-2xl border border-cyan-200 bg-cyan-50/60 p-4 dark:border-cyan-900/50 dark:bg-cyan-950/20"><div className="mb-3 flex items-center justify-between"><h4 className="font-semibold text-cyan-900 dark:text-cyan-200">Selected enquiry</h4><span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-cyan-700 dark:bg-gray-800 dark:text-cyan-300">{selectedEnquiry.status || 'NEW'}</span></div><div className="grid gap-3 text-sm sm:grid-cols-2"><div><span className="text-xs text-gray-500">Enquirer</span><p className="font-semibold text-gray-800 dark:text-gray-100">{selectedEnquiry.enquirer_name || 'Not provided'}</p></div><div><span className="text-xs text-gray-500">Contact</span><p className="font-semibold text-gray-800 dark:text-gray-100">{selectedEnquiry.enquirer_phone || 'Not provided'}{selectedEnquiry.enquirer_email ? ` - ${selectedEnquiry.enquirer_email}` : ''}</p></div><div><span className="text-xs text-gray-500">Enquiry type</span><p className="font-semibold text-gray-800 dark:text-gray-100">{selectedEnquiry.enquiry_type || 'Not provided'}</p></div><div><span className="text-xs text-gray-500">Channel</span><p className="font-semibold text-gray-800 dark:text-gray-100">{selectedEnquiry.channel || 'Not provided'}</p></div><div><span className="text-xs text-gray-500">Travel date</span><p className="font-semibold text-gray-800 dark:text-gray-100">{selectedEnquiry.travel_date || 'Flexible'}</p></div><div><span className="text-xs text-gray-500">Travellers</span><p className="font-semibold text-gray-800 dark:text-gray-100">{selectedEnquiry.adult_count || 0} adults, {selectedEnquiry.child_count || 0} children, {selectedEnquiry.senior_count || 0} seniors</p></div><div><span className="text-xs text-gray-500">Budget</span><p className="font-semibold text-gray-800 dark:text-gray-100">{selectedEnquiry.budget_min || selectedEnquiry.budget_max ? `${selectedEnquiry.budget_min || 0} - ${selectedEnquiry.budget_max || 0}` : 'Not provided'}</p></div><div><span className="text-xs text-gray-500">Message</span><p className="truncate font-semibold text-gray-800 dark:text-gray-100" title={selectedEnquiry.message}>{selectedEnquiry.message || 'Not provided'}</p></div></div></div>}</div>}
-        {createStep === 2 && <div className="space-y-4"><div><h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Trip details</h3><p className="text-sm text-gray-500">Choose either a destination or a package, like the enquiry form. A draft can be saved before these details are complete.</p></div><div className="grid gap-3 sm:grid-cols-2"><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'DESTINATION' ? 'border-cyan-500 bg-cyan-50 text-cyan-700' : 'border-gray-200 dark:border-gray-700'}`}><input type="radio" name="quotation-trip-type" checked={tripSelectionType === 'DESTINATION'} onChange={() => { setTripSelectionType('DESTINATION'); setForm((current) => ({ ...current, destination_id: current.destination_id, package_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By destination</label><label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'PACKAGE' ? 'border-cyan-500 bg-cyan-50 text-cyan-700' : 'border-gray-200 dark:border-gray-700'}`}><input type="radio" name="quotation-trip-type" checked={tripSelectionType === 'PACKAGE'} onChange={() => { setTripSelectionType('PACKAGE'); setForm((current) => ({ ...current, destination_id: '', variant_id: '', itinerary: [] })); }} className="mr-2" />By package</label></div><div className="grid gap-4 md:grid-cols-2">{renderInput('Tour name', 'tour_name')}{renderInput('Travel date', 'travel_date', 'datetime-local')}{renderInput('Return date', 'return_date', 'datetime-local')}{renderInput('Valid until', 'valid_until', 'datetime-local')}{tripSelectionType === 'PACKAGE' ? <><div><label className={labelClass}>Package</label><SelectField options={packageOptions} isLoading={referencesLoading} isSearchable value={packageOptions.find((option) => option.value === form.package_id) || null}         onChange={(option) => { setForm((current) => ({ ...current, package_id: option?.value || '', variant_id: '', travel_date: '', return_date: '', inclusion: '', exclusion: '', itinerary: [] })); }} isClearable placeholder="Search package" menuPlacement="auto" /></div><div><label className={labelClass}>Variant</label><SelectField options={variantOptions} isLoading={variantsLoading} isDisabled={!form.package_id} isSearchable value={variantOptions.find((option) => option.value === form.variant_id) || null}         onChange={(option) => {
-          const variantId = option?.value || '';
-          setForm((current) => ({ ...current, variant_id: variantId, inclusion: '', exclusion: '', itinerary: [] }));
-          loadVariantItinerary(variantId);
-        }} isClearable placeholder={form.package_id ? 'Search variant' : 'Select package first'} menuPlacement="auto" /></div></> : <div><label className={labelClass}>Destination</label><SelectField options={destinationOptions} isLoading={referencesLoading} isSearchable value={destinationOptions.find((option) => option.value === form.destination_id) || null} onChange={(option) => { setTripSelectionType('DESTINATION'); setForm((current) => ({ ...current, destination_id: option?.value || '', package_id: '', variant_id: '', itinerary: [] })); }} isClearable placeholder="Search destination" menuPlacement="auto" /></div>}</div></div>}
-        {createStep === 3 && <div className="space-y-5"><div><h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Quotation components</h3><p className="text-sm text-gray-500">Add line items, accommodation, transport, and the itinerary.</p></div>{renderNestedRows('items', 'Quotation items', emptyLineItem, [['item_type', 'Item type', 'select'], ['name', 'Name'], ['description', 'Description'], ['quantity', 'Quantity', 'number'], ['unit_price', 'Unit price', 'number'], ['total_price', 'Total price', 'calculated']])}{renderHotelRows()}{renderVehicleRows()}{renderItineraryRows()}</div>}
+        {createStep === 1 && <div className="space-y-4"><div><h3 className="text-lg font-bold text-content">Enquiry reference</h3><p className="text-sm text-content-subtle">Select an enquiry that can receive a new quotation. Enquiries with an active quotation are excluded.</p></div><div><label className={labelClass}>Enquiry <span className="text-danger">*</span></label><SelectField options={eligibleEnquiryOptions} isLoading={eligibleEnquiriesLoading} isSearchable value={eligibleEnquiryOptions.find((option) => option.value === form.enquiry_id) || null} onChange={handleEnquiryChange} isClearable placeholder="Search by enquirer name, phone, email, or enquiry code" menuPlacement="auto" /></div>{selectedEnquiry && <div className="rounded-2xl border border-primary bg-primary-soft/60 p-4"><div className="mb-3 flex items-center justify-between"><h4 className="font-semibold text-primary">Selected enquiry</h4><span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-primary">{selectedEnquiry.status || 'NEW'}</span></div><div className="grid gap-3 text-sm sm:grid-cols-2"><div><span className="text-xs text-content-subtle">Enquirer</span><p className="font-semibold text-content">{selectedEnquiry.enquirer_name || 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Contact</span><p className="font-semibold text-content">{selectedEnquiry.enquirer_phone || 'Not provided'}{selectedEnquiry.enquirer_email ? `- ${selectedEnquiry.enquirer_email}` : ''}</p></div><div><span className="text-xs text-content-subtle">Enquiry type</span><p className="font-semibold text-content">{selectedEnquiry.enquiry_type || 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Channel</span><p className="font-semibold text-content">{selectedEnquiry.channel || 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Travel date</span><p className="font-semibold text-content">{selectedEnquiry.travel_date || 'Flexible'}</p></div><div><span className="text-xs text-content-subtle">Travellers</span><p className="font-semibold text-content">{selectedEnquiry.adult_count || 0} adults, {selectedEnquiry.child_count || 0} children, {selectedEnquiry.senior_count || 0} seniors</p></div><div><span className="text-xs text-content-subtle">Budget</span><p className="font-semibold text-content">{selectedEnquiry.budget_min || selectedEnquiry.budget_max ? `${selectedEnquiry.budget_min || 0} - ${selectedEnquiry.budget_max || 0}` : 'Not provided'}</p></div><div><span className="text-xs text-content-subtle">Message</span><p className="truncate font-semibold text-content" title={selectedEnquiry.message}>{selectedEnquiry.message || 'Not provided'}</p></div></div></div>}</div>}
+        {createStep === 2 && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-bold text-content">Trip details</h3>
+              <p className="text-sm text-content-subtle">
+                Choose either a destination or a package, like the enquiry form. A draft can be saved before these details are complete.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'DESTINATION' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}>
+                <input
+                  type="radio"
+                  name="quotation-trip-type"
+                  checked={tripSelectionType === 'DESTINATION'}
+                  onChange={() => {
+                    setTripSelectionType('DESTINATION');
+                    setForm((current) => ({
+                      ...current,
+                      destination_id: current.destination_id,
+                      package_id: '',
+                      variant_id: '',
+                      itinerary: [],
+                    }));
+                  }}
+                  className="mr-2"
+                />
+                By destination
+              </label>
+              <label className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold ${tripSelectionType === 'PACKAGE' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border'}`}>
+                <input
+                  type="radio"
+                  name="quotation-trip-type"
+                  checked={tripSelectionType === 'PACKAGE'}
+                  onChange={() => {
+                    setTripSelectionType('PACKAGE');
+                    setForm((current) => ({
+                      ...current,
+                      destination_id: '',
+                      variant_id: '',
+                      itinerary: [],
+                    }));
+                  }}
+                  className="mr-2"
+                />
+                By package
+              </label>
+            </div>
+            {tripSelectionType === 'PACKAGE' ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className={labelClass}>Package</label>
+                  <SelectField
+                    options={packageOptions}
+                    isLoading={referencesLoading}
+                    isSearchable
+                    value={packageOptions.find((option) => option.value === form.package_id) || null}
+                    onChange={(option) => {
+                      setForm((current) => ({
+                        ...current,
+                        package_id: option?.value || '',
+                        variant_id: '',
+                        travel_date: '',
+                        return_date: '',
+                        inclusion: '',
+                        exclusion: '',
+                        itinerary: [],
+                      }));
+                    }}
+                    isClearable
+                    placeholder="Search package"
+                    menuPlacement="auto"
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Variant</label>
+                  <SelectField
+                    options={variantOptions}
+                    isLoading={variantsLoading}
+                    isDisabled={!form.package_id}
+                    isSearchable
+                    value={variantOptions.find((option) => option.value === form.variant_id) || null}
+                    onChange={(option) => {
+                      const variantId = option?.value || '';
+                      setForm((current) => ({
+                        ...current,
+                        variant_id: variantId,
+                        inclusion: '',
+                        exclusion: '',
+                        itinerary: [],
+                      }));
+                      loadVariantItinerary(variantId);
+                    }}
+                    isClearable
+                    placeholder={form.package_id ? 'Search variant' : 'Select package first'}
+                    menuPlacement="auto"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label className={labelClass}>Destination</label>
+                <SelectField
+                  options={destinationOptions}
+                  isLoading={referencesLoading}
+                  isSearchable
+                  value={destinationOptions.find((option) => option.value === form.destination_id) || null}
+                  onChange={(option) => {
+                    setTripSelectionType('DESTINATION');
+                    setForm((current) => ({
+                      ...current,
+                      destination_id: option?.value || '',
+                      package_id: '',
+                      variant_id: '',
+                      itinerary: [],
+                    }));
+                  }}
+                  isClearable
+                  placeholder="Search destination"
+                  menuPlacement="auto"
+                />
+              </div>
+            )}
+            <div className="grid gap-4 md:grid-cols-2">
+              {renderInput('Tour name', 'tour_name')}
+              {renderInput('Travel date', 'travel_date', 'datetime-local')}
+              {renderInput('Return date', 'return_date', 'datetime-local')}
+              {renderInput('Valid until', 'valid_until', 'datetime-local')}
+            </div>
+          </div>
+        )}
+        {createStep === 3 && <div className="space-y-5"><div><h3 className="text-lg font-bold text-content">Quotation components</h3><p className="text-sm text-content-subtle">Add line items, accommodation, transport, and the itinerary.</p></div>{renderNestedRows('items', 'Quotation items', emptyLineItem, [['item_type', 'Item type', 'select'], ['name', 'Name'], ['description', 'Description'], ['quantity', 'Quantity', 'number'], ['unit_price', 'Unit price', 'number'], ['total_price', 'Total price', 'calculated']])}{renderHotelRows()}{renderVehicleRows()}{renderItineraryRows()}</div>}
         {createStep === 4 && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Pricing and notes</h3>
-              <p className="text-sm text-gray-500">Set the quotation totals and customer-facing content.</p>
+              <h3 className="text-lg font-bold text-content">Pricing and notes</h3>
+              <p className="text-sm text-content-subtle">Set the quotation totals and customer-facing content.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-4">
               {renderInput('Subtotal', 'subtotal', 'number')}
@@ -1047,16 +1166,12 @@ const QuotationManagement = () => {
             </div>
             <fieldset className="space-y-2">
               <legend className={labelClass}>Save as draft?</legend>
-              <p className="text-xs text-gray-500">Choose whether to save this quotation as a draft.</p>
+              <p className="text-xs text-content-subtle">Choose whether to save this quotation as a draft.</p>
               <div className="flex flex-wrap gap-3">
                 {[{ value: true, label: 'Yes' }, { value: false, label: 'No' }].map((option) => (
                   <label
                     key={String(option.value)}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium ${
-                      form.save_as_draft === option.value
-                        ? 'border-cyan-500 bg-cyan-50 text-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-300'
-                        : 'border-gray-200 text-gray-700 dark:border-gray-700 dark:text-gray-200'
-                    }`}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${form.save_as_draft === option.value ? 'border border-primary bg-primary-soft text-primary' : 'border border-border text-content-muted'}`}
                   >
                     <input
                       type="radio"

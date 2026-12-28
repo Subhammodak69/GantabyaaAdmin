@@ -7,7 +7,15 @@ const ProtectedRoute = () => {
   const { user, loading, authError } = useAuth();
 
   if (loading) {
-    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+    return (
+      <div className="flex h-screen items-center justify-center bg-canvas px-4" role="status" aria-live="polite" aria-busy="true">
+        <div className="w-full max-w-md space-y-3">
+          <span className="sr-only">Loading admin workspace…</span>
+          <div className="h-8 animate-pulse rounded-xl bg-surface-muted" />
+          <div className="h-48 animate-pulse rounded-2xl bg-surface-muted" />
+        </div>
+      </div>
+    );
   }
 
   if (authError === 'server-unavailable') {

@@ -110,10 +110,10 @@ describe('BookingPaymentHistory', () => {
     );
 
     const completedReceipt = await screen.findByRole('button', {
-      name: 'Download receipt for payment payment-1',
+      name: 'Download receipt for payment-1',
     });
     const pendingReceipt = screen.getByRole('button', {
-      name: 'Download receipt for payment payment-2',
+      name: 'Download receipt for payment-2',
     });
     expect(completedReceipt.disabled).toBe(false);
     expect(pendingReceipt.disabled).toBe(true);

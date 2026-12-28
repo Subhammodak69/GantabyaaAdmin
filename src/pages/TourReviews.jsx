@@ -69,14 +69,14 @@ const isGalleryVideo = (media) => {
 const StarRating = ({ rating, max = 5 }) => {
   const r = Math.round(Number(rating) || 0);
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-1">
       {Array.from({ length: max }, (_, i) => (
         <Star
           key={i}
-          className={`h-3.5 w-3.5 ${i < r ? 'fill-amber-400 text-amber-400' : 'text-gray-300 dark:text-gray-600'}`}
+          className={`h-3.5 w-3.5 ${i < r ? 'fill-warning text-warning' : 'text-content-muted'}`}
         />
       ))}
-      <span className="ml-1 text-xs font-semibold text-gray-700 dark:text-gray-300">{r}/{max}</span>
+      <span className="ml-1 text-xs font-semibold text-content-muted">{r}/{max}</span>
     </div>
   );
 };
@@ -90,10 +90,10 @@ const StarPicker = ({ value, onChange }) => (
         onClick={() => onChange(n)}
         className="transition hover:scale-110"
       >
-        <Star className={`h-6 w-6 ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-gray-300 dark:text-gray-600'}`} />
+        <Star className={`h-6 w-6 ${n <= value ? 'fill-warning text-warning' : 'text-content-muted'}`} />
       </button>
     ))}
-    <span className="ml-2 text-sm font-semibold text-gray-700 dark:text-gray-300">{value} / 5</span>
+    <span className="ml-2 text-sm font-semibold text-content-muted">{value} / 5</span>
   </div>
 );
 
@@ -308,7 +308,7 @@ const TourReviews = () => {
       const payload = {
         customer_id: isCustomerReview ? selectedCustomer.value : null,
         name: isCustomerReview
-          ? selectedCustomer.customer?.name || selectedCustomer.customer?.full_name || selectedCustomer.label.split(' · ')[0]
+          ? selectedCustomer.customer?.name || selectedCustomer.customer?.full_name || selectedCustomer.label.split('·')[0]
           : formState.name.trim(),
         rating: Number(formState.rating) || 5,
         review: formState.review.trim(),
@@ -415,31 +415,31 @@ const TourReviews = () => {
         <button
           type="button"
           onClick={() => navigate('/tour-packages')}
-          className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
+          className="mb-3 inline-flex items-center gap-2 text-sm font-medium transition hover:text-content-muted text-content-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Back to packages
         </button>
 
         <div>
           <div className="mb-2">
-            <h1 className="bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300 md:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-content">
               {packageInfo ? packageInfo.title : 'Tour Package'}
             </h1>
             {packageInfo && (
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-content-subtle">
                 {packageInfo.destination || packageInfo.tour_code || packageId}
               </p>
             )}
           </div>
 
           {/* Navigation hub tabs */}
-          <div className="flex gap-1 rounded-2xl border border-gray-200 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800 w-fit">
+          <div className="flex gap-1 rounded-2xl border border-border bg-surface-muted p-1 w-fit">
             <button
               type="button"
               onClick={goToVariants}
               aria-label="Variants"
               title="Variants"
-              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-500 transition hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 sm:px-5"
+              className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-content-subtle transition hover:text-content-muted sm:px-5"
             >
               <Route className="h-4 w-4" />
               <span className="hidden sm:inline">Variants</span>
@@ -448,7 +448,7 @@ const TourReviews = () => {
               type="button"
               aria-label="Reviews"
               title="Reviews"
-              className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-gray-900 shadow-sm dark:bg-gray-900 dark:text-white sm:px-5"
+              className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-sm font-semibold text-content shadow-sm sm:px-5"
             >
               <Star className="h-4 w-4" />
               <span className="hidden sm:inline">Reviews</span>
@@ -461,15 +461,15 @@ const TourReviews = () => {
       <div className="px-2">
         <div className="flex flex-wrap items-center gap-3">
           {/* Stats */}
-          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 dark:border-amber-900/40 dark:bg-amber-900/10">
-            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-            <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{avgRating}</span>
-            <span className="text-xs text-amber-600 dark:text-amber-400">avg rating</span>
+          <div className="flex items-center gap-2 rounded-xl border border-warning bg-warning-soft px-4 py-3">
+            <Star className="h-4 w-4 fill-warning text-warning" />
+            <span className="text-sm font-bold text-warning">{avgRating}</span>
+            <span className="text-xs text-warning">avg rating</span>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 dark:border-gray-700 dark:bg-gray-800">
-            <MessageSquare className="h-4 w-4 text-gray-500" />
-            <span className="text-sm font-bold text-gray-800 dark:text-gray-100">{totalItems}</span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">total reviews</span>
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-4 py-3">
+            <MessageSquare className="h-4 w-4 text-content-subtle" />
+            <span className="text-sm font-bold text-content">{totalItems}</span>
+            <span className="text-xs text-content-subtle">total reviews</span>
           </div>
 
           <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -478,7 +478,7 @@ const TourReviews = () => {
               onClick={() => loadReviews(currentPage, itemsPerPage)}
               aria-label="Refresh reviews"
               title="Refresh reviews"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-2 text-sm font-medium text-content-muted hover:bg-surface-muted"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -489,7 +489,7 @@ const TourReviews = () => {
               onClick={openCreateModal}
               aria-label="Add review"
               title="Add review"
-              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" /> <span className="hidden sm:inline">Add review</span>
             </button>
@@ -499,30 +499,26 @@ const TourReviews = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="px-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search reviews by name or text..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              statusFilter !== 'ALL'
-                ? 'border-violet-400 bg-violet-50 text-violet-700 dark:border-violet-700 dark:bg-violet-950/30 dark:text-violet-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${statusFilter !== 'ALL' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {statusFilter !== 'ALL' && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
                 1
               </span>
             )}
@@ -535,14 +531,14 @@ const TourReviews = () => {
                 setSearchTerm('');
                 setStatusFilter('ALL');
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredReviews.length} record{filteredReviews.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -563,14 +559,14 @@ const TourReviews = () => {
                 setStatusFilter('ALL');
                 setIsFilterOpen(false);
               }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setIsFilterOpen(false)}
-              className="flex-1 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700"
+              className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
             >
               Apply
             </button>
@@ -579,8 +575,8 @@ const TourReviews = () => {
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-            <div className="flex overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+            <label className="mb-2 block text-sm font-medium text-content-muted">Status</label>
+            <div className="flex overflow-hidden rounded-xl border border-border">
               {[
                 ['ALL', 'All'],
                 ['PUBLISHED', 'Published'],
@@ -590,11 +586,7 @@ const TourReviews = () => {
                   key={val}
                   type="button"
                   onClick={() => setStatusFilter(val)}
-                  className={`flex-1 py-2 text-xs font-semibold transition ${
-                    statusFilter === val
-                      ? 'bg-violet-600 text-white'
-                      : 'bg-white text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
-                  }`}
+                  className={`flex-1 py-2 text-xs font-semibold transition ${ statusFilter === val ? 'bg-primary text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}
                 >
                   {label}
                 </button>
@@ -607,12 +599,12 @@ const TourReviews = () => {
       {/* ── Reviews Table ── */}
       <div className="px-2">
         {loading ? (
-          <div className="flex items-center justify-center py-20 text-sm text-gray-500">
+          <div className="flex items-center justify-center py-20 text-sm text-content-subtle">
             <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
             Loading reviews...
           </div>
         ) : (
-          <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.04)] dark:border-gray-700 dark:bg-gray-900">
+          <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_8px_24px_rgb(var(--color-canvas)/0.04)]">
             <ManagementTable
               rows={filteredReviews}
               rowKey="id"
@@ -621,10 +613,10 @@ const TourReviews = () => {
               tableClassName="border-0"
               className="border-0 shadow-none"
               emptyState={
-                <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 py-20 text-center dark:border-gray-700 dark:bg-gray-800/40">
-                  <MessageSquare className="mx-auto mb-3 h-10 w-10 text-gray-300 dark:text-gray-600" />
-                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400">No reviews found for this package.</p>
-                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">Click &quot;Add review&quot; to create a new review.</p>
+                <div className="rounded-2xl border border-dashed border-border bg-surface-muted py-20 text-center">
+                  <MessageSquare className="mx-auto mb-3 h-10 w-10 text-content-muted" />
+                  <p className="text-sm font-medium text-content-subtle">No reviews found for this package.</p>
+                  <p className="mt-1 text-xs text-content-subtle">Click &quot;Add review&quot; to create a new review.</p>
                 </div>
               }
               columns={[
@@ -638,20 +630,20 @@ const TourReviews = () => {
                         <img
                           src={review.customer_profile_picture}
                           alt={review.name || 'Reviewer'}
-                          className="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100 dark:ring-gray-700 shrink-0"
+                          className="h-9 w-9 rounded-full object-cover ring-2 ring-border shrink-0"
                           onError={(e) => { e.target.style.display = 'none'; }}
                         />
                       ) : (
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-400 to-indigo-500 text-white">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary text-inverse">
                           <User className="h-4 w-4" />
                         </div>
                       )}
                       <div>
-                        <span className="font-semibold text-gray-900 dark:text-white whitespace-nowrap">
+                        <span className="font-semibold text-content whitespace-nowrap">
                           {review.name || 'Anonymous'}
                         </span>
                         {review.is_verified && (
-                          <span className="ml-1.5 inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300">
+                          <span className="ml-1.5 inline-flex items-center rounded-full border border-success bg-success-soft px-1.5 py-0.5 text-[9px] font-semibold text-success">
                             Verified
                           </span>
                         )}
@@ -671,8 +663,8 @@ const TourReviews = () => {
                   label: 'Review',
                   mobile: false,
                   render: (review) => (
-                    <p className="line-clamp-2 text-xs text-gray-600 dark:text-gray-300">
-                      {review.review || <span className="italic text-gray-400">No review text</span>}
+                    <p className="line-clamp-2 text-xs text-content-muted">
+                      {review.review || <span className="italic text-content-subtle">No review text</span>}
                     </p>
                   ),
                 },
@@ -683,7 +675,7 @@ const TourReviews = () => {
                   headerClassName: 'w-24',
                   render: (review) => {
                     const gallery = Array.isArray(review.review_gallery) ? review.review_gallery : [];
-                    if (gallery.length === 0) return <span className="text-xs text-gray-400">No photos</span>;
+                    if (gallery.length === 0) return <span className="text-xs text-content-subtle">No photos</span>;
                     const renderThumbnail = (media, index, className) => {
                       const url = getGalleryMediaUrl(media);
                       if (isGalleryVideo(media)) {
@@ -696,8 +688,8 @@ const TourReviews = () => {
                               muted
                               preload="metadata"
                             />
-                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15">
-                              <span className="rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold text-white">VIDEO</span>
+                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-canvas/15">
+                              <span className="rounded-full bg-canvas/60 px-1.5 py-0.5 text-[9px] font-semibold text-inverse">VIDEO</span>
                             </div>
                           </div>
                         );
@@ -713,21 +705,21 @@ const TourReviews = () => {
                     return (
                       <div
                         onClick={() => setGalleryModal({ open: true, images: gallery, reviewerName: review.name || 'Anonymous' })}
-                        className="group/photos relative flex h-12 w-16 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800"
+                        className="group/photos relative flex h-12 w-16 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-surface-muted"
                       >
                         {gallery.length === 1 ? (
                           renderThumbnail(gallery[0], 0, 'h-full w-full object-cover transition group-hover/photos:scale-105')
                         ) : (
-                          <div className="grid h-full w-full grid-cols-2 gap-0.5 p-0.5">
+                          <div className="grid h-full w-full grid-cols-1 min-[340px]:grid-cols-2 gap-1 p-0.5">
                             {gallery.slice(0, 4).map((img, idx) => (
-                              <div key={idx} className="relative overflow-hidden rounded-sm bg-gray-200 dark:bg-gray-700">
+                              <div key={idx} className="relative overflow-hidden rounded-sm bg-surface-muted">
                                 {renderThumbnail(img, idx, 'h-full w-full object-cover')}
                               </div>
                             ))}
                           </div>
                         )}
                         {gallery.length > 4 && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-[10px] font-bold text-white">
+                          <div className="absolute inset-0 flex items-center justify-center bg-canvas/50 text-[10px] font-bold text-inverse">
                             +{gallery.length - 4}
                           </div>
                         )}
@@ -745,10 +737,10 @@ const TourReviews = () => {
                       type="button"
                       onClick={() => handleTogglePublished(review)}
                       className={[
-                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition',
+                        'inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-xs font-semibold transition',
                         review.is_published
-                          ? 'border-cyan-200 bg-cyan-50 text-cyan-700 hover:bg-cyan-100 dark:border-cyan-900/40 dark:bg-cyan-900/20 dark:text-cyan-300'
-                          : 'border-gray-200 bg-gray-100 text-gray-500 hover:bg-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400',
+                          ? 'border border-primary bg-primary-soft text-primary hover:bg-primary-soft'
+                          : 'border border-border bg-surface-muted text-content-subtle hover:bg-border',
                       ].join(' ')}
                     >
                       <Eye className="h-3 w-3" />
@@ -762,7 +754,7 @@ const TourReviews = () => {
                   headerClassName: 'w-32',
                   className: 'whitespace-nowrap',
                   render: (review) => (
-                    <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                    <span className="flex items-center gap-1 text-xs text-content-subtle">
                       <Calendar className="h-3 w-3" />
                       {formatDate(review.created_at)}
                     </span>
@@ -772,18 +764,18 @@ const TourReviews = () => {
               getActions={(review) => [
                 {
                   label: review.is_published ? 'Unpublish' : 'Publish',
-                  icon: <Eye className="h-4 w-4 text-cyan-500" />,
+                  icon: <Eye className="h-4 w-4 text-primary" />,
                   onClick: () => handleTogglePublished(review),
                 },
                 {
                   label: 'Edit Review',
-                  icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                  icon: <Pencil className="h-4 w-4 text-info" />,
                   onClick: () => openEditModal(review),
                 },
                 {
                   label: 'Delete Review',
-                  icon: <Trash2 className="h-4 w-4 text-red-500" />,
-                  className: 'text-red-600 hover:text-red-700 dark:text-red-400',
+                  icon: <Trash2 className="h-4 w-4 text-danger" />,
+                  className: 'text-danger hover:text-danger',
                   onClick: () => handleDelete(review),
                 },
               ]}
@@ -819,32 +811,32 @@ const TourReviews = () => {
             >
               <ModalScrollLock />
               <motion.div
-                className="absolute inset-0 bg-black/80 backdrop-blur-md"
+                className="absolute inset-0 bg-canvas/80 backdrop-blur-md"
                 onClick={() => setGalleryModal({ open: false, images: [], reviewerName: '' })}
               />
               <motion.div
-                className="relative z-10 flex flex-col w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-2xl bg-gray-950 shadow-2xl ring-1 ring-white/10"
+                className="relative z-10 flex flex-col w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-2xl bg-canvas shadow-2xl ring-1 ring-inverse/10"
                 initial={{ opacity: 0, scale: 0.96, y: 16 }}
                 animate={{ opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 360, damping: 28, mass: 0.75 } }}
                 exit={{ opacity: 0, scale: 0.96, y: 12, transition: { duration: 0.16, ease: 'easeIn' } }}
               >
-                <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 shrink-0">
+                <div className="flex items-center justify-between px-5 py-3.5 border-b border-inverse/10 shrink-0">
                   <div className="flex items-center gap-2">
-                    <Images className="h-4 w-4 text-violet-400" />
-                    <span className="text-sm font-semibold text-white">
+                    <Images className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-semibold text-inverse">
                       {galleryModal.reviewerName} &mdash; {galleryModal.images.length} {galleryModal.images.length === 1 ? 'Photo' : 'Photos'}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setGalleryModal({ open: false, images: [], reviewerName: '' })}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/10 text-inverse hover:bg-surface/20 transition"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
                 <div className="overflow-y-auto p-2">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
                     {galleryModal.images.map((img, idx) => {
                       const url = getGalleryMediaUrl(img);
                       const isVideo = isGalleryVideo(img);
@@ -853,21 +845,21 @@ const TourReviews = () => {
                           key={idx}
                           type="button"
                           onClick={() => setViewerModal({ open: true, image: img })}
-                          className="group relative aspect-square overflow-hidden rounded-lg bg-gray-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                          className="group relative aspect-square overflow-hidden rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-primary"
                         >
                           {isVideo ? (
                             <video src={url} className="h-full w-full object-cover" />
                           ) : (
                             <img src={url} alt={img?.alt || `Photo ${idx + 1}`} className="h-full w-full object-cover transition duration-200 group-hover:scale-105" />
                           )}
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/40">
-                            <ZoomIn className="h-6 w-6 text-white opacity-0 transition group-hover:opacity-100 drop-shadow" />
+                          <div className="absolute inset-0 flex items-center justify-center bg-canvas/0 transition group-hover:bg-canvas/40">
+                            <ZoomIn className="h-6 w-6 text-inverse opacity-0 transition group-hover:opacity-100 drop-shadow" />
                           </div>
                           {img?.alt && (
-                            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 px-2 py-1 text-[10px] text-white truncate">{img.alt}</div>
+                            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 px-2 py-1 text-[10px] text-inverse truncate">{img.alt}</div>
                           )}
                           {isVideo && (
-                            <div className="absolute top-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">VIDEO</div>
+                            <div className="absolute top-1.5 left-1.5 rounded bg-canvas/60 px-1.5 py-0.5 text-[10px] font-semibold text-inverse">VIDEO</div>
                           )}
                         </button>
                       );
@@ -912,7 +904,7 @@ const TourReviews = () => {
             <button
               type="button"
               onClick={closeModal}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Cancel
             </button>
@@ -920,7 +912,7 @@ const TourReviews = () => {
               type="submit"
               form="tour-review-form"
               disabled={saving}
-              className="rounded-2xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:opacity-60"
             >
               {saving ? 'Saving...' : editingReview ? 'Save changes' : 'Create review'}
             </button>
@@ -929,22 +921,22 @@ const TourReviews = () => {
       >
         <form id="tour-review-form" onSubmit={handleSubmit} className="space-y-5 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Review type <span className="text-red-500">*</span>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">
+              Review type <span className="text-danger">*</span>
             </label>
             <div className="mb-4 flex flex-wrap gap-3">
               {[
                 ['customer', 'Customer review'],
                 ['named', 'Named / dummy review'],
               ].map(([value, label]) => (
-                <label key={value} className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200">
+                <label key={value} className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm text-content-muted">
                   <input
                     type="radio"
                     name="reviewer_type"
                     value={value}
                     checked={formState.reviewer_type === value}
                     onChange={() => setFormState((current) => ({ ...current, reviewer_type: value }))}
-                    className="h-4 w-4 text-violet-600 focus:ring-violet-500"
+                    className="h-4 w-4 text-primary focus:ring-primary"
                   />
                   {label}
                 </label>
@@ -952,8 +944,8 @@ const TourReviews = () => {
             </div>
             {formState.reviewer_type === 'customer' ? (
               <>
-                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Customer <span className="text-red-500">*</span>
+                <label className="mb-1.5 block text-sm font-medium text-content-muted">
+                  Customer <span className="text-danger">*</span>
                 </label>
                 <SelectField
                   options={customerOptions}
@@ -972,8 +964,8 @@ const TourReviews = () => {
               </>
             ) : (
               <div>
-                <label htmlFor="reviewer-name" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Reviewer name <span className="text-red-500">*</span>
+                <label htmlFor="reviewer-name" className="mb-1.5 block text-sm font-medium text-content-muted">
+                  Reviewer name <span className="text-danger">*</span>
                 </label>
                 <input
                   id="reviewer-name"
@@ -982,12 +974,12 @@ const TourReviews = () => {
                   required
                   maxLength={200}
                   placeholder="Enter reviewer name"
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 />
               </div>
             )}
             {formState.reviewer_type === 'customer' && selectedCustomer && (
-              <div className="mt-3 flex items-start gap-3 rounded-xl border border-violet-100 bg-violet-50/70 p-3 dark:border-violet-900/40 dark:bg-violet-950/20">
+              <div className="mt-3 flex items-start gap-3 rounded-xl border border-primary bg-primary-soft/70 p-3">
                 {selectedCustomer.customer?.profile_pic || selectedCustomer.customer?.profile_picture || selectedCustomer.customer?.avatar_url ? (
                   <img
                     src={selectedCustomer.customer.profile_pic || selectedCustomer.customer.profile_picture || selectedCustomer.customer.avatar_url}
@@ -995,15 +987,15 @@ const TourReviews = () => {
                     className="h-11 w-11 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-200 text-sm font-bold text-violet-800 dark:bg-violet-900 dark:text-violet-200">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-inverse">
                     {(selectedCustomer.customer?.name || selectedCustomer.customer?.full_name || selectedCustomer.label).charAt(0).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-gray-900 dark:text-white">
-                    {selectedCustomer.customer?.name || selectedCustomer.customer?.full_name || selectedCustomer.label.split(' · ')[0]}
+                  <p className="font-semibold text-content">
+                    {selectedCustomer.customer?.name || selectedCustomer.customer?.full_name || selectedCustomer.label.split('·')[0]}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-content-muted">
                     {(selectedCustomer.customer?.mobile || selectedCustomer.customer?.phone) && (
                       <span>{selectedCustomer.customer.mobile || selectedCustomer.customer.phone}</span>
                     )}
@@ -1015,19 +1007,19 @@ const TourReviews = () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Rating <span className="text-red-500">*</span>
+            <label className="mb-2 block text-sm font-medium text-content-muted">
+              Rating <span className="text-danger">*</span>
             </label>
             <StarPicker value={formState.rating} onChange={(v) => setFormState((p) => ({ ...p, rating: v }))} />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Review text</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Review text</label>
             <textarea
               value={formState.review}
               onChange={(e) => setFormState((p) => ({ ...p, review: e.target.value }))}
               rows={4}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
               placeholder="Customer's review of this package..."
             />
           </div>
@@ -1036,14 +1028,14 @@ const TourReviews = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label className="text-sm font-medium text-content-muted">
                   Review gallery photos & videos
                 </label>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-content-subtle">
                   Drag and drop files to upload directly into the review gallery.
                 </p>
               </div>
-              <span className="rounded-lg bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+              <span className="rounded-lg bg-surface-muted px-2 py-1 text-xs font-semibold text-content-muted">
                 {formState.review_gallery.length} {formState.review_gallery.length === 1 ? 'item' : 'items'}
               </span>
             </div>
@@ -1059,21 +1051,21 @@ const TourReviews = () => {
 
             {/* Uploaded Gallery Items Table */}
             {formState.review_gallery.length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-[80px_minmax(0,1fr)_90px_48px] gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <div className="grid grid-cols-[80px_minmax(0,1fr)_90px_48px] gap-2 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-content-subtle">
                   <span>Type</span>
                   <span>Preview & Caption</span>
                   <span>Order</span>
                   <span className="text-right">Action</span>
                 </div>
 
-                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                <div className="divide-y divide-border">
                   {formState.review_gallery.map((item, index) => (
                     <div
                       key={item.id || index}
-                      className="grid grid-cols-[80px_minmax(0,1fr)_90px_48px] items-center gap-2 px-3 py-2.5 bg-white dark:bg-gray-900"
+                      className="grid grid-cols-[80px_minmax(0,1fr)_90px_48px] items-center gap-2 px-3 py-3 bg-surface"
                     >
-                      <span className="inline-flex w-fit items-center rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-medium capitalize text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                      <span className="inline-flex w-fit items-center rounded-md bg-surface-muted px-2 py-0.5 text-[11px] font-medium capitalize text-content-muted">
                         {item.type || 'image'}
                       </span>
 
@@ -1082,7 +1074,7 @@ const TourReviews = () => {
                           src={item.url}
                           alt={item.alt || 'Gallery media'}
                           type={item.type || 'image'}
-                          thumbnailClassName="h-12 w-16 rounded-lg object-cover ring-1 ring-gray-200 dark:ring-gray-700"
+                          thumbnailClassName="h-12 w-16 rounded-lg object-cover ring-1 ring-border"
                           className="block shrink-0"
                         />
                         <div className="min-w-0 flex-1">
@@ -1091,20 +1083,20 @@ const TourReviews = () => {
                             value={item.alt || ''}
                             onChange={(e) => updateGalleryItem(index, 'alt', e.target.value)}
                             placeholder="Caption / Alt text (optional)"
-                            className="w-full rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs text-gray-700 outline-none focus:border-violet-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                            className="w-full rounded-lg border border-border bg-surface-muted px-3 py-1 text-xs text-content-muted outline-none focus:border-primary focus:bg-surface"
                           />
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1">
-                        <span className="text-xs text-gray-400">#</span>
+                        <span className="text-xs text-content-subtle">#</span>
                         <input
                           type="text"
                           inputMode="numeric"
                           min="1"
                           value={item.display_order ?? index + 1}
                           onChange={(e) => updateGalleryItem(index, 'display_order', sanitizeNumericInput(e.target.value))}
-                          className="w-14 rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-xs text-gray-700 outline-none focus:border-violet-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                          className="w-14 rounded-lg border border-border bg-surface-muted px-2 py-1 text-xs text-content-muted outline-none focus:border-primary focus:bg-surface"
                         />
                       </div>
 
@@ -1112,7 +1104,7 @@ const TourReviews = () => {
                         <button
                           type="button"
                           onClick={() => removeGalleryItem(index)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-content-subtle transition hover:bg-danger-soft hover:text-danger"
                           title="Remove media"
                         >
                           <X className="h-4 w-4" />
@@ -1126,7 +1118,7 @@ const TourReviews = () => {
           </div>
 
           {/* Published toggle */}
-          <label className="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800">
+          <label className="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface-muted px-4 py-3">
             <div className="relative">
               <input
                 type="checkbox"
@@ -1135,17 +1127,13 @@ const TourReviews = () => {
                 onChange={(e) => setFormState((p) => ({ ...p, is_published: e.target.checked }))}
               />
               <div
-                className={`h-5 w-9 rounded-full transition-colors ${
-                  formState.is_published ? 'bg-violet-600' : 'bg-gray-300 dark:bg-gray-600'
-                }`}
+                className={`h-5 w-9 rounded-full transition-colors ${ formState.is_published ? 'bg-primary' : 'bg-surface-muted' }`}
               />
               <div
-                className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                  formState.is_published ? 'translate-x-4' : 'translate-x-0'
-                }`}
+                className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-surface shadow transition-transform ${ formState.is_published ? 'translate-x-4' : 'translate-x-0' }`}
               />
             </div>
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span className="text-sm font-medium text-content-muted">
               {formState.is_published ? 'Published — visible to customers' : 'Unpublished — hidden from customers'}
             </span>
           </label>

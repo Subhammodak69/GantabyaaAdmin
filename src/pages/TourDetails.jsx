@@ -22,6 +22,7 @@ import {
 import DragDropUpload from '../component/common/DragDropUpload';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
 import Modal from '../component/common/Modal';
+import NumericInput from '../component/common/NumericInput';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import CustomDatePicker from '../component/common/CustomDatePicker';
 import SelectField from '../component/common/SelectField';
@@ -197,13 +198,17 @@ const sections = [
   { key: 'extras', label: 'Inclusions & Exclusions', icon: ListChecks },
 ];
 
-const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
-const addBtnClass = 'inline-flex items-center gap-1.5 rounded-2xl border border-dashed border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:border-orange-400 hover:text-orange-600 dark:border-gray-600 dark:text-gray-200';
-const removeBtnClass = 'inline-flex items-center gap-1 rounded-xl border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/40 dark:text-red-300';
-const editBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-orange-900/50 dark:hover:bg-orange-900/20 dark:hover:text-orange-300';
+const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-warning focus:ring-2 focus:ring-warning/15';
+const addBtnClass = 'inline-flex items-center gap-1.5 rounded-2xl border border-dashed border-border-strong px-3 py-2 text-sm font-medium text-content-muted hover:border-warning hover:text-warning';
+const removeBtnClass = 'inline-flex items-center gap-1 rounded-xl border border-danger px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger-soft';
+const editBtnClass = 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border transition hover:border-warning hover:bg-warning-soft hover:text-warning text-content-muted';
 
 const EmptyState = ({ text }) => (
-  <p className="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-400 dark:border-gray-700">{text}</p>
+  <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/30 px-5 py-7 text-center">
+    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-soft text-warning"><ImageIcon className="h-5 w-5" /></span>
+    <p className="mt-3 text-sm font-semibold text-content">Nothing added yet</p>
+    <p className="mt-1 max-w-md text-xs leading-5 text-content-subtle">{text}</p>
+  </div>
 );
 
 const TourDetails = () => {
@@ -699,7 +704,7 @@ const TourDetails = () => {
         return (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">Media list</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">Media list</p>
               <button type="button" onClick={() => openMediaModal('banner')} className={addBtnClass}>
                 <Plus className="h-4 w-4" /> Add media
               </button>
@@ -708,25 +713,25 @@ const TourDetails = () => {
             {bannerItems.length === 0 && <EmptyState text="No banner media yet." />}
 
             {bannerItems.length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-[110px_minmax(0,1fr)_88px] gap-3 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <div className="grid grid-cols-[56px_minmax(0,1fr)_72px] gap-2 border-b border-border bg-surface-muted px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-content-subtle sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3 sm:text-[11px] sm:tracking-[0.12em]">
                   <span>Type</span>
                   <span>Media</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {bannerItems.map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[110px_minmax(0,1fr)_88px] items-center gap-3 border-b border-gray-200 px-3 py-3 last:border-b-0 dark:border-gray-700">
-                    <span className="text-sm font-medium capitalize text-gray-700 dark:text-gray-200">{item.type || 'image'}</span>
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div key={item.id || index} className="grid grid-cols-[56px_minmax(0,1fr)_72px] items-center gap-2 border-b border-border px-2 py-3 last:border-b-0 sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3">
+                    <span className="text-xs font-medium capitalize text-content-muted sm:text-sm">{item.type || 'image'}</span>
+                    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <MediaPreviewModal
                         src={item.url}
                         alt={item.alt || 'Banner media'}
                         type={item.type || 'image'}
-                        thumbnailClassName="h-12 w-20 rounded-lg object-cover"
+                        thumbnailClassName="h-10 w-14 rounded-lg object-cover sm:h-12 sm:w-20"
                         className="block shrink-0"
                       />
-                      <span className="truncate text-xs text-gray-500 dark:text-gray-400">{item.url}</span>
+                      <span className="hidden min-w-0 truncate text-[10px] text-content-subtle min-[400px]:inline sm:text-xs">{item.url}</span>
                     </div>
                     <div className="flex justify-end gap-1">
                       <button type="button" onClick={() => openItemEditor('banner', index, item)} className={editBtnClass} title="Edit banner media" aria-label="Edit banner media">
@@ -755,7 +760,7 @@ const TourDetails = () => {
         return (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">Media list</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">Media list</p>
               <button type="button" onClick={() => openMediaModal('gallery')} className={addBtnClass}>
                 <Plus className="h-4 w-4" /> Add media
               </button>
@@ -764,27 +769,27 @@ const TourDetails = () => {
             {galleryItems.length === 0 && <EmptyState text="No gallery media yet." />}
 
             {galleryItems.length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-[110px_minmax(0,1fr)_88px] gap-3 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <div className="grid grid-cols-[56px_minmax(0,1fr)_72px] gap-2 border-b border-border bg-surface-muted px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-content-subtle sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3 sm:text-[11px] sm:tracking-[0.12em]">
                   <span>Type</span>
                   <span>Media</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {galleryItems.map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[110px_minmax(0,1fr)_88px] items-center gap-3 border-b border-gray-200 px-3 py-3 last:border-b-0 dark:border-gray-700">
-                    <span className="text-sm font-medium capitalize text-gray-700 dark:text-gray-200">{item.type || 'image'}</span>
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div key={item.id || index} className="grid grid-cols-[56px_minmax(0,1fr)_72px] items-center gap-2 border-b border-border px-2 py-3 last:border-b-0 sm:grid-cols-[110px_minmax(0,1fr)_88px] sm:gap-3 sm:px-3">
+                    <span className="text-xs font-medium capitalize text-content-muted sm:text-sm">{item.type || 'image'}</span>
+                    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <MediaPreviewModal
                         src={item.url}
                         alt={item.alt || 'Gallery media'}
                         type={item.type || 'image'}
-                        thumbnailClassName="h-12 w-20 rounded-lg object-cover"
+                        thumbnailClassName="h-10 w-14 rounded-lg object-cover sm:h-12 sm:w-20"
                         className="block shrink-0"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-gray-700 dark:text-gray-200">{item.alt || 'Untitled'}</p>
-                        <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">{item.url}</p>
+                        <p className="truncate text-xs font-medium text-content-muted">{item.alt || 'Untitled'}</p>
+                        <p className="hidden truncate text-[11px] text-content-subtle min-[400px]:block">{item.url}</p>
                       </div>
                     </div>
                     <div className="flex justify-end gap-1">
@@ -808,8 +813,8 @@ const TourDetails = () => {
           <div className="space-y-3">
             {(draft.highlights || []).length === 0 && <EmptyState text="No highlights yet." />}
             {(draft.highlights || []).map((item, index) => (
-              <div key={item.id || index} className="flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 dark:border-gray-700">
-                <p className="min-w-0 flex-1 text-sm text-gray-700 dark:text-gray-200">{item.text || 'Untitled highlight'}</p>
+              <div key={item.id || index} className="flex items-center gap-2 rounded-xl border border-border px-3 py-3">
+                <p className="min-w-0 flex-1 text-sm text-content-muted">{item.text || 'Untitled highlight'}</p>
                 <button type="button" onClick={() => openItemEditor('highlights', index, item)} className={editBtnClass} title="Edit highlight" aria-label="Edit highlight">
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -829,7 +834,7 @@ const TourDetails = () => {
         return (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">Itinerary list</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">Itinerary list</p>
               <button type="button" onClick={openItineraryModal} className={addBtnClass}>
                 <Plus className="h-4 w-4" /> Add itinerary day
               </button>
@@ -838,19 +843,19 @@ const TourDetails = () => {
             {itineraryItems.length === 0 && <EmptyState text="No itinerary days yet." />}
 
             {itineraryItems.length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] gap-3 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <div className="grid grid-cols-[56px_minmax(0,1fr)_72px] min-[400px]:grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] gap-2 min-[400px]:gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
                   <span>Day</span>
                   <span>Title</span>
-                  <span>Description</span>
+                  <span className="hidden min-[400px]:block">Description</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {itineraryItems.map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] items-start gap-3 border-b border-gray-200 px-3 py-3 last:border-b-0 dark:border-gray-700">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Day {item.day || index + 1}</span>
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{item.title || 'Untitled'}</span>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">{item.description || 'No description provided.'}</p>
+                  <div key={item.id || index} className="grid grid-cols-[56px_minmax(0,1fr)_72px] min-[400px]:grid-cols-[90px_minmax(0,1.1fr)_minmax(0,1.5fr)_88px] items-start gap-2 min-[400px]:gap-3 border-b border-border px-3 py-3 last:border-b-0">
+                    <span className="text-sm font-medium text-content-muted">Day {item.day || index + 1}</span>
+                    <span className="min-w-0 break-words text-sm font-medium text-content-muted">{item.title || 'Untitled'}</span>
+                    <p className="hidden min-[400px]:block text-sm text-content-muted">{item.description || 'No description provided.'}</p>
                     <div className="flex justify-end gap-1">
                       <button type="button" onClick={() => openItemEditor('itinerary', index, item)} className={editBtnClass} title="Edit itinerary day" aria-label="Edit itinerary day">
                         <Pencil className="h-3.5 w-3.5" />
@@ -871,7 +876,7 @@ const TourDetails = () => {
         return (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">Route segments</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">Route segments</p>
               <button type="button" onClick={() => setRouteModalOpen(true)} className={addBtnClass}>
                 <Plus className="h-4 w-4" /> Add route segment
               </button>
@@ -880,17 +885,17 @@ const TourDetails = () => {
             {(draft.route || []).length === 0 && <EmptyState text="No route segments yet." />}
 
             {(draft.route || []).length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-[minmax(0,1.2fr)_110px_88px] gap-3 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <div className="grid grid-cols-[minmax(0,1.2fr)_110px_88px] gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
                   <span>City</span>
                   <span>Nights</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {(draft.route || []).map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[minmax(0,1.2fr)_110px_88px] items-center gap-3 border-b border-gray-200 px-3 py-3 last:border-b-0 dark:border-gray-700">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{item.city || 'Untitled city'}</span>
-                    <span className="text-sm text-gray-600 dark:text-gray-300">{item.nights || 0} nights</span>
+                  <div key={item.id || index} className="grid grid-cols-[minmax(0,1.2fr)_110px_88px] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0">
+                    <span className="text-sm font-medium text-content-muted">{item.city || 'Untitled city'}</span>
+                    <span className="text-sm text-content-muted">{item.nights || 0} nights</span>
                     <div className="flex justify-end gap-1">
                       <button type="button" onClick={() => openItemEditor('route', index, item)} className={editBtnClass} title="Edit route segment" aria-label="Edit route segment">
                         <Pencil className="h-3.5 w-3.5" />
@@ -911,32 +916,32 @@ const TourDetails = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">Departure & Return Schedule</p>
-                <p className="text-xs text-gray-400 mt-0.5">Manage batch departure dates, return dates, and seat availability.</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">Departure & Return Schedule</p>
+                <p className="text-xs text-content-subtle mt-0.5">Manage batch departure dates, return dates, and seat availability.</p>
               </div>
-              <button type="button" onClick={() => openExtrasModal('departure_date')} className={addBtnClass}>
-                <Plus className="h-4 w-4" /> Add departure date
+              <button type="button" onClick={() => openExtrasModal('departure_date')} className={`${addBtnClass} whitespace-nowrap`} aria-label="Add departure date">
+                <Plus className="h-4 w-4" /> <span className="sm:hidden">Add</span><span className="hidden sm:inline">Add departure date</span>
               </button>
             </div>
 
             {(draft.departure_dates || []).length === 0 && <EmptyState text="No departure dates added yet." />}
 
             {(draft.departure_dates || []).length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] gap-3 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <div className="grid grid-cols-[minmax(0,1fr)_64px_72px] min-[400px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] gap-2 min-[400px]:gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
                   <span>Departure Date</span>
-                  <span>Return Date</span>
-                  <span>Total Seats</span>
+                  <span className="hidden min-[400px]:block">Return Date</span>
+                  <span className="hidden min-[400px]:block">Total Seats</span>
                   <span>Available</span>
                   <span className="text-right">Action</span>
                 </div>
 
                 {(draft.departure_dates || []).map((item, index) => (
-                  <div key={item.id || index} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] items-center gap-3 border-b border-gray-200 px-3 py-3 last:border-b-0 dark:border-gray-700 text-sm">
-                    <span className="font-medium text-gray-800 dark:text-gray-200">{item.departure_date || item.date || 'N/A'}</span>
-                    <span className="text-gray-600 dark:text-gray-400">{item.return_date || '—'}</span>
-                    <span className="text-gray-700 dark:text-gray-300">{item.total_seats ?? 0}</span>
-                    <span className="inline-flex w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                  <div key={item.id || index} className="grid grid-cols-[minmax(0,1fr)_64px_72px] min-[400px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_100px_110px_88px] items-center gap-2 min-[400px]:gap-3 border-b border-border px-3 py-3 last:border-b-0 text-sm">
+                    <span className="whitespace-nowrap text-xs font-medium text-content min-[400px]:text-sm">{item.departure_date || item.date || 'N/A'}</span>
+                    <span className="hidden min-[400px]:block text-content-muted">{item.return_date || '—'}</span>
+                    <span className="hidden min-[400px]:block text-content-muted">{item.total_seats ?? 0}</span>
+                    <span className="inline-flex w-fit rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                       {item.available_seats ?? 0}
                     </span>
                     <div className="flex justify-end gap-1">
@@ -958,18 +963,18 @@ const TourDetails = () => {
         return (
           <div className="space-y-6">
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/60">
+              <div className="flex items-center justify-between rounded-xl border border-border bg-surface-muted px-3 py-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setExtrasCollapsed((current) => ({ ...current, inclusion: !current.inclusion }))}
-                    className="inline-flex items-center justify-center rounded-lg p-1 text-gray-500 transition hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100"
+                    className="inline-flex items-center justify-center rounded-lg p-1 transition hover:text-content-muted text-content-muted"
                     aria-label={extrasCollapsed.inclusion ? 'Expand inclusions' : 'Collapse inclusions'}
                   >
                     {extrasCollapsed.inclusion ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </button>
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
-                    Inclusions <span className="ml-1 text-gray-400">({(draft.inclusions || []).length})</span>
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
+                    Inclusions <span className="ml-1 text-content-subtle">({(draft.inclusions || []).length})</span>
                   </p>
                 </div>
 
@@ -985,15 +990,15 @@ const TourDetails = () => {
                   {(draft.inclusions || []).length === 0 && <EmptyState text="No inclusions yet." />}
 
                   {(draft.inclusions || []).length > 0 && (
-                    <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                      <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-3 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                    <div className="overflow-hidden rounded-xl border border-border">
+                      <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
                         <span>Item</span>
                         <span className="text-right">Action</span>
                       </div>
 
                       {(draft.inclusions || []).map((item, index) => (
-                        <div key={`${item}-${index}`} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 border-b border-gray-200 px-3 py-3 last:border-b-0 dark:border-gray-700">
-                          <span className="text-sm text-gray-700 dark:text-gray-200">{item}</span>
+                        <div key={`${item}-${index}`} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0">
+                          <span className="text-sm text-content-muted">{item}</span>
                           <div className="flex justify-end gap-1">
                             <button type="button" onClick={() => openItemEditor('inclusions', index, item)} className={editBtnClass} title="Edit inclusion" aria-label="Edit inclusion">
                               <Pencil className="h-3.5 w-3.5" />
@@ -1011,18 +1016,18 @@ const TourDetails = () => {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/60">
+              <div className="flex items-center justify-between rounded-xl border border-border bg-surface-muted px-3 py-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setExtrasCollapsed((current) => ({ ...current, exclusion: !current.exclusion }))}
-                    className="inline-flex items-center justify-center rounded-lg p-1 text-gray-500 transition hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100"
+                    className="inline-flex items-center justify-center rounded-lg p-1 transition hover:text-content-muted text-content-muted"
                     aria-label={extrasCollapsed.exclusion ? 'Expand exclusions' : 'Collapse exclusions'}
                   >
                     {extrasCollapsed.exclusion ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </button>
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
-                    Exclusions <span className="ml-1 text-gray-400">({(draft.exclusions || []).length})</span>
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-content-subtle">
+                    Exclusions <span className="ml-1 text-content-subtle">({(draft.exclusions || []).length})</span>
                   </p>
                 </div>
 
@@ -1038,15 +1043,15 @@ const TourDetails = () => {
                   {(draft.exclusions || []).length === 0 && <EmptyState text="No exclusions yet." />}
 
                   {(draft.exclusions || []).length > 0 && (
-                    <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                      <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-3 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                    <div className="overflow-hidden rounded-xl border border-border">
+                      <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-3 border-b border-border bg-surface-muted px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-content-subtle">
                         <span>Item</span>
                         <span className="text-right">Action</span>
                       </div>
 
                       {(draft.exclusions || []).map((item, index) => (
-                        <div key={`${item}-${index}`} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 border-b border-gray-200 px-3 py-3 last:border-b-0 dark:border-gray-700">
-                          <span className="text-sm text-gray-700 dark:text-gray-200">{item}</span>
+                        <div key={`${item}-${index}`} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 border-b border-border px-3 py-3 last:border-b-0">
+                          <span className="text-sm text-content-muted">{item}</span>
                           <div className="flex justify-end gap-1">
                             <button type="button" onClick={() => openItemEditor('exclusions', index, item)} className={editBtnClass} title="Edit exclusion" aria-label="Edit exclusion">
                               <Pencil className="h-3.5 w-3.5" />
@@ -1072,14 +1077,27 @@ const TourDetails = () => {
 
   if (!variantId) {
     return (
-      <div className="rounded-2xl border border-dashed border-gray-300 p-12 text-center text-sm text-gray-500 dark:border-gray-700">
+      <div className="rounded-2xl border border-dashed border-border-strong p-12 text-center text-sm text-content-subtle">
         No tour variant selected. Go back to the package variants page and click a row to open its details.
       </div>
     );
   }
 
   const headerTitle = variantInfo?.name || packageInfo?.title || 'Tour details';
-  const headerSubtitle = [packageInfo?.tour_code, packageInfo?.destination, variantInfo?.season_name].filter(Boolean).join(' • ') || variantId;
+  const headerSubtitle = [packageInfo?.tour_code, packageInfo?.destination, variantInfo?.season_name].filter(Boolean).join(' · ') || variantId;
+  const activeSectionConfig = sections.find((section) => section.key === activeSection) || sections[0];
+  const ActiveSectionIcon = activeSectionConfig.icon;
+  const handleSectionKeyDown = (event, index) => {
+    let nextIndex;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % sections.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + sections.length) % sections.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = sections.length - 1;
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    setActiveSection(sections[nextIndex].key);
+    document.getElementById(`tour-section-tab-${sections[nextIndex].key}`)?.focus();
+  };
 
   return (
     <div className="space-y-3 pb-6">
@@ -1137,7 +1155,7 @@ const TourDetails = () => {
           {editingItem?.section === 'itinerary' && (
             <>
               <div className="grid gap-4 md:grid-cols-2">
-                <input type="number" min="1" value={editItemForm.day || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, day: event.target.value }))} placeholder="Day" className={inputClass} />
+                <NumericInput min="1" value={editItemForm.day || ''} onValueChange={(value) => setEditItemForm((current) => ({ ...current, day: value }))} placeholder="Day" className={inputClass} />
                 <input value={editItemForm.title || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, title: event.target.value }))} placeholder="Title" className={inputClass} />
               </div>
               <textarea value={editItemForm.description || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, description: event.target.value }))} rows={4} placeholder="Description" className={inputClass} />
@@ -1146,15 +1164,15 @@ const TourDetails = () => {
           {editingItem?.section === 'route' && (
             <div className="grid gap-4 md:grid-cols-2">
               <input value={editItemForm.city || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, city: event.target.value }))} placeholder="City name" className={inputClass} />
-              <input type="number" min="1" value={editItemForm.nights ?? 1} onChange={(event) => setEditItemForm((current) => ({ ...current, nights: event.target.value }))} placeholder="Nights" className={inputClass} />
+              <NumericInput min="1" value={editItemForm.nights ?? 1} onValueChange={(value) => setEditItemForm((current) => ({ ...current, nights: value }))} placeholder="Nights" className={inputClass} />
             </div>
           )}
           {editingItem?.section === 'departure_dates' && (
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="space-y-1 text-xs font-medium text-gray-600 dark:text-gray-300">Departure date<input type="date" value={editItemForm.departure_date || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, departure_date: event.target.value }))} className={inputClass} /></label>
-              <label className="space-y-1 text-xs font-medium text-gray-600 dark:text-gray-300">Return date<input type="date" value={editItemForm.return_date || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, return_date: event.target.value }))} className={inputClass} /></label>
-              <label className="space-y-1 text-xs font-medium text-gray-600 dark:text-gray-300">Total seats<input type="number" min="0" value={editItemForm.total_seats ?? 0} onChange={(event) => setEditItemForm((current) => ({ ...current, total_seats: event.target.value }))} className={inputClass} /></label>
-              <label className="space-y-1 text-xs font-medium text-gray-600 dark:text-gray-300">Available seats<input type="number" min="0" value={editItemForm.available_seats ?? 0} onChange={(event) => setEditItemForm((current) => ({ ...current, available_seats: event.target.value }))} className={inputClass} /></label>
+              <label className="space-y-1 text-xs font-medium text-content-muted">Departure date<CustomDatePicker value={editItemForm.departure_date || ''} onChange={(value) => setEditItemForm((current) => ({ ...current, departure_date: value }))} includeTime={false} placeholder="Choose departure date" /></label>
+              <label className="space-y-1 text-xs font-medium text-content-muted">Return date<CustomDatePicker value={editItemForm.return_date || ''} onChange={(value) => setEditItemForm((current) => ({ ...current, return_date: value }))} includeTime={false} placeholder="Choose return date" /></label>
+              <label className="space-y-1 text-xs font-medium text-content-muted">Total seats<NumericInput min="0" value={editItemForm.total_seats ?? 0} onValueChange={(value) => setEditItemForm((current) => ({ ...current, total_seats: value }))} className={inputClass} /></label>
+              <label className="space-y-1 text-xs font-medium text-content-muted">Available seats<NumericInput min="0" value={editItemForm.available_seats ?? 0} onValueChange={(value) => setEditItemForm((current) => ({ ...current, available_seats: value }))} className={inputClass} /></label>
             </div>
           )}
           {(editingItem?.section === 'inclusions' || editingItem?.section === 'exclusions') && (
@@ -1173,7 +1191,7 @@ const TourDetails = () => {
         onConfirm={submitHighlightModal}
       >
         <div className="space-y-2 p-4">
-          <label htmlFor="new-highlight-text" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="new-highlight-text" className="block text-sm font-medium text-content-muted">
             Highlight text
           </label>
           <textarea
@@ -1312,7 +1330,7 @@ const TourDetails = () => {
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Departure date *</label>
+                  <label className="mb-1 block text-xs font-medium text-content-muted">Departure date *</label>
                   <CustomDatePicker
                     value={extrasForm.departure_date}
                     includeTime={false}
@@ -1320,7 +1338,7 @@ const TourDetails = () => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Return date (optional)</label>
+                  <label className="mb-1 block text-xs font-medium text-content-muted">Return date (optional)</label>
                   <CustomDatePicker
                     value={extrasForm.return_date}
                     includeTime={false}
@@ -1331,7 +1349,7 @@ const TourDetails = () => {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Total seats *</label>
+                  <label className="mb-1 block text-xs font-medium text-content-muted">Total seats *</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -1343,7 +1361,7 @@ const TourDetails = () => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Available seats *</label>
+                  <label className="mb-1 block text-xs font-medium text-content-muted">Available seats *</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -1367,70 +1385,68 @@ const TourDetails = () => {
         </div>
       </Modal>
 
-      <div className="px-2 text-slate-900 dark:text-slate-100">
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1.5">
+      <header className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(packageId ? `/tour-packages/${encodeURIComponent(packageId)}/variants` : '/tour-packages', { state: packageInfo ? { package: packageInfo } : undefined })}
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
+              className="shrink-0 rounded-xl border border-border p-2 text-content-muted transition hover:bg-surface-muted"
+              aria-label="Back to tour packages"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to tour packages</span>
+              <ArrowLeft className="h-5 w-5" />
             </button>
-
-            <div>
-              <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300 md:text-3xl">{headerTitle}</h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{headerSubtitle}</p>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warning-soft text-warning"><ImageIcon className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-warning">{packageInfo?.tour_code || 'Tour variant'}</p><span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${notFound ? 'bg-surface-muted text-content-muted' : 'bg-success-soft text-success'}`}>{notFound ? 'Not created yet' : 'Details saved'}</span></div>
+              <h1 className="mt-1 truncate text-xl font-bold tracking-tight text-content sm:text-2xl">{headerTitle}</h1>
+              <p className="mt-1 truncate text-xs text-content-subtle">{headerSubtitle}</p>
             </div>
           </div>
-
-          <span
-            className={[
-              'inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-xs font-semibold',
-              notFound ? 'border-slate-300 bg-slate-200 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' : 'border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-            ].join(' ')}
-          >
-            {notFound ? 'Not created yet' : 'Details saved'}
-          </span>
+          <div className="flex items-center gap-2 pl-11 lg:pl-0">
+            <span className="rounded-xl bg-surface-muted px-3 py-2 text-xs font-semibold text-content-muted">{notFound ? "Create this variant's details" : hasChanges ? 'Unsaved changes' : 'All changes saved'}</span>
+          </div>
         </div>
-      </div>
+        <div className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-3">
+          {[
+            { label: 'Tour package', value: packageInfo?.title || headerTitle },
+            { label: 'Destination', value: packageInfo?.destination || 'Not specified' },
+            { label: 'Season', value: variantInfo?.season_name || 'Not specified' },
+          ].map(({ label, value }) => <div key={label} className="min-w-0 bg-surface-muted/40 px-4 py-3"><p className="text-[9px] font-semibold uppercase tracking-wide text-content-subtle">{label}</p><p className="mt-1 truncate text-xs font-semibold text-content">{value}</p></div>)}
+        </div>
+      </header>
 
-      <div className="space-y-3 mx-4">
-        <div className="mt-5">
-          <div
-            role="tablist"
-            className="overflow-x-scroll flex items-center"
-          >
-            {sections.map(({ key, label, icon: Icon }) => (
+      <div className="space-y-4">
+        <nav aria-label="Tour detail sections">
+          <div role="tablist" aria-label="Tour details sections" className="overflow-x-auto border-b border-border">
+            <div className="flex min-w-max items-center gap-1">
+            {sections.map(({ key, label }, index) => (
               <button
                 key={key}
+                id={`tour-section-tab-${key}`}
                 type="button"
                 role="tab"
                 aria-selected={activeSection === key}
+                aria-controls="tour-section-panel"
+                tabIndex={activeSection === key ? 0 : -1}
                 onClick={() => setActiveSection(key)}
+                onKeyDown={(event) => handleSectionKeyDown(event, index)}
                 aria-label={label}
                 title={label}
-                className={[
-                  'flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-sm font-medium transition sm:px-3',
-                  activeSection === key
-                    ? 'border-orange-500 bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-500'
-                    : 'border-transparent text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800',
-                ].join(' ')}
+                className={`relative flex min-h-11 items-center whitespace-nowrap px-4 text-xs font-medium transition ${activeSection === key ? 'text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary' : 'text-content-subtle hover:text-content-muted'}`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline">{label}</span>
+                {label}
               </button>
             ))}
+            </div>
           </div>
-        </div>
+        </nav>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+        <div id="tour-section-panel" role="tabpanel" aria-labelledby={`tour-section-tab-${activeSection}`} tabIndex={0} className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                {sections.find((section) => section.key === activeSection)?.label} settings
-              </h2>
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-warning-soft text-warning"><ActiveSectionIcon className="h-4 w-4" /></span>
+              <div><h2 className="text-base font-bold text-content">{activeSectionConfig.label}</h2><p className="mt-0.5 text-xs text-content-subtle">Manage this part of the tour variant</p></div>
             </div>
             <div className="flex items-center gap-2">
               {!notFound && (
@@ -1440,7 +1456,7 @@ const TourDetails = () => {
                   disabled={!hasChanges || saving}
                   aria-label="Reset changes"
                   title="Reset changes"
-                  className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 dark:disabled:hover:bg-gray-800 sm:px-3"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-2 text-sm font-medium text-content-muted transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-muted dark:disabled:hover:bg-surface sm:px-3"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span className="hidden sm:inline">Reset</span>
@@ -1453,7 +1469,7 @@ const TourDetails = () => {
                   disabled={deleting || saving}
                   aria-label="Delete details"
                   title="Delete details"
-                  className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300"
+                  className="inline-flex items-center gap-2 rounded-xl border border-danger bg-danger-soft px-3 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 className="h-4 w-4" /> <span className="hidden sm:inline">{deleting ? 'Deleting...' : 'Delete'}</span>
                 </button>
@@ -1464,7 +1480,7 @@ const TourDetails = () => {
                 disabled={saving || !hasChanges}
                 aria-label={notFound ? 'Create details' : 'Save changes'}
                 title={notFound ? 'Create details' : 'Save changes'}
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-orange-600"
+                className="inline-flex items-center gap-2 rounded-xl bg-warning px-4 py-3 text-sm font-semibold text-inverse transition hover:bg-warning-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-warning"
               >
                 <Save className="h-4 w-4" /> <span className="hidden sm:inline">{saving ? 'Saving...' : notFound ? 'Create details' : 'Save changes'}</span>
               </button>
@@ -1472,11 +1488,11 @@ const TourDetails = () => {
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-sm text-gray-500">Loading details...</div>
+            <div className="space-y-4" aria-label="Loading tour details"><div className="h-12 animate-pulse rounded-xl bg-surface-muted" /><div className="grid gap-3 sm:grid-cols-2"><div className="h-24 animate-pulse rounded-xl bg-surface-muted" /><div className="h-24 animate-pulse rounded-xl bg-surface-muted" /></div></div>
           ) : (
             <>
               {notFound && (
-                <div className="mb-5 rounded-xl border border-dashed border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-700 dark:border-orange-900/40 dark:bg-orange-900/10 dark:text-orange-300">
+                <div className="mb-5 rounded-xl border border-dashed border-warning bg-warning-soft px-4 py-3 text-sm text-warning">
                   No details exist for this package yet. Fill in the sections below and click "Create details" to publish them.
                 </div>
               )}

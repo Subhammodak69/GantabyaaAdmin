@@ -32,7 +32,8 @@ function collectRows(children) {
   return rows;
 }
 
-function NativeTableCards({ children }) {
+function NativeTableCards({ children, mobileDetailsLimit }) {
+  const [expandedRows, setExpandedRows] = useState({});
   const table = React.Children.toArray(children).find((child) => React.isValidElement(child) && child.type === 'table');
   if (!table) return children;
 
@@ -48,7 +49,7 @@ function NativeTableCards({ children }) {
 
   return (
     <>
-      <div className="space-y-3 p-0 md:p-2 md:hidden">
+      <div className="divide-y divide-border p-0 md:p-2 md:hidden">
         {rows.map((row, rowIndex) => {
           const cells = React.Children.toArray(row.props.children).filter((cell) => React.isValidElement(cell) && cell.type === 'td');
           if (!cells.length) return null;
@@ -56,31 +57,67 @@ function NativeTableCards({ children }) {
           const primaryCell = cells[0];
           const actionCell = actionColumnIndex >= 0 ? cells[actionColumnIndex] : null;
           const detailCells = cells.filter((_, index) => index !== 0 && index !== actionColumnIndex);
+          const expansionKey = String(row.key || rowIndex);
+          const canExpand = Number.isInteger(mobileDetailsLimit)
+            && mobileDetailsLimit >= 0
+            && detailCells.length > mobileDetailsLimit;
+          const expanded = Boolean(expandedRows[expansionKey]);
+          const hiddenCount = Math.max(0, detailCells.length - mobileDetailsLimit);
+          const visibleDetails = canExpand && !expanded
+            ? detailCells.slice(0, mobileDetailsLimit)
+            : detailCells;
+          const detailsId = `mobile-details-${rowIndex}-${expansionKey.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
           return (
             <article
               key={row.key || rowIndex}
               onClick={row.props.onClick}
+              onKeyDown={row.props.onClick ? (event) => {
+                if (event.target !== event.currentTarget) return;
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  row.props.onClick(event);
+                }
+              } : undefined}
               onContextMenu={row.props.onContextMenu}
-              className="rounded-xl border border-gray-200 bg-white p-3 text-gray-800 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              role={row.props.onClick ? 'button' : undefined}
+              tabIndex={row.props.onClick ? 0 : undefined}
+              className="bg-surface-muted/40 p-3 text-content"
             >
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">{primaryCell.props.children}</div>
                 {actionCell && <div className="shrink-0">{actionCell.props.children}</div>}
               </div>
-              {detailCells.length > 0 && (
-                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-gray-100 pt-3 dark:border-gray-800">
-                  {detailCells.map((cell) => {
+              {(visibleDetails.length > 0 || canExpand) && (
+                <dl id={canExpand ? detailsId : undefined} className="mt-3 grid grid-cols-1 gap-x-3 gap-y-2 border-t border-border pt-3 min-[340px]:grid-cols-2">
+                  {visibleDetails.map((cell) => {
                     const index = cells.indexOf(cell);
                     const label = headerCells[index] ? getTextContent(headerCells[index].props.children) : `Detail ${index}`;
                     return (
                       <div key={cell.key || index} className="min-w-0">
-                        <dt className="mb-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:text-gray-400">{label}</dt>
+                        <dt className="mb-0.5 text-[10px] font-semibold uppercase text-content-subtle">{label}</dt>
                         <dd className="break-words text-xs">{cell.props.children}</dd>
                       </div>
                     );
                   })}
                 </dl>
+              )}
+              {canExpand && (
+                <div className="mt-3 flex justify-end">
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={detailsId}
+                    aria-label={expanded ? 'Show fewer details' : `Show ${hiddenCount} more ${hiddenCount === 1 ? 'detail' : 'details'}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setExpandedRows((current) => ({ ...current, [expansionKey]: !current[expansionKey] }));
+                    }}
+                    className="rounded-full border border-primary/20 bg-primary-soft px-2.5 py-1 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/15"
+                  >
+                    {expanded ? 'Show less' : `+${hiddenCount} more`}
+                  </button>
+                </div>
               )}
             </article>
           );
@@ -115,6 +152,7 @@ export default function ManagementTable({
   showActionsColumn = true,
   actionsHeader = <FaCog className="ml-auto h-4 w-4" />,
   actionsClassName = '',
+  mobileDetailsLimit,
 }) {
   const containerRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(1024);
@@ -154,14 +192,14 @@ export default function ManagementTable({
     ? 'px-2 py-2 sm:px-3 sm:py-3'
     : 'px-2 py-2 sm:px-3 sm:py-3 lg:px-6 lg:py-4';
   const cardAccentMap = {
-    slate: 'border-gray-200/50 dark:border-gray-700/50 shadow-gray-200/50 dark:shadow-none',
-    blue: 'border-blue-200/50 dark:border-blue-900/50 shadow-blue-100/50 dark:shadow-none',
-    green: 'border-green-200/50 dark:border-green-900/50 shadow-green-100/50 dark:shadow-none',
-    emerald: 'border-emerald-200/50 dark:border-emerald-900/50 shadow-emerald-100/50 dark:shadow-none',
-    indigo: 'border-indigo-200/50 dark:border-indigo-900/50 shadow-indigo-100/50 dark:shadow-none',
-    violet: 'border-violet-200/50 dark:border-violet-900/50 shadow-violet-100/50 dark:shadow-none',
-    amber: 'border-amber-200/50 dark:border-amber-900/50 shadow-amber-100/50 dark:shadow-none',
-    rose: 'border-rose-200/50 dark:border-rose-900/50 shadow-rose-100/50 dark:shadow-none',
+    slate: 'border border-border/50 shadow-border/50 dark:shadow-none',
+    blue: 'border border-info shadow-info dark:shadow-none',
+    green: 'border border-success shadow-success dark:shadow-none',
+    emerald: 'border border-success shadow-success dark:shadow-none',
+    indigo: 'border border-primary shadow-primary dark:shadow-none',
+    violet: 'border border-primary shadow-primary dark:shadow-none',
+    amber: 'border border-warning shadow-warning dark:shadow-none',
+    rose: 'border border-danger shadow-danger dark:shadow-none',
   };
   const cardClass = cardAccentMap[accent] || cardAccentMap.slate;
 
@@ -174,7 +212,7 @@ export default function ManagementTable({
   };
 
   if (children) {
-    return <NativeTableCards>{children}</NativeTableCards>;
+    return <NativeTableCards mobileDetailsLimit={mobileDetailsLimit}>{children}</NativeTableCards>;
   }
 
   if (!rows.length) {
@@ -186,7 +224,7 @@ export default function ManagementTable({
       ref={containerRef}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      className={joinClasses('overflow-hidden rounded-2xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-lg border w-full', cardClass, containerClassName, className)}
+      className={joinClasses('overflow-hidden rounded-2xl bg-surface/90 backdrop-blur-sm shadow-lg border w-full', cardClass, containerClassName, className)}
     >
       <div className={joinClasses('w-full', tableClassName)}>
         <div className="space-y-3 p-3 md:hidden">
@@ -205,10 +243,19 @@ export default function ManagementTable({
               <div
                 key={`mobile-${key}`}
                 onClick={onRowClick ? () => onRowClick(row, index) : undefined}
+                onKeyDown={onRowClick ? (event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onRowClick(row, index);
+                  }
+                } : undefined}
+                role={onRowClick ? 'button' : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
                 onContextMenu={(actions || getActions) ? (event) => handleContextMenu(event, row, index) : undefined}
                 className={joinClasses(
-                  'rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900',
-                  onRowClick && 'cursor-pointer hover:bg-indigo-50/50 dark:hover:bg-gray-800'
+                  'border rounded-xl border-border bg-surface p-3',
+                  onRowClick && 'cursor-pointer hover:bg-primary-soft/50'
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -225,7 +272,7 @@ export default function ManagementTable({
                   )}
                 </div>
                 {mobileColumns.length > 0 && (
-                  <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+                  <div className="mt-3 grid grid-cols-1 gap-x-3 gap-y-2 border-t border-border pt-3 min-[340px]:grid-cols-2">
                     {mobileColumns.map((column) => {
                       const content = typeof column.render === 'function'
                         ? column.render(row, index)
@@ -233,8 +280,8 @@ export default function ManagementTable({
 
                       return (
                         <div key={column.key} className={joinClasses('min-w-0 text-xs', column.mobileClassName)}>
-                          <div className="mb-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:text-gray-400">{column.label}</div>
-                          <div className="break-words text-gray-700 dark:text-gray-200">{content}</div>
+                          <div className="mb-0.5 text-[10px] font-semibold uppercase text-content-subtle">{column.label}</div>
+                          <div className="break-words text-content-muted">{content}</div>
                         </div>
                       );
                     })}
@@ -245,10 +292,10 @@ export default function ManagementTable({
           })}
         </div>
 
-        <div className="hidden md:block">
-          <table className="w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300">
+        <div className="hidden md:block max-h-[calc(100dvh-12rem)] overflow-y-auto overflow-x-auto">
+          <table className="w-full table-fixed text-left text-sm text-content-muted">
           {showHeader && (
-            <thead className={joinClasses('hidden sm:table-header-group bg-gradient-to-r from-gray-100/90 to-gray-200/70 dark:from-gray-700/50 dark:to-gray-800/50 text-xs uppercase text-gray-600 dark:text-gray-400', headerClassName)}>
+            <thead className={joinClasses('hidden sm:table-header-group sticky top-0 z-10 bg-gradient-to-r from-surface-muted to-border text-xs uppercase text-content-muted', headerClassName)}>
               <tr>
                 {visibleColumns.map((column) => (
                   <th
@@ -269,7 +316,7 @@ export default function ManagementTable({
             </thead>
           )}
 
-          <tbody className={joinClasses('divide-y divide-gray-200/70 dark:divide-gray-700/50', bodyClassName)}>
+          <tbody className={joinClasses('divide-y divide-border/70', bodyClassName)}>
             {rows.map((row, index) => {
               const key = resolveRowKey(row, rowKey, index);
               const rowActions = typeof getActions === 'function' ? getActions(row, index) : actions;
@@ -283,10 +330,19 @@ export default function ManagementTable({
                 <tr
                   key={key}
                   onClick={onRowClick ? () => onRowClick(row, index) : undefined}
+                  onKeyDown={onRowClick ? (event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onRowClick(row, index);
+                    }
+                  } : undefined}
+                  role={onRowClick ? 'button' : undefined}
+                  tabIndex={onRowClick ? 0 : undefined}
                   onContextMenu={(actions || getActions) ? (e) => handleContextMenu(e, row, index) : undefined}
                   className={joinClasses(
-                    'align-middle text-left transition-all duration-200',
-                    onRowClick && 'cursor-pointer hover:bg-indigo-50/50 dark:hover:bg-gray-700/50',
+                    'align-middle text-left transition-colors duration-150 ease-out',
+                    onRowClick && 'cursor-pointer hover:bg-primary-soft/50',
                     resolvedRowClassName
                   )}
                 >

@@ -10,11 +10,12 @@ import CustomDatePicker from '../component/common/CustomDatePicker';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import SelectField from '../component/common/SelectField';
+import PhoneInput from '../component/common/PhoneInput';
 import { useEnums } from '../context/EnumsContext';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { sanitizeNumericInput } from '../utils/inputValidation';
 
-const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
+const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15';
 const emptyTraveller = { full_name: '', gender: '', date_of_birth: '', mobile: '', email: '', relationship_to_customer: '', is_primary: false };
 const emptyHotel = { hotel_id: '', hotel_name: '', check_in: '', check_out: '', nights: 1, room_count: 1, room_type: '', cost_per_room: '0' };
 const emptyVehicle = { vehicle_id: '', vehicle_name: '', vehicle_type: 'ANY', start_date: '', end_date: '', rental_minutes: 1, quantity: 1, cost_per_vehicle: '0' };
@@ -37,15 +38,15 @@ const paymentMethods = ['WALLET', 'RAZORPAY', 'UPI', 'CASH', 'BANK_TRANSFER', 'N
 
 const fallbackEnumOptions = (values) => values.map((value) => ({ value, label: value.toLowerCase().replaceAll('_', ' ') }));
 const statusClasses = {
-  TENTATIVE: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
-  CONFIRMED: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-  PARTIALLY_PAID: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
-  FULLY_PAID: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
-  TRAVELLED: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300',
-  COMPLETED: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300',
-  ON_HOLD: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
-  CANCELLED: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
-  REFUNDED: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  TENTATIVE: 'bg-warning-soft text-warning',
+  CONFIRMED: 'bg-success-soft text-success',
+  PARTIALLY_PAID: 'bg-info-soft text-info',
+  FULLY_PAID: 'bg-success-soft text-success',
+  TRAVELLED: 'bg-primary-soft text-primary',
+  COMPLETED: 'bg-primary-soft text-primary',
+  ON_HOLD: 'bg-primary-soft text-primary',
+  CANCELLED: 'bg-danger-soft text-danger',
+  REFUNDED: 'bg-surface-muted text-content-muted',
 };
 const steps = [
   { id: 1, label: 'References', description: 'Choose a customer, enquiry, quotation, and trip inventory.' },
@@ -468,11 +469,11 @@ const BookingManagementWizard = () => {
           ? ['first_name', 'last_name', 'name', 'full_name', 'email', 'phone', 'mobile', 'role', 'status']
           : ['name', 'full_name', 'customer_name', 'email', 'mobile', 'phone', 'status', 'departure_date', 'date'];
     return (
-      <div className="border-b border-slate-100 pb-5 last:border-b-0 dark:border-gray-700">
-        <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+      <div className="border-b border-border pb-5 last:border-b-0">
+        <label className="mb-1.5 block text-sm font-medium text-content-muted">
           {label}
           {isQuotationField && form.enquiry_id && (
-            <span className="ml-2 text-xs font-normal text-cyan-600 dark:text-cyan-400">
+            <span className="ml-2 text-xs font-normal text-primary">
               (Filtered by chosen enquiry)
             </span>
           )}
@@ -496,7 +497,7 @@ const BookingManagementWizard = () => {
             return referencesLoading[fieldName] ? 'Loading records...' : 'No records available';
           }}
         />
-        <p className="mt-1.5 text-xs text-gray-500">
+        <p className="mt-1.5 text-xs text-content-subtle">
           {isQuotationField && !form.enquiry_id
             ? 'Select an enquiry above to view and link its quotations.'
             : isQuotationField && form.enquiry_id
@@ -504,7 +505,7 @@ const BookingManagementWizard = () => {
             : (selected ? `Selected: ${selected.label}` : 'Click to load and search by name, code, or email')}
         </p>
         {selected?.raw && (
-          <div className="mt-3 rounded-xl border border-cyan-100 bg-cyan-50/60 p-4 text-xs text-cyan-900 dark:border-cyan-900/50 dark:bg-cyan-950/20 dark:text-cyan-200">
+          <div className="mt-3 rounded-xl border border-primary bg-primary-soft/60 p-4 text-xs text-primary">
             <strong className="text-sm">
               Selected {fieldName === 'enquiry_id' ? 'enquiry' : fieldName === 'package_id' ? 'package' : fieldName === 'quotation_id' ? 'quotation' : 'record'}
             </strong>
@@ -523,7 +524,7 @@ const BookingManagementWizard = () => {
 
   const field = (label, key, type = 'text') => (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-content-muted">{label}</label>
       <input
         type="text"
         inputMode={type === 'number' ? 'decimal' : undefined}
@@ -550,7 +551,12 @@ const BookingManagementWizard = () => {
 
   const travellerField = (index, key, value) => (
     <div key={key}>
-      <label className="mb-1.5 block text-sm font-medium capitalize text-gray-700 dark:text-gray-300">{key.replaceAll('_', ' ')}</label>
+      <label
+        htmlFor={key === 'mobile' || (key !== 'gender' && key !== 'date_of_birth') ? `traveller-${index}-${key}` : undefined}
+        className="mb-1.5 block text-sm font-medium capitalize text-content-muted"
+      >
+        {key.replaceAll('_', ' ')}
+      </label>
       {key === 'gender' ? (
         <SelectField
           options={genderOptions}
@@ -567,8 +573,16 @@ const BookingManagementWizard = () => {
           includeTime={false}
           placeholder="Select date of birth"
         />
+      ) : key === 'mobile' ? (
+        <PhoneInput
+          id={`traveller-${index}-${key}`}
+          label="Traveller mobile"
+          value={value}
+          onChange={(nextValue) => updateTraveller(index, key, nextValue)}
+        />
       ) : (
         <input
+          id={`traveller-${index}-${key}`}
           type={key === 'email' ? 'email' : 'text'}
           value={value}
           onChange={(event) => updateTraveller(index, key, event.target.value)}
@@ -709,15 +723,15 @@ const BookingManagementWizard = () => {
       {/* Top Header */}
       <div className="flex flex-col gap-3 px-2 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Bookings</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage reservations, payments, travellers, and trip details.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-content">Bookings</h1>
+          <p className="mt-1 text-sm text-content-subtle">Manage reservations, payments, travellers, and trip details.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             to="/bookings/calendar"
             aria-label="Booking calendar"
             title="Booking calendar"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-2.5 text-sm font-semibold text-gray-700 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface p-3 text-sm font-semibold text-content-muted sm:px-3"
           >
             <CalendarDays className="h-4 w-4" />
             <span className="hidden sm:inline">Calendar</span>
@@ -727,7 +741,7 @@ const BookingManagementWizard = () => {
             aria-label="Refresh bookings"
             title="Refresh bookings"
             onClick={() => loadBookings(page, limit)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-2.5 text-sm font-semibold text-gray-700 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface p-3 text-sm font-semibold text-content-muted sm:px-3"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -737,7 +751,7 @@ const BookingManagementWizard = () => {
             aria-label="New booking"
             title="New booking"
             onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 p-2.5 text-sm font-semibold text-white hover:bg-cyan-700 sm:px-4"
+            className="page-primary-action"
           >
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">New booking</span>
@@ -746,31 +760,27 @@ const BookingManagementWizard = () => {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="flex items-center gap-2 gap-3">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+      <div className="flex items-center justify-start gap-2">
+        <div className="relative min-w-0 w-full max-w-2xl flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
           <input
             type="text"
             placeholder="Search code, customer, email, phone..."
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-            className="w-full rounded-xl border border-gray-200 bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className="w-full max-w-2xl rounded-xl border border-border bg-surface pl-9 pr-3 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 text-content-muted"
           />
         </div>
 
         <button
           type="button"
           onClick={() => setIsFilterOpen(true)}
-          className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-            statusFilter || sourceFilter
-              ? 'border-cyan-400 bg-cyan-50 text-cyan-700 dark:border-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-300'
-              : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-          }`}
+          className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${statusFilter || sourceFilter ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
         >
           <Filter className="h-4 w-4" />
           <span className="hidden sm:inline">Filter</span>
           {(statusFilter || sourceFilter) && (
-            <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white dark:bg-cyan-500">
+            <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
               {[statusFilter, sourceFilter].filter(Boolean).length}
             </span>
           )}
@@ -780,14 +790,14 @@ const BookingManagementWizard = () => {
           <button
             type="button"
             onClick={() => { setStatusFilter(''); setSourceFilter(''); setSearchQuery(''); setPage(1); }}
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
           >
             <X className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Clear</span>
           </button>
         )}
 
-        <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+        <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
           {totalItems} record{totalItems === 1 ? '' : 's'}
         </span>
       </div>
@@ -804,14 +814,14 @@ const BookingManagementWizard = () => {
             <button
               type="button"
               onClick={() => { setStatusFilter(''); setSourceFilter(''); setPage(1); setIsFilterOpen(false); }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => { setPage(1); setIsFilterOpen(false); }}
-              className="flex-1 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700"
+              className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
             >
               Apply filters
             </button>
@@ -820,45 +830,51 @@ const BookingManagementWizard = () => {
       >
         <div className="space-y-5 p-1">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className={inputClass}
-            >
-              <option value="">All statuses</option>
-              {bookingStatuses.map((st) => (
-                <option key={st} value={st}>{st.replaceAll('_', ' ')}</option>
-              ))}
-            </select>
+            <label className="mb-2 block text-sm font-medium text-content-muted">Status</label>
+            <SelectField
+              options={[
+                { value: '', label: 'All statuses' },
+                ...bookingStatuses.map((status) => ({ value: status, label: status.replaceAll('_', ' ') })),
+              ]}
+              value={[
+                { value: '', label: 'All statuses' },
+                ...bookingStatuses.map((status) => ({ value: status, label: status.replaceAll('_', ' ') })),
+              ].find(option => option.value === statusFilter) || null}
+              onChange={option => setStatusFilter(option?.value || '')}
+              isSearchable={false}
+              menuPlacement="auto"
+            />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Source</label>
-            <select
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              className={inputClass}
-            >
-              <option value="">All sources</option>
-              {bookingSources.map((src) => (
-                <option key={src} value={src}>{src.replaceAll('_', ' ')}</option>
-              ))}
-            </select>
+            <label className="mb-2 block text-sm font-medium text-content-muted">Source</label>
+            <SelectField
+              options={[
+                { value: '', label: 'All sources' },
+                ...bookingSources.map((source) => ({ value: source, label: source.replaceAll('_', ' ') })),
+              ]}
+              value={[
+                { value: '', label: 'All sources' },
+                ...bookingSources.map((source) => ({ value: source, label: source.replaceAll('_', ' ') })),
+              ].find(option => option.value === sourceFilter) || null}
+              onChange={option => setSourceFilter(option?.value || '')}
+              isSearchable={false}
+              menuPlacement="auto"
+            />
           </div>
         </div>
       </Modal>
 
       {/* Table Section */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
         {loading ? (
-          <div className="p-12 text-center text-sm text-gray-500">Loading bookings...</div>
+          <div className="p-12 text-center text-sm text-content-subtle">Loading bookings...</div>
         ) : bookings.length === 0 ? (
-          <div className="p-12 text-center text-sm text-gray-500">No bookings found matching filters.</div>
+          <div className="p-12 text-center text-sm text-content-subtle">No bookings found matching filters.</div>
         ) : (
           <div className="overflow-x-auto">
             <ManagementTable>
               <table className="min-w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-gray-600 dark:bg-gray-900/60 dark:text-gray-300">
+                <thead className="bg-surface-muted text-xs uppercase tracking-wide text-content-muted">
                   <tr>
                     <th className="px-4 py-3">Booking</th>
                     <th className="px-4 py-3">Customer</th>
@@ -869,56 +885,56 @@ const BookingManagementWizard = () => {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody className="divide-y divide-border">
                   {bookings.map((booking) => (
-                    <tr key={booking.id} className="hover:bg-slate-50 dark:hover:bg-gray-900/40">
+                    <tr key={booking.id} className="hover:bg-surface-muted">
                       <td className="px-4 py-4">
                         <button
                           type="button"
                           onClick={() => navigate(`/bookings/${booking.id}`)}
-                          className="text-left font-semibold text-cyan-700 hover:underline"
+                          className="text-left font-semibold text-primary hover:underline"
                         >
                           {booking.booking_code || 'Booking'}
                         </button>
-                        <div className="text-xs text-gray-400">{booking.booking_type || 'OFFLINE'} · {booking.source || 'OFFLINE'}</div>
+                        <div className="text-xs text-content-subtle">{booking.booking_type || 'OFFLINE'} · {booking.source || 'OFFLINE'}</div>
                       </td>
                       <td className="px-4 py-4">
-                        <div className="font-medium text-gray-900 dark:text-gray-100">
+                        <div className="font-medium text-content">
                           {booking.customer?.name || booking.customer_name || 'No customer'}
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-content-subtle">
                           {booking.customer?.mobile || booking.customer?.email || ''}
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <div className="font-medium text-gray-800 dark:text-gray-200">
+                        <div className="font-medium text-content">
                           {booking.package?.name || booking.destination_name || '—'}
                         </div>
                         {booking.variant?.name && (
-                          <div className="text-xs text-gray-500">{booking.variant.name}</div>
+                          <div className="text-xs text-content-subtle">{booking.variant.name}</div>
                         )}
                       </td>
                       <td className="px-4 py-4">
-                        <div className="text-gray-700 dark:text-gray-300">{booking.departure_date ? new Date(booking.departure_date).toLocaleDateString() : 'Not set'}</div>
+                        <div className="text-content-muted">{booking.departure_date ? new Date(booking.departure_date).toLocaleDateString() : 'Not set'}</div>
                         {booking.return_date && (
-                          <div className="text-xs text-gray-500 dark:text-gray-400">Return: {new Date(booking.return_date).toLocaleDateString()}</div>
+                          <div className="text-xs text-content-subtle">Return: {new Date(booking.return_date).toLocaleDateString()}</div>
                         )}
                       </td>
                       <td className="px-4 py-4">
-                        <div className="font-semibold text-gray-900 dark:text-gray-100">
+                        <div className="font-semibold text-content">
                           &#8377;{Number(booking.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
-                        <div className="text-xs text-emerald-600">
+                        <div className="text-xs text-success">
                           Paid: &#8377;{Number(booking.paid_amount || 0).toLocaleString('en-IN')}
                         </div>
                         {Number(booking.due_amount) > 0 && (
-                          <div className="text-xs text-rose-500">
+                          <div className="text-xs text-danger">
                             Due: &#8377;{Number(booking.due_amount || 0).toLocaleString('en-IN')}
                           </div>
                         )}
                       </td>
                       <td className="px-4 py-4">
-                        <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[booking.status] || 'bg-gray-100 text-gray-700'}`}>
+                        <span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusClasses[booking.status] || 'bg-surface-muted text-content-muted'}`}>
                           {booking.status ? booking.status.replaceAll('_', ' ') : 'TENTATIVE'}
                         </span>
                       </td>
@@ -926,7 +942,7 @@ const BookingManagementWizard = () => {
                         <ActionMenu
                           actions={[
                             { label: 'View details', icon: <Eye className="h-4 w-4" />, onClick: () => navigate(`/bookings/${booking.id}`) },
-                            { label: 'Delete booking', icon: <Trash2 className="h-4 w-4" />, onClick: () => setDeleteTarget(booking), className: 'text-rose-600 hover:text-rose-700' },
+                            { label: 'Delete booking', icon: <Trash2 className="h-4 w-4" />, onClick: () => setDeleteTarget(booking), className: 'text-danger hover:text-danger' },
                           ]}
                         />
                       </td>
@@ -960,13 +976,13 @@ const BookingManagementWizard = () => {
         onClose={() => !saving && closeCreate()}
         footer={(
           <div className="flex w-full items-center justify-between gap-3">
-            <span className="text-xs text-gray-500">Step {createStep} of {steps.length}</span>
+            <span className="text-xs text-content-subtle">Step {createStep} of {steps.length}</span>
             <div className="flex gap-2">
               {createStep > 1 && (
                 <button
                   type="button"
                   onClick={() => setCreateStep((current) => current - 1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold hover:bg-surface-muted"
                 >
                   <ArrowLeft className="h-4 w-4" />Back
                 </button>
@@ -975,7 +991,7 @@ const BookingManagementWizard = () => {
                 <button
                   type="button"
                   onClick={() => setCreateStep((current) => current + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
                 >
                   Continue<ArrowRight className="h-4 w-4" />
                 </button>
@@ -985,7 +1001,7 @@ const BookingManagementWizard = () => {
                   form="booking-create-form"
                   onClick={() => { createSubmitRequested.current = true; }}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
                 >
                   {saving ? 'Creating...' : <><Check className="h-4 w-4" />Create booking</>}
                 </button>
@@ -1004,7 +1020,7 @@ const BookingManagementWizard = () => {
             <div className="space-y-4">
               <div>
                 <h3 className="text-lg font-bold">Booking references</h3>
-                <p className="text-sm text-gray-500">Choose the customer source and trip inventory for this booking.</p>
+                <p className="text-sm text-content-subtle">Choose the customer source and trip inventory for this booking.</p>
               </div>
 
               <div>
@@ -1013,14 +1029,14 @@ const BookingManagementWizard = () => {
                   <button
                     type="button"
                     onClick={() => { setCustomerSource('CUSTOMER'); setForm((current) => ({ ...current, enquiry_id: '', quotation_id: '' })); setReferences((current) => ({ ...current, quotation_id: [] })); }}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${customerSource === 'CUSTOMER' ? 'bg-cyan-600 text-white' : 'border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300'}`}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${customerSource === 'CUSTOMER' ? 'bg-primary text-inverse' : 'border border-border-strong text-content-muted'}`}
                   >
                     Customer
                   </button>
                   <button
                     type="button"
                     onClick={() => { setCustomerSource('ENQUIRY'); setForm((current) => ({ ...current, customer_id: '', quotation_id: '' })); setReferences((current) => ({ ...current, quotation_id: [] })); }}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${customerSource === 'ENQUIRY' ? 'bg-cyan-600 text-white' : 'border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300'}`}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${customerSource === 'ENQUIRY' ? 'bg-primary text-inverse' : 'border border-border-strong text-content-muted'}`}
                   >
                     Enquiry / Quotation
                   </button>
@@ -1048,14 +1064,14 @@ const BookingManagementWizard = () => {
                   <button
                     type="button"
                     onClick={() => { setTripSelection('DESTINATION'); setForm((current) => ({ ...current, destination_id: '', package_id: '', variant_id: '', departure_id: '' })); }}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${tripSelection === 'DESTINATION' ? 'bg-cyan-600 text-white' : 'border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300'}`}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${tripSelection === 'DESTINATION' ? 'bg-primary text-inverse' : 'border border-border-strong text-content-muted'}`}
                   >
                     Destination Only
                   </button>
                   <button
                     type="button"
                     onClick={() => { setTripSelection('PACKAGE'); setForm((current) => ({ ...current, destination_id: '', package_id: '', variant_id: '', departure_id: '' })); setReferences((current) => ({ ...current, variant_id: [], departure_id: [] })); }}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${tripSelection === 'PACKAGE' ? 'bg-cyan-600 text-white' : 'border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300'}`}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${tripSelection === 'PACKAGE' ? 'bg-primary text-inverse' : 'border border-border-strong text-content-muted'}`}
                   >
                     Package & Variant
                   </button>
@@ -1082,7 +1098,7 @@ const BookingManagementWizard = () => {
             <div className="space-y-4">
               <div>
                 <h3 className="text-lg font-bold">Trip dates & Passenger counts</h3>
-                <p className="text-sm text-gray-500">Provide the departure date, return date, and number of travellers.</p>
+                <p className="text-sm text-content-subtle">Provide the departure date, return date, and number of travellers.</p>
               </div>
 
               {(() => {
@@ -1119,13 +1135,13 @@ const BookingManagementWizard = () => {
                 {field('Seniors (Age 60+)', 'senior_count', 'number')}
               </div>
 
-              <section className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-gray-700">
+              <section className="space-y-3 rounded-xl border border-border p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div><h4 className="font-semibold">Hotels</h4><p className="text-xs text-gray-500">Optional accommodation details for this booking.</p></div>
-                  <button type="button" onClick={() => addTripDetail('hotels', emptyHotel)} className="text-sm font-semibold text-cyan-700">Add hotel</button>
+                  <div><h4 className="font-semibold">Hotels</h4><p className="text-xs text-content-subtle">Optional accommodation details for this booking.</p></div>
+                  <button type="button" onClick={() => addTripDetail('hotels', emptyHotel)} className="text-sm font-semibold text-primary">Add hotel</button>
                 </div>
                 {form.hotels.map((hotel, index) => (
-                  <div key={`booking-hotel-${index}`} className="grid gap-3 rounded-lg bg-slate-50 p-3 md:grid-cols-2 dark:bg-gray-900/50">
+                  <div key={`booking-hotel-${index}`} className="grid gap-3 rounded-lg bg-surface-muted p-3 md:grid-cols-2">
                     <div><label className="mb-1 block text-xs font-medium">Hotel reference</label><SelectField options={optionFor('hotel_id')} isLoading={Boolean(referencesLoading.hotel_id)} isSearchable isClearable value={optionFor('hotel_id').find((option) => option.value === hotel.hotel_id) || null} onMenuOpen={() => loadReference('hotel_id')} onChange={(option) => { updateTripDetail('hotels', index, 'hotel_id', option?.value || ''); updateTripDetail('hotels', index, 'hotel_name', option?.raw?.name || ''); }} placeholder="Select hotel or enter a name below" /></div>
                     <div><label className="mb-1 block text-xs font-medium">Hotel name *</label><input value={hotel.hotel_name} onChange={(event) => updateTripDetail('hotels', index, 'hotel_name', event.target.value)} className={inputClass} /></div>
                     {['check_in', 'check_out'].map((key) => <div key={key}><label className="mb-1 block text-xs font-medium">{key === 'check_in' ? 'Check in' : 'Check out'} *</label><CustomDatePicker value={hotel[key]} includeTime onChange={(value) => updateTripDetail('hotels', index, key, value)} /></div>)}
@@ -1133,18 +1149,18 @@ const BookingManagementWizard = () => {
                     <div><label className="mb-1 block text-xs font-medium">Rooms *</label><input type="text" inputMode="numeric" value={hotel.room_count} onChange={(event) => updateTripDetail('hotels', index, 'room_count', sanitizeNumericInput(event.target.value))} className={inputClass} /></div>
                     <div><label className="mb-1 block text-xs font-medium">Cost per room (₹)</label><input type="text" inputMode="decimal" value={hotel.cost_per_room} onChange={(event) => updateTripDetail('hotels', index, 'cost_per_room', sanitizeNumericInput(event.target.value))} className={inputClass} /></div>
                     <div><label className="mb-1 block text-xs font-medium">Room type</label><SelectField options={roomTypeOptions} value={roomTypeOptions.find((option) => option.value === hotel.room_type) || null} onChange={(option) => updateTripDetail('hotels', index, 'room_type', option?.value || '')} isSearchable={false} isClearable /></div>
-                    <button type="button" onClick={() => removeTripDetail('hotels', index)} className="justify-self-start text-sm font-medium text-rose-600">Remove hotel</button>
+                    <button type="button" onClick={() => removeTripDetail('hotels', index)} className="justify-self-start text-sm font-medium text-danger">Remove hotel</button>
                   </div>
                 ))}
               </section>
 
-              <section className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-gray-700">
+              <section className="space-y-3 rounded-xl border border-border p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div><h4 className="font-semibold">Vehicles</h4><p className="text-xs text-gray-500">Optional transport details for this booking.</p></div>
-                  <button type="button" onClick={() => addTripDetail('vehicles', emptyVehicle)} className="text-sm font-semibold text-cyan-700">Add vehicle</button>
+                  <div><h4 className="font-semibold">Vehicles</h4><p className="text-xs text-content-subtle">Optional transport details for this booking.</p></div>
+                  <button type="button" onClick={() => addTripDetail('vehicles', emptyVehicle)} className="text-sm font-semibold text-primary">Add vehicle</button>
                 </div>
                 {form.vehicles.map((vehicle, index) => (
-                  <div key={`booking-vehicle-${index}`} className="grid gap-3 rounded-lg bg-slate-50 p-3 md:grid-cols-2 dark:bg-gray-900/50">
+                  <div key={`booking-vehicle-${index}`} className="grid gap-3 rounded-lg bg-surface-muted p-3 md:grid-cols-2">
                     <div><label className="mb-1 block text-xs font-medium">Vehicle reference</label><SelectField options={optionFor('vehicle_id')} isLoading={Boolean(referencesLoading.vehicle_id)} isSearchable isClearable value={optionFor('vehicle_id').find((option) => option.value === vehicle.vehicle_id) || null} onMenuOpen={() => loadReference('vehicle_id')} onChange={(option) => { updateTripDetail('vehicles', index, 'vehicle_id', option?.value || ''); updateTripDetail('vehicles', index, 'vehicle_name', option?.raw?.name || ''); updateTripDetail('vehicles', index, 'vehicle_type', option?.raw?.vehicle_type || 'ANY'); }} placeholder="Select vehicle or enter a name below" /></div>
                     <div><label className="mb-1 block text-xs font-medium">Vehicle name *</label><input value={vehicle.vehicle_name} onChange={(event) => updateTripDetail('vehicles', index, 'vehicle_name', event.target.value)} className={inputClass} /></div>
                     <div><label className="mb-1 block text-xs font-medium">Vehicle type</label><SelectField options={vehicleTypeOptions} value={vehicleTypeOptions.find((option) => option.value === vehicle.vehicle_type) || null} onChange={(option) => updateTripDetail('vehicles', index, 'vehicle_type', option?.value || '')} isSearchable={false} isClearable /></div>
@@ -1152,7 +1168,7 @@ const BookingManagementWizard = () => {
                     <div><label className="mb-1 block text-xs font-medium">Rental minutes *</label><input type="text" inputMode="numeric" value={vehicle.rental_minutes} onChange={(event) => updateTripDetail('vehicles', index, 'rental_minutes', sanitizeNumericInput(event.target.value))} className={inputClass} /></div>
                     <div><label className="mb-1 block text-xs font-medium">Quantity *</label><input type="text" inputMode="numeric" value={vehicle.quantity} onChange={(event) => updateTripDetail('vehicles', index, 'quantity', sanitizeNumericInput(event.target.value))} className={inputClass} /></div>
                     <div><label className="mb-1 block text-xs font-medium">Cost per vehicle (₹)</label><input type="text" inputMode="decimal" value={vehicle.cost_per_vehicle} onChange={(event) => updateTripDetail('vehicles', index, 'cost_per_vehicle', sanitizeNumericInput(event.target.value))} className={inputClass} /></div>
-                    <button type="button" onClick={() => removeTripDetail('vehicles', index)} className="justify-self-start text-sm font-medium text-rose-600">Remove vehicle</button>
+                    <button type="button" onClick={() => removeTripDetail('vehicles', index)} className="justify-self-start text-sm font-medium text-danger">Remove vehicle</button>
                   </div>
                 ))}
               </section>
@@ -1163,7 +1179,7 @@ const BookingManagementWizard = () => {
             <div className="space-y-4">
               <div>
                 <h3 className="text-lg font-bold">Payment & Booking Source</h3>
-                <p className="text-sm text-gray-500">Specify selling price, advance collected, payment mode, and special requirements.</p>
+                <p className="text-sm text-content-subtle">Specify selling price, advance collected, payment mode, and special requirements.</p>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -1174,28 +1190,24 @@ const BookingManagementWizard = () => {
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium">Payment Mode</label>
-                  <select
-                    value={form.payment_mode}
-                    onChange={(event) => updateForm('payment_mode', event.target.value)}
-                    className={inputClass}
-                  >
-                    {paymentMethodOptions.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                  </select>
+                  <SelectField
+                    options={paymentMethodOptions}
+                    value={paymentMethodOptions.find(option => option.value === form.payment_mode) || null}
+                    onChange={option => updateForm('payment_mode', option?.value || '')}
+                    isSearchable={false}
+                    menuPlacement="auto"
+                  />
                 </div>
 
                 <div>
                   <label className="mb-1.5 block text-sm font-medium">Booking Source</label>
-                  <select
-                    value={form.source}
-                    onChange={(event) => updateForm('source', event.target.value)}
-                    className={inputClass}
-                  >
-                    {bookingSourceOptions.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                  </select>
+                  <SelectField
+                    options={bookingSourceOptions}
+                    value={bookingSourceOptions.find(option => option.value === form.source) || null}
+                    onChange={option => updateForm('source', option?.value || '')}
+                    isSearchable={false}
+                    menuPlacement="auto"
+                  />
                 </div>
               </div>
 
@@ -1215,18 +1227,18 @@ const BookingManagementWizard = () => {
             <div className="space-y-4">
               <div>
                 <h3 className="text-lg font-bold">Traveller Details</h3>
-                <p className="text-sm text-gray-500">Add the passenger list. Mark one traveller as primary.</p>
+                <p className="text-sm text-content-subtle">Add the passenger list. Mark one traveller as primary.</p>
               </div>
 
               {form.travellers.map((traveller, index) => (
-                <div key={`traveller-${index}`} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-gray-700 dark:bg-gray-900/50">
+                <div key={`traveller-${index}`} className="grid gap-3 rounded-xl border border-border bg-surface-muted p-4">
                   <div className="flex items-center justify-between font-semibold text-sm">
-                    <span>Traveller #{index + 1} {traveller.is_primary && <span className="ml-2 text-xs text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full dark:bg-cyan-950/50 dark:text-cyan-300">Primary</span>}</span>
+                    <span>Traveller #{index + 1} {traveller.is_primary && <span className="ml-2 text-xs text-primary bg-primary-soft px-2 py-0.5 rounded-full">Primary</span>}</span>
                     {form.travellers.length > 1 && (
                       <button
                         type="button"
                         onClick={() => setForm((current) => ({ ...current, travellers: current.travellers.filter((_, itemIndex) => itemIndex !== index) }))}
-                        className="text-xs text-rose-600 hover:underline"
+                        className="text-xs text-danger hover:underline"
                       >
                         Remove
                       </button>
@@ -1240,7 +1252,7 @@ const BookingManagementWizard = () => {
                       type="checkbox"
                       checked={traveller.is_primary}
                       onChange={(event) => updateTraveller(index, 'is_primary', event.target.checked)}
-                      className="rounded text-cyan-600 focus:ring-cyan-500"
+                      className="rounded text-primary focus:ring-primary"
                     />
                     Primary traveller
                   </label>
@@ -1250,7 +1262,7 @@ const BookingManagementWizard = () => {
               <button
                 type="button"
                 onClick={() => setForm((current) => ({ ...current, travellers: [...current.travellers, { ...emptyTraveller }] }))}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-700 hover:text-cyan-800 dark:text-cyan-400"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary"
               >
                 <Plus className="h-4 w-4" /> Add traveller
               </button>

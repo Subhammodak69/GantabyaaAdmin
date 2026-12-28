@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import FinancialManagement from './FinancialManagement';
 import { apiCall } from '../utils/apiCall';
 
@@ -83,6 +83,47 @@ describe('FinancialManagement transaction flows', () => {
     expect(screen.getByText('Booking')).toBeTruthy();
     expect(screen.getByText('Customer')).toBeTruthy();
     expect(screen.getByText(/New expenses require admin approval/)).toBeTruthy();
+  });
+
+  it('shows a compact approved badge and reveals who approved the expense when clicked', async () => {
+    apiCall.mockResolvedValue(apiResponse([{
+      id: 'approved-expense',
+      transaction_type: 'EXPENSE',
+      expense_type: 'OFFICE_EXPENDITURE',
+      expense_approval_status: 'APPROVED',
+      approved_by_name: 'Asha Sen',
+      status: 'COMPLETED',
+      amount: '150.00',
+      transaction_date: '2026-12-27',
+      description: 'Office Expenditure',
+    }]));
+
+    render(<FinancialManagement />);
+
+    await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
+      '/api/v1/admin/financial/transactions?page=1&page_size=20',
+      'GET',
+    ));
+    await act(async () => {
+      await apiCall.mock.results[0].value;
+    });
+    expect(await screen.findByText('Office Expenditure')).toBeTruthy();
+    const approvalBadge = await screen.findByRole('button', { name: 'APPROVED', exact: true });
+    expect(screen.queryByText(/APPROVED approval/i)).toBeNull();
+    expect(screen.queryByText('Approved by:')).toBeNull();
+
+    fireEvent.click(approvalBadge);
+
+    const approvalTooltip = await screen.findByRole('tooltip');
+    expect(approvalTooltip.textContent).toContain('Approved by: Asha Sen');
+    expect(approvalTooltip.className).toContain('absolute');
+    expect(approvalBadge.getAttribute('aria-describedby')).toBe(approvalTooltip.id);
+    expect(approvalBadge.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.pointerDown(document.body);
+
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(approvalBadge.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('shows net expense totals while keeping reversal details in transaction history', async () => {

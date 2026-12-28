@@ -119,14 +119,14 @@ const BackupManagement = () => {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <header className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
         <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
             <Archive className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Backup &amp; restore</h1>
-            <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+            <h1 className="text-2xl font-bold text-content">Backup &amp; restore</h1>
+            <p className="mt-1 max-w-2xl text-sm text-content-subtle">
               Export selected admin data or restore data from a supported JSON, CSV, or Excel backup file.
             </p>
           </div>
@@ -134,24 +134,24 @@ const BackupManagement = () => {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <section className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-sm">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"><Download className="h-5 w-5" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-info-soft text-info"><Download className="h-5 w-5" /></span>
             <div>
-              <h2 className="font-semibold text-slate-900 dark:text-slate-100">Export data</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Choose one or more groups to include.</p>
+              <h2 className="font-semibold text-content">Export data</h2>
+              <p className="text-xs text-content-subtle">Choose one or more groups to include.</p>
             </div>
           </div>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">Data groups</legend>
+            <legend className="mb-2 text-sm font-medium text-content-muted">Data groups</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {backupGroups.map((group) => {
                 const checked = selectedGroups.includes(group.value);
                 return (
-                  <label key={group.value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${checked ? 'border-cyan-400 bg-cyan-50/70 text-cyan-900 dark:border-cyan-800 dark:bg-cyan-950/30 dark:text-cyan-100' : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'}`}>
+                  <label key={group.value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition ${checked ? 'border border-primary bg-primary-soft/70 text-primary' : 'border border-border text-content-muted hover:bg-surface-muted'}`}>
                     <input type="checkbox" checked={checked} onChange={() => toggleGroup(group.value)} className="sr-only" />
-                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${checked ? 'border-cyan-600 bg-cyan-600 text-white' : 'border-slate-300 dark:border-gray-600'}`}>{checked && <Check className="h-3.5 w-3.5" />}</span>
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${checked ? 'border border-primary bg-primary text-inverse' : 'border border-border-strong'}`}>{checked && <Check className="h-3.5 w-3.5" />}</span>
                     {group.label}
                   </label>
                 );
@@ -160,7 +160,7 @@ const BackupManagement = () => {
           </fieldset>
 
           <div>
-            <label htmlFor="backup-export-format" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Export format</label>
+            <label htmlFor="backup-export-format" className="mb-2 block text-sm font-medium text-content-muted">Export format</label>
             <SelectField
               inputId="backup-export-format"
               options={backupFormats}
@@ -170,23 +170,23 @@ const BackupManagement = () => {
               menuPlacement="auto"
             />
           </div>
-          <button type="button" onClick={exportBackup} disabled={exporting || !selectedGroups.length} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" onClick={exportBackup} disabled={exporting || !selectedGroups.length} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">
             <Download className={`h-4 w-4 ${exporting ? 'animate-bounce' : ''}`} />
             {exporting ? 'Preparing export…' : 'Export selected data'}
           </button>
         </section>
 
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <section className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-sm">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"><Upload className="h-5 w-5" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-soft text-warning"><Upload className="h-5 w-5" /></span>
             <div>
-              <h2 className="font-semibold text-slate-900 dark:text-slate-100">Import backup</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Upload a backup file to restore admin data.</p>
+              <h2 className="font-semibold text-content">Import backup</h2>
+              <p className="text-xs text-content-subtle">Upload a backup file to restore admin data.</p>
             </div>
           </div>
 
           <div>
-            <label htmlFor="backup-import-format" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">File format</label>
+            <label htmlFor="backup-import-format" className="mb-2 block text-sm font-medium text-content-muted">File format</label>
             <SelectField
               inputId="backup-import-format"
               options={backupFormats}
@@ -197,10 +197,10 @@ const BackupManagement = () => {
             />
           </div>
 
-          <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50 dark:border-gray-700 dark:bg-gray-800/50 dark:hover:border-cyan-700 dark:hover:bg-cyan-950/20">
-            <FileUp className="h-7 w-7 text-slate-400" />
-            <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">{selectedFile ? selectedFile.name : 'Choose a backup file'}</span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">{selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : `Accepted format: ${importFormat.toUpperCase()}`}</span>
+          <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border-strong bg-surface-muted px-4 py-6 text-center transition hover:border-primary hover:bg-primary-soft/50">
+            <FileUp className="h-7 w-7 text-content-subtle" />
+            <span className="text-sm font-semibold text-content">{selectedFile ? selectedFile.name : 'Choose a backup file'}</span>
+            <span className="text-xs text-content-subtle">{selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : `Accepted format: ${importFormat.toUpperCase()}`}</span>
           </button>
           <input
             ref={fileInputRef}
@@ -209,11 +209,11 @@ const BackupManagement = () => {
             onChange={(event) => setSelectedFile(event.target.files?.[0] || null)}
             className="sr-only"
           />
-          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+          <div className="flex items-start gap-2 rounded-xl border border-warning bg-warning-soft p-3 text-xs text-warning">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>Importing restores data from the uploaded file. Review the file and format carefully before confirming.</p>
           </div>
-          <button type="button" onClick={openImportConfirmation} disabled={importing || !selectedFile} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-700">
+          <button type="button" onClick={openImportConfirmation} disabled={importing || !selectedFile} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-warning bg-warning px-4 py-3 text-sm font-semibold text-warning-contrast transition hover:bg-warning-hover disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-muted disabled:text-content-subtle disabled:opacity-100">
             <Upload className="h-4 w-4" />
             Import backup
           </button>
@@ -228,14 +228,14 @@ const BackupManagement = () => {
         size="md"
         footer={(
           <div className="flex w-full justify-end gap-3">
-            <button type="button" onClick={() => setConfirmImportOpen(false)} disabled={importing} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-50 dark:border-gray-600 dark:text-gray-200">Cancel</button>
-            <button type="button" onClick={importBackup} disabled={importing} className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{importing ? 'Importing…' : 'Confirm import'}</button>
+            <button type="button" onClick={() => setConfirmImportOpen(false)} disabled={importing} className="rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold text-content-muted disabled:opacity-50">Cancel</button>
+            <button type="button" onClick={importBackup} disabled={importing} className="rounded-xl bg-warning px-4 py-3 text-sm font-semibold text-warning-contrast hover:bg-warning-hover disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-content-subtle disabled:opacity-100">{importing ? 'Importing…' : 'Confirm import'}</button>
           </div>
         )}
       >
-        <div className="space-y-3 p-1 text-sm text-slate-700 dark:text-slate-300">
+        <div className="space-y-3 p-1 text-sm text-content-muted">
           <p>You are about to import <strong>{selectedFile?.name}</strong> as <strong>{importFormat.toUpperCase()}</strong>.</p>
-          <p className="text-amber-700 dark:text-amber-300">Make sure this is the intended backup before proceeding.</p>
+          <p className="text-warning">Make sure this is the intended backup before proceeding.</p>
         </div>
       </Modal>
     </div>

@@ -14,18 +14,18 @@
 }
 
 .App-header {
-  background-color: #282c34;
+  background-color: rgb(var(--color-canvas));
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   font-size: calc(10px + 2vmin);
-  color: white;
+  color: rgb(var(--color-inverse));
 }
 
 .App-link {
-  color: #61dafb;
+  color: rgb(var(--color-info));
 }
 
 @keyframes App-logo-spin {
@@ -38,16 +38,16 @@
 }
 
 body[data-page='quotation-details'] {
-  background: #f6f8fb;
+  background: rgb(var(--color-canvas));
 }
 
-body[data-page='quotation-details'] .rounded-2xl.border.border-slate-200.bg-white {
-  border-color: #e5eaf1;
+body[data-page='quotation-details'] .rounded-2xl.border.border-border.bg-surface {
+  border-color: rgb(var(--color-border));
   border-radius: 1.25rem;
-  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 14px 35px rgb(var(--color-canvas) / 0.08);
 }
 
-body[data-page='quotation-details'] .rounded-2xl.border.border-slate-200.p-5 {
+body[data-page='quotation-details'] .rounded-2xl.border.border-border.p-5 {
   padding: 1.5rem;
 }
 
@@ -62,21 +62,21 @@ body[data-page='quotation-details'] #quotation-edit-form > div:nth-child(2) {
 }
 
 body[data-page='quotation-details'] #quotation-edit-form section {
-  border-color: #e3e9f1;
+  border-color: rgb(var(--color-border));
   border-radius: 1.25rem;
-  background: #fbfcfe;
+  background: rgb(var(--color-surface-muted));
   padding: 1.25rem;
 }
 
 body[data-page='quotation-details'] #quotation-edit-form section > div:first-child {
-  border-bottom: 1px solid #e7edf4;
+  border-bottom: 1px solid rgb(var(--color-border));
   padding-bottom: 0.85rem;
 }
 
 body[data-page='quotation-details'] #quotation-edit-form section > div:not(:first-child) {
-  border: 1px solid #e8edf3;
+  border: 1px solid rgb(var(--color-border));
   border-radius: 0.9rem;
-  background: #ffffff;
+  background: rgb(var(--color-surface));
   padding: 1rem;
 }
 
@@ -105,25 +105,25 @@ body[data-page='quotation-details'] #quotation-edit-form textarea {
 }
 
 .dark body[data-page='quotation-details'] {
-  background: #111827;
+  background: rgb(var(--color-canvas));
 }
 
-.dark body[data-page='quotation-details'] .rounded-2xl.border.border-slate-200.bg-white {
-  border-color: #263244;
-  background: #182231;
-  box-shadow: 0 14px 35px rgba(2, 6, 23, 0.2);
+.dark body[data-page='quotation-details'] .rounded-2xl.border.border-border.bg-surface {
+  border-color: rgb(var(--color-border));
+  background: rgb(var(--color-surface));
+  box-shadow: 0 14px 35px rgb(var(--color-canvas) / 0.24);
 }
 
 .dark body[data-page='quotation-details'] #quotation-edit-form section {
-  border-color: #2b3748;
-  background: #141e2c;
+  border-color: rgb(var(--color-border));
+  background: rgb(var(--color-surface-muted));
 }
 
 .dark body[data-page='quotation-details'] #quotation-edit-form section > div:first-child {
-  border-color: #2b3748;
+  border-color: rgb(var(--color-border));
 }
 
 .dark body[data-page='quotation-details'] #quotation-edit-form section > div:not(:first-child) {
-  border-color: #2b3748;
-  background: #1b2737;
+  border-color: rgb(var(--color-border));
+  background: rgb(var(--color-surface));
 }

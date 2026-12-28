@@ -22,6 +22,7 @@ import {
 import toast from 'react-hot-toast';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
+import PhoneInput from '../component/common/PhoneInput';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../utils/config';
 import Modal from '../component/common/Modal';
@@ -63,13 +64,13 @@ const parseUserAgent = (ua) => {
 
 // ─── Profile Info Field ───────────────────────────────────────────────────────
 const ProfileField = ({ icon: Icon, label, value, mono }) => (
-  <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800 hover:border-blue-200 dark:hover:border-blue-800/60 transition-all group">
-    <div className="p-2 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/40 transition-colors">
+  <div className="flex items-start gap-4 p-4 rounded-xl bg-surface-muted border border-border hover:border-info/60 transition-colors group">
+    <div className="p-2 rounded-2xl bg-info-soft text-info shrink-0 mt-0.5 group-hover:bg-info-hover/40 transition-colors">
       <Icon className="w-4 h-4" />
     </div>
     <div className="min-w-0">
-      <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-0.5">{label}</p>
-      <p className={`text-sm font-semibold text-gray-900 dark:text-white truncate ${mono ? 'font-mono text-indigo-600 dark:text-indigo-400 text-xs' : ''}`}>
+      <p className="text-xs font-semibold uppercase tracking-wider text-content-subtle mb-0.5">{label}</p>
+      <p className={`text-sm font-semibold text-content truncate ${mono ? 'font-mono text-primary text-xs' : ''}`}>
         {value || 'N/A'}
       </p>
     </div>
@@ -228,7 +229,7 @@ const Profile = () => {
   ];
 
   return (
-    <div className=" space-y-3 pb-6">
+    <div className="space-y-3 pb-6">
       <ConfirmDeleteModal
         isOpen={isSessionDeleteModalOpen}
         onClose={() => {
@@ -259,16 +260,16 @@ const Profile = () => {
       />
 
       {/* ── Profile Header ── */}
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-content-subtle">
               Profile
             </p>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300 md:text-3xl">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
               {user?.name || 'Administrator'}
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
+            <p className="mt-1 text-sm text-content-subtle flex flex-wrap items-center gap-2">
               <span>{user?.email || 'admin@coochbehartravels.com'}</span>
               {user?.mobile && <span>· {user.mobile}</span>}
               {user?.user_code && <span className="font-mono text-xs">({user.user_code})</span>}
@@ -277,12 +278,12 @@ const Profile = () => {
 
           <div className="flex items-center gap-2 flex-wrap">
             {user?.role && (
-              <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-content-muted">
                 {user.role}
               </span>
             )}
             {user?.is_active !== false && (
-              <span className="rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
+              <span className="rounded-full border border-success bg-success-soft px-3 py-1 text-xs font-semibold text-success">
                 Active
               </span>
             )}
@@ -290,7 +291,7 @@ const Profile = () => {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className="rounded-2xl border border-border p-4 shadow-sm bg-surface-muted">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="relative shrink-0">
@@ -298,22 +299,22 @@ const Profile = () => {
                 <img
                   src={user.profile_pic}
                   alt={user.name}
-                  className="w-20 h-20 rounded-2xl object-cover ring-4 ring-slate-100 shadow-sm dark:ring-slate-800"
+                  className="w-20 h-20 rounded-2xl object-cover ring-4 ring-border shadow-sm"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-2xl bg-slate-200 text-slate-700 flex items-center justify-center text-3xl font-extrabold shadow-sm dark:bg-slate-800 dark:text-slate-200">
+                <div className="w-20 h-20 rounded-2xl bg-surface text-content-muted flex items-center justify-center text-3xl font-extrabold shadow-sm">
                   {user?.name?.[0]?.toUpperCase() || 'A'}
                 </div>
               )}
               <span
-                className="absolute -bottom-1.5 -right-1.5 w-5 h-5 bg-emerald-400 border-[3px] border-white rounded-full shadow"
+                className="border absolute -bottom-1.5 -right-1.5 w-5 h-5 bg-success border-[3px] border-inverse rounded-full shadow"
                 title="Online"
               />
             </div>
 
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{user?.name || 'Administrator'}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Admin profile overview</p>
+              <h2 className="text-lg font-semibold text-content">{user?.name || 'Administrator'}</h2>
+              <p className="text-sm text-content-subtle">Admin profile overview</p>
             </div>
           </div>
 
@@ -323,7 +324,7 @@ const Profile = () => {
               title="Refresh profile"
               onClick={handleRefreshProfile}
               disabled={refreshingProfile}
-              className="p-2.5 sm:px-4 sm:py-2 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white rounded-xl text-sm font-medium transition-all backdrop-blur-sm flex items-center gap-2 disabled:opacity-50 border border-white/20"
+              className="p-3 sm:px-4 sm:py-2 bg-surface/15 hover:bg-surface/25 active:bg-surface/30 text-inverse rounded-xl text-sm font-medium transition-colors backdrop-blur-sm flex items-center gap-2 disabled:opacity-50 border border-inverse/20"
             >
               <RefreshCw className={`w-4 h-4 ${refreshingProfile ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -332,7 +333,7 @@ const Profile = () => {
               aria-label="Log out"
               title="Log out"
               onClick={logout}
-              className="p-2.5 sm:px-4 sm:py-2 bg-rose-500/80 hover:bg-rose-500 active:bg-rose-600 text-white rounded-xl text-sm font-medium transition-all shadow-md shadow-rose-500/30 flex items-center gap-2"
+              className="p-3 sm:px-4 sm:py-2 bg-danger/80 hover:bg-danger active:bg-danger text-inverse rounded-xl text-sm font-medium transition-colors shadow-md shadow-danger/30 flex items-center gap-2"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -342,18 +343,18 @@ const Profile = () => {
       </div>
 
       {/* ── Quick Metrics ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Active Sessions', value: sessions.length || 1, icon: Laptop,       color: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',    sub: 'Live devices' },
-          { label: 'Account Status',  value: user?.is_active !== false ? 'Active' : 'Disabled', icon: CheckCircle2, color: 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400', sub: `Role: ${user?.role || 'ADMIN'}` },
-          { label: 'Token Lifetime',  value: tokenInfo?.expires_in_sec ? `${Math.round(tokenInfo.expires_in_sec / 60)} min` : '15 min', icon: Key, color: 'bg-violet-50 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400', sub: tokenInfo?.token_type || 'Bearer' },
-          { label: 'API Connection',  value: 'Online', icon: Server, color: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400', sub: API_BASE.replace('https://', '') },
+          { label: 'Active Sessions', value: sessions.length || 1, icon: Laptop,       color: 'bg-info-soft text-info',    sub: 'Live devices' },
+          { label: 'Account Status',  value: user?.is_active !== false ? 'Active' : 'Disabled', icon: CheckCircle2, color: 'bg-success-soft text-success', sub: `Role: ${user?.role || 'ADMIN'}` },
+          { label: 'Token Lifetime',  value: tokenInfo?.expires_in_sec ? `${Math.round(tokenInfo.expires_in_sec / 60)} min` : '15 min', icon: Key, color: 'bg-primary-soft text-primary', sub: tokenInfo?.token_type || 'Bearer' },
+          { label: 'API Connection',  value: 'Online', icon: Server, color: 'bg-warning-soft text-warning', sub: API_BASE.replace('https://', '') },
         ].map(item => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-all">
+            <div key={item.label} className="bg-surface border border-border rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-semibold uppercase tracking-wider text-content-subtle">
                   {item.label}
                 </span>
                 <div className={`p-2 rounded-xl ${item.color}`}>
@@ -361,13 +362,13 @@ const Profile = () => {
                 </div>
               </div>
               <div className="mt-3">
-                <span className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <span className="text-xl font-bold text-content flex items-center gap-2">
                   {item.value}
                   {item.label === 'API Connection' && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
                   )}
                 </span>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate" title={item.sub}>{item.sub}</p>
+                <p className="text-xs text-content-subtle mt-1 truncate" title={item.sub}>{item.sub}</p>
               </div>
             </div>
           );
@@ -375,23 +376,23 @@ const Profile = () => {
       </div>
 
       {/* ── Identity Profile Card ── */}
-      <div className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800 mb-6">
+      <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
+        <div className="flex items-center justify-between pb-4 border-b border-border mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-2xl bg-primary-soft text-primary">
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900 dark:text-white">Admin Identity Profile</h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Authenticated via <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded text-[11px]">/api/v1/admin/auth/me</code>
+              <h2 className="text-base font-bold text-content">Admin Identity Profile</h2>
+              <p className="text-xs text-content-subtle">
+                Authenticated via <code className="bg-surface-muted px-1 rounded text-[11px]">/api/v1/admin/auth/me</code>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={openEditProfile}
-            className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-xl transition-colors border border-indigo-200 dark:border-indigo-800/60"
+            className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/40 rounded-xl transition-colors border border-primary"
           >
             <Edit3 className="w-3.5 h-3.5" />
             Edit Profile
@@ -417,7 +418,7 @@ const Profile = () => {
               type="button"
               onClick={() => setIsEditProfileOpen(false)}
               disabled={profileSaving}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800"
+              className="rounded-xl border border-border-strong px-4 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted disabled:opacity-60"
             >
               Cancel
             </button>
@@ -425,7 +426,7 @@ const Profile = () => {
               type="submit"
               form="admin-profile-form"
               disabled={profileSaving}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:opacity-60"
             >
               {profileSaving ? 'Saving...' : 'Save changes'}
             </button>
@@ -434,34 +435,33 @@ const Profile = () => {
       >
         <form id="admin-profile-form" onSubmit={handleProfileSubmit} className="space-y-4 p-1">
           <div>
-            <label htmlFor="profile-name" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Full name</label>
+            <label htmlFor="profile-name" className="mb-1.5 block text-sm font-medium text-content-muted">Full name</label>
             <input
               id="profile-name"
               value={profileForm.name}
               onChange={(event) => setProfileForm((current) => ({ ...current, name: event.target.value }))}
               required
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label htmlFor="profile-email" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+            <label htmlFor="profile-email" className="mb-1.5 block text-sm font-medium text-content-muted">Email</label>
             <input
               id="profile-email"
               type="email"
               value={profileForm.email}
               onChange={(event) => setProfileForm((current) => ({ ...current, email: event.target.value }))}
               required
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label htmlFor="profile-mobile" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Mobile</label>
-            <input
+            <label htmlFor="profile-mobile" className="mb-1.5 block text-sm font-medium text-content-muted">Mobile</label>
+            <PhoneInput
               id="profile-mobile"
-              type="tel"
+              label="Mobile"
               value={profileForm.mobile}
-              onChange={(event) => setProfileForm((current) => ({ ...current, mobile: event.target.value }))}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              onChange={(value) => setProfileForm((current) => ({ ...current, mobile: value }))}
             />
           </div>
           <DragDropUpload
@@ -475,16 +475,16 @@ const Profile = () => {
       </Modal>
 
       {/* ── Session Management ── */}
-      <div className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
         {/* Header */}
-        <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400">
+            <div className="p-2 rounded-2xl bg-info-soft text-info">
               <Activity className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900 dark:text-white">Active Login Sessions</h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Manage devices and terminate unauthorized access</p>
+              <h2 className="text-base font-bold text-content">Active Login Sessions</h2>
+              <p className="text-xs text-content-subtle">Manage devices and terminate unauthorized access</p>
             </div>
           </div>
 
@@ -492,7 +492,7 @@ const Profile = () => {
             <button
               onClick={loadSessions}
               disabled={loadingSessions}
-              className="px-3.5 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="px-3.5 py-2 bg-surface-muted hover:bg-surface-muted text-content-muted rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingSessions ? 'animate-spin' : ''}`} />
               Refresh
@@ -501,7 +501,7 @@ const Profile = () => {
             <button
               onClick={handleRevokeAllSessions}
               disabled={revokingAll || sessions.length <= 1 || !sessions.some(s => !s.is_current)}
-              className="px-3.5 py-2 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3.5 py-2 bg-danger-soft hover:bg-danger-hover/60 text-danger border border-danger rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Trash2 className="w-3.5 h-3.5" />
               {revokingAll ? 'Revoking…' : 'Logout All Other Devices'}
@@ -511,8 +511,8 @@ const Profile = () => {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <ManagementTable><table className="w-full text-left text-sm text-gray-600 dark:text-gray-300">
-            <thead className="bg-gray-50/75 dark:bg-gray-800/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-gray-200/60 dark:border-gray-800">
+          <ManagementTable><table className="w-full text-left text-sm text-content-muted">
+            <thead className="bg-surface-muted/75 text-xs font-semibold uppercase tracking-wider text-content-subtle border-b border-border/60">
               <tr>
                 <th className="px-6 py-4">Device &amp; Browser</th>
                 <th className="px-6 py-4">IP Address</th>
@@ -522,23 +522,23 @@ const Profile = () => {
                 <th className="px-6 py-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody className="divide-y divide-border">
               {loadingSessions && sessions.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="6" className="px-6 py-12 text-center text-content-subtle">
                     <div className="flex justify-center items-center gap-2">
-                      <RefreshCw className="w-5 h-5 animate-spin text-blue-500" />
+                      <RefreshCw className="w-5 h-5 animate-spin text-info" />
                       <span>Loading active sessions…</span>
                     </div>
                   </td>
                 </tr>
               ) : sessions.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="6" className="px-6 py-12 text-center text-content-subtle">
                     <div className="max-w-xs mx-auto space-y-2">
-                      <Laptop className="w-8 h-8 text-gray-400 mx-auto" />
-                      <p className="font-medium text-gray-700 dark:text-gray-300">No external sessions detected</p>
-                      <p className="text-xs text-gray-400">Current session is active</p>
+                      <Laptop className="w-8 h-8 text-content-subtle mx-auto" />
+                      <p className="font-medium text-content-muted">No external sessions detected</p>
+                      <p className="text-xs text-content-subtle">Current session is active</p>
                     </div>
                   </td>
                 </tr>
@@ -549,62 +549,62 @@ const Profile = () => {
                   return (
                     <tr
                       key={session.id}
-                      className={`hover:bg-gray-50/60 dark:hover:bg-gray-800/40 transition-colors ${isCurrent ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''}`}
+                      className={`hover:bg-surface-muted/60 transition-colors ${isCurrent ? 'bg-info/20' : ''}`}
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-2xl ${uaInfo.isMobile ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300'}`}>
+                          <div className={`p-2 rounded-2xl ${uaInfo.isMobile ? 'bg-primary-soft text-primary' : 'bg-info-soft text-info'}`}>
                             {uaInfo.isMobile ? <Smartphone className="w-4 h-4" /> : <Laptop className="w-4 h-4" />}
                           </div>
                           <div>
-                            <div className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <div className="font-semibold text-content flex items-center gap-2">
                               <span>{uaInfo.browser} ({uaInfo.os})</span>
                               {session.actor_type && (
-                                <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                                <span className="bg-surface-muted text-content-muted text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-border">
                                   {session.actor_type}
                                 </span>
                               )}
                               {isCurrent && (
-                                <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800">
+                                <span className="bg-success-soft text-inverse text-[10px] font-bold px-2 py-0.5 rounded-full border border-success">
                                   Current
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-gray-400 font-mono truncate max-w-[220px] block" title={session.user_agent}>
+                            <span className="text-[11px] text-content-subtle font-mono truncate max-w-[220px] block" title={session.user_agent}>
                               {session.user_agent || 'Unknown UA'}
                             </span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-gray-700 dark:text-gray-300">{session.ip_address || '127.0.0.1'}</td>
-                      <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">{formatDate(session.created_at)}</td>
-                      <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">
+                      <td className="px-6 py-4 font-mono text-xs text-content-muted">{session.ip_address || '127.0.0.1'}</td>
+                      <td className="px-6 py-4 text-xs text-content-subtle">{formatDate(session.created_at)}</td>
+                      <td className="px-6 py-4 text-xs text-content-subtle">
                         <div>{formatDate(session.last_used_at)}</div>
                         {session.expires_at && (
-                          <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+                          <div className="text-[10px] text-content-subtle mt-0.5">
                             Expires: {formatDate(session.expires_at)}
                           </div>
                         )}
                       </td>
                       <td className="px-6 py-4">
                         {isCurrent ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Active Now
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success">
+                            <span className="w-2 h-2 rounded-full bg-success animate-pulse" /> Active Now
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                            <span className="w-2 h-2 rounded-full bg-gray-400" /> Connected
+                          <span className="inline-flex items-center gap-1.5 text-xs text-content-subtle">
+                            <span className="w-2 h-2 rounded-full bg-surface-muted" /> Connected
                           </span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-right">
                         {isCurrent ? (
-                          <span className="text-xs text-gray-400 italic">This Device</span>
+                          <span className="text-xs text-content-subtle italic">This Device</span>
                         ) : (
                           <button
                             onClick={() => handleRevokeSession(session.id)}
                             disabled={revokingId === session.id}
-                            className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-1.5 rounded-2xl transition-colors border border-transparent hover:border-rose-200 dark:hover:border-rose-800 disabled:opacity-50"
+                            className="text-xs font-semibold text-danger hover:text-danger hover:bg-danger-soft px-3 py-1.5 rounded-2xl transition-colors border border-transparent hover:border-danger disabled:opacity-50"
                           >
                             {revokingId === session.id ? 'Revoking…' : 'Revoke'}
                           </button>

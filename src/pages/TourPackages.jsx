@@ -249,7 +249,7 @@ const TourPackages = () => {
   );
 
   return (
-    <div className=" space-y-3 pb-6">
+    <div className="space-y-3 pb-6">
       <ConfirmDeleteModal
         isOpen={isDeleteModalOpen}
         onClose={() => {
@@ -265,11 +265,11 @@ const TourPackages = () => {
         confirming={deletingPackage}
       />
 
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-violet-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-violet-300 dark:to-indigo-300">Tour Packages</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Create, update, and manage the main travel packages for your catalog.</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">Tour Packages</h1>
+            <p className="mt-1 text-sm text-content-subtle">Create, update, and manage the main travel packages for your catalog.</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -278,7 +278,7 @@ const TourPackages = () => {
               aria-label="Refresh tour packages"
               title="Refresh tour packages"
               onClick={() => loadPackages(currentPage, itemsPerPage, selectedDestination)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -288,7 +288,7 @@ const TourPackages = () => {
               aria-label="Add package"
               title="Add package"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-50 sm:px-4"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add package</span>
@@ -299,30 +299,26 @@ const TourPackages = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="mt-5 px-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search packages..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              selectedDestination
-                ? 'border-violet-400 bg-violet-50 text-violet-700 dark:border-violet-700 dark:bg-violet-950/30 dark:text-violet-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${selectedDestination ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {selectedDestination && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
                 1
               </span>
             )}
@@ -337,14 +333,14 @@ const TourPackages = () => {
                 setCurrentPage(1);
                 loadPackages(1, itemsPerPage, '');
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
@@ -367,14 +363,14 @@ const TourPackages = () => {
                 loadPackages(1, itemsPerPage, '');
                 setIsFilterOpen(false);
               }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setIsFilterOpen(false)}
-              className="flex-1 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700"
+              className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
             >
               Apply
             </button>
@@ -383,7 +379,7 @@ const TourPackages = () => {
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Destination</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Destination</label>
             <SelectField
               options={[{ value: '', label: 'All Destinations' }, ...destinations]}
               value={
@@ -408,60 +404,60 @@ const TourPackages = () => {
         </div>
       </Modal>
 
-      <div className="overflow-hidden md:rounded-2xl md:border md:border-gray-200 md:bg-white md:shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? (
-          <div className="p-12 text-center text-sm text-gray-500">Loading packages...</div>
+          <div className="p-12 text-center text-sm text-content-subtle">Loading packages...</div>
         ) : filteredPackages.length === 0 ? (
-          <div className="p-12 text-center text-sm text-gray-500">No tour packages found.</div>
+          <div className="p-12 text-center text-sm text-content-subtle">No tour packages found.</div>
         ) : (
           <div className="overflow-x-auto">
-            <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800/70">
+            <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+              <thead className="bg-surface-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Package</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Destination</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Type</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Package</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Destination</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Type</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {filteredPackages.map((tour) => (
                   <tr
                     key={tour.id}
                     onClick={() => goToPackageVariants(tour)}
                     title="Click to view tour variants"
-                    className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className="cursor-pointer hover:bg-surface-muted"
                   >
                     <td className="px-4 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-900/30 dark:text-violet-300">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary sm:h-10 sm:w-10">
                           <Package2 className="h-4 w-4" />
                         </div>
-                        <div>
-                          <div className="font-semibold text-gray-900 dark:text-white">{tour.title}</div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400">{tour.tour_code || tour.slug || 'N/A'}</div>
+                        <div className="min-w-0">
+                          <div className="break-words text-xs font-semibold leading-5 text-content sm:text-sm sm:leading-normal">{tour.title}</div>
+                          <div className="text-[10px] text-content-subtle sm:text-xs">{tour.tour_code || tour.slug || 'N/A'}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-700 dark:text-gray-300">{tour.destination || 'N/A'}</td>
+                    <td className="px-4 py-4 text-sm text-content-muted">{tour.destination || 'N/A'}</td>
                     <td className="px-4 py-4">
-                      <span className="inline-flex rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                      <span className="inline-flex rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
                         {tour.type || 'DOMESTIC'}
                       </span>
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex flex-col gap-1">
                         <span className={[
-                          'inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-semibold',
+                          'inline-flex w-fit rounded-full border px-3 py-1 text-xs font-semibold',
                           tour.is_active === false
-                            ? 'border-red-200 bg-red-50 text-red-600 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300',
+                            ? 'border border-danger bg-danger-soft text-danger'
+                            : 'border border-success bg-success-soft text-success',
                         ].join(' ')}>
                           {tour.is_active === false ? 'Inactive' : 'Active'}
                         </span>
                         {tour.is_featured && (
-                          <span className="inline-flex w-fit rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
+                          <span className="inline-flex w-fit rounded-full border border-warning bg-warning-soft px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-warning">
                             Featured
                           </span>
                         )}
@@ -474,18 +470,18 @@ const TourPackages = () => {
                           actions={[
                             {
                               label: 'Manage Variants',
-                              icon: <Layers className="h-4 w-4 text-violet-500" />,
+                              icon: <Layers className="h-4 w-4 text-primary" />,
                               onClick: () => navigate(getPackageVariantsPath(tour.id)),
                             },
                             {
                               label: 'Edit Package',
-                              icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                              icon: <Pencil className="h-4 w-4 text-info" />,
                               onClick: () => openEditModal(tour),
                             },
                             {
                               label: 'Delete Package',
-                              icon: <Trash2 className="h-4 w-4 text-red-500" />,
-                              className: 'text-red-600 hover:text-red-700 dark:text-red-400',
+                              icon: <Trash2 className="h-4 w-4 text-danger" />,
+                              className: 'text-danger hover:text-danger',
                               onClick: () => handleDelete(tour),
                             },
                           ]}
@@ -526,10 +522,10 @@ const TourPackages = () => {
             <button type="button" onClick={() => {
               setIsModalOpen(false);
               resetForm();
-            }} className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+            }} className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted">
               Cancel
             </button>
-            <button type="submit" form="tour-package-form" disabled={saving} className="rounded-2xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" form="tour-package-form" disabled={saving} className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {saving ? 'Saving...' : editingPackage ? 'Save changes' : 'Create package'}
             </button>
           </div>
@@ -538,40 +534,40 @@ const TourPackages = () => {
         <form id="tour-package-form" onSubmit={handleSubmit} className="space-y-5 p-1">
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Tour code</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Tour code</label>
               <input
                 value={formState.tour_code}
                 onChange={(event) => handleFieldChange('tour_code', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="e.g. COB-HT-101"
                 required
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Slug</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Slug</label>
               <input
                 value={formState.slug}
                 onChange={(event) => handleFieldChange('slug', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="darjeeling-hill-escape"
                 required
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Title</label>
               <input
                 value={formState.title}
                 onChange={(event) => handleFieldChange('title', event.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Package title"
                 required
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Type</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Type</label>
               <SelectField
                 options={packageTypeOptions}
                 value={packageTypeOptions.find((option) => option.value === formState.type) || null}
@@ -584,7 +580,7 @@ const TourPackages = () => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Destination</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Destination</label>
               <SelectField
                 options={formDestinations}
                 value={formDestinations.find((destination) => destination.value === formState.destination_id) || null}
@@ -599,33 +595,33 @@ const TourPackages = () => {
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Description</label>
               <textarea
                 value={formState.description}
                 onChange={(event) => handleFieldChange('description', event.target.value)}
                 rows={4}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Package description"
               />
             </div>
 
             <div className="md:col-span-2 flex flex-wrap gap-4">
-              <label className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted">
                 <input
                   type="checkbox"
                   checked={formState.is_featured}
                   onChange={(event) => handleFieldChange('is_featured', event.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+                  className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
                 />
                 Featured
               </label>
 
-              <label className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted">
                 <input
                   type="checkbox"
                   checked={formState.is_active}
                   onChange={(event) => handleFieldChange('is_active', event.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+                  className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
                 />
                 Active
               </label>

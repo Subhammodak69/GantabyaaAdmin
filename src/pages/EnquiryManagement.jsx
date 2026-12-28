@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import Modal from '../component/common/Modal';
+import PhoneInput from '../component/common/PhoneInput';
 import CustomDatePicker from '../component/common/CustomDatePicker';
 import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
@@ -177,39 +178,39 @@ const getOptionLabel = (options, value) =>
   options.find((option) => option.value === value)?.label || value || 'Not specified';
 
 const statusBadgeClasses = {
-  NEW: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/40 dark:bg-blue-900/20 dark:text-blue-300',
-  IN_PROGRESS: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300',
-  QUOTED: 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/40 dark:bg-indigo-900/20 dark:text-indigo-300',
-  CONVERTED: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300',
-  CLOSED: 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  CANCELLED: 'border-gray-200 bg-gray-100 text-gray-700 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-300',
+  NEW: 'border border-info bg-info-soft text-info',
+  IN_PROGRESS: 'border border-warning bg-warning-soft text-warning',
+  QUOTED: 'border border-primary bg-primary-soft text-primary',
+  CONVERTED: 'border border-success bg-success-soft text-success',
+  CLOSED: 'border border-border bg-surface-muted text-content-muted',
+  CANCELLED: 'border border-border bg-surface-muted text-content-muted',
 };
 
 const EnquiryCreatePageShell = ({ title, icon: Icon, onClose, footer, children }) => (
   <div className="flex min-h-[calc(100vh-6rem)] w-full flex-col">
-    <header className="mb-2 flex items-center justify-between gap-4 border-b border-gray-200/70 px-1 py-3 dark:border-gray-700/70">
+    <header className="mb-2 flex items-center justify-between gap-4 border-b border-border/70 px-1 py-3">
       <div className="flex items-center gap-3">
         {Icon && (
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/40">
-            <Icon size={18} className="text-emerald-600 dark:text-emerald-400" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-soft">
+            <Icon size={18} className="text-success" />
           </span>
         )}
         <div>
-          <h1 className="text-lg font-semibold text-slate-800 dark:text-gray-100">{title}</h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Create an enquiry in a few guided steps.</p>
+          <h1 className="text-lg font-semibold text-content">{title}</h1>
+          <p className="text-xs text-content-subtle">Create an enquiry in a few guided steps.</p>
         </div>
       </div>
       <button
         type="button"
         onClick={onClose}
-        className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+        className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-content-muted hover:bg-surface-muted"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to enquiries
       </button>
     </header>
     <main className="flex-1 py-3">{children}</main>
-    <footer className="border-t border-gray-200/70 px-1 py-4 dark:border-gray-700/70">
+    <footer className="border-t border-border/70 px-1 py-4">
       {footer}
     </footer>
   </div>
@@ -299,7 +300,7 @@ const EnquiryManagement = () => {
       if (Array.isArray(payload?.data)) {
         const options = payload.data.map((v) => ({
           value: v.id,
-          label: `${v.name || 'Standard'} ${v.season_name ? `(${v.season_name})` : ''} - â‚¹${v.selling_price || v.list_price || 0}`,
+          label: `${v.name || 'Standard'} ${v.season_name ? `(${v.season_name})` : ''} - ₹${v.selling_price || v.list_price || 0}`,
           raw: v,
         }));
         setPackageVariants(options);
@@ -572,7 +573,7 @@ const EnquiryManagement = () => {
     const matchedCustomer = customerMatch.customer;
     const matchedCustomerOption = matchedCustomer ? customerToOption(matchedCustomer) : null;
 
-    const normalize = (value) => value?.trim().toLowerCase().replace(/\s+/g, ' ') || '';
+    const normalize = (value) => value?.trim().toLowerCase().replace(/\s+/g, '') || '';
     const findOption = (options, value, labels) => {
       const target = normalize(value);
       if (!target) return null;
@@ -792,21 +793,21 @@ const EnquiryManagement = () => {
   }, [enquiries, searchTerm, statusFilter, typeFilter, channelFilter]);
 
   const inputClass =
-    'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
-  const labelClass = 'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300';
+    'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
+  const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
 
   return (
     <div className={isCreatePage ? 'w-full' : 'space-y-3 pb-6'}>
       {!isCreatePage && (
         <>
       {/* Header */}
-      <div className="px-2 text-slate-900 dark:text-slate-100">
+      <div className="px-2 text-content">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="mt-1 bg-gradient-to-r from-slate-900 via-indigo-600 to-violet-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-indigo-300 dark:to-violet-300">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl text-content">
               Enquiry Management
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-content-subtle">
               Track and convert incoming customer leads, holiday packages, hotel and custom trip queries.
             </p>
           </div>
@@ -817,7 +818,7 @@ const EnquiryManagement = () => {
               aria-label="Refresh enquiries"
               title="Refresh enquiries"
               onClick={() => loadEnquiries(currentPage, itemsPerPage)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -827,7 +828,7 @@ const EnquiryManagement = () => {
               aria-label="Add enquiry"
               title="Add enquiry"
               onClick={openCreatePage}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white p-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 shadow-xs border border-gray-200 sm:px-4 dark:border-gray-700 dark:bg-gray-800 dark:text-indigo-400 dark:hover:bg-gray-700"
+              className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add enquiry</span>
@@ -838,30 +839,26 @@ const EnquiryManagement = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="mt-5 px-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search code, name, phone..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              statusFilter !== 'ALL' || typeFilter !== 'ALL' || channelFilter !== 'ALL'
-                ? 'border-indigo-400 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-3 text-sm font-semibold transition sm:px-4 ${statusFilter !== 'ALL' || typeFilter !== 'ALL' || channelFilter !== 'ALL' ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {(statusFilter !== 'ALL' || typeFilter !== 'ALL' || channelFilter !== 'ALL') && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-inverse">
                 {[statusFilter !== 'ALL', typeFilter !== 'ALL', channelFilter !== 'ALL'].filter(Boolean).length}
               </span>
             )}
@@ -876,14 +873,14 @@ const EnquiryManagement = () => {
                 setTypeFilter('ALL');
                 setChannelFilter('ALL');
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredEnquiries.length} record{filteredEnquiries.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -906,14 +903,14 @@ const EnquiryManagement = () => {
                 setChannelFilter('ALL');
                 setIsFilterOpen(false);
               }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setIsFilterOpen(false)}
-              className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover"
             >
               Apply
             </button>
@@ -922,7 +919,7 @@ const EnquiryManagement = () => {
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Status</label>
             <SelectField
               options={[{ value: 'ALL', label: 'All Statuses' }, ...STATUSES]}
               value={[{ value: 'ALL', label: 'All Statuses' }, ...STATUSES].find((s) => s.value === statusFilter)}
@@ -933,7 +930,7 @@ const EnquiryManagement = () => {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Enquiry Type</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Enquiry Type</label>
             <SelectField
               options={[{ value: 'ALL', label: 'All Types' }, ...ENQUIRY_TYPES]}
               value={[{ value: 'ALL', label: 'All Types' }, ...ENQUIRY_TYPES].find((t) => t.value === typeFilter)}
@@ -944,7 +941,7 @@ const EnquiryManagement = () => {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Channel</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Channel</label>
             <SelectField
               options={[{ value: 'ALL', label: 'All Channels' }, ...CHANNELS]}
               value={[{ value: 'ALL', label: 'All Channels' }, ...CHANNELS].find((c) => c.value === channelFilter)}
@@ -958,17 +955,17 @@ const EnquiryManagement = () => {
       </Modal>
 
       {/* Enquiries Table */}
-      <div className="overflow-hidden md:rounded-2xl md:border md:border-gray-200 md:bg-white md:shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:rounded-2xl md:shadow-sm">
         {loading ? (
-          <div className="p-12 text-center text-sm text-gray-500">
+          <div className="p-12 text-center text-sm text-content-subtle">
             Loading customer enquiries...
           </div>
         ) : filteredEnquiries.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-400">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-soft text-primary">
               <HelpCircle className="h-6 w-6" />
             </div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-content-subtle">
               {searchTerm || statusFilter !== 'ALL' || typeFilter !== 'ALL' || channelFilter !== 'ALL'
                 ? 'No enquiries match your selected filters.'
                 : 'No customer enquiries recorded yet.'}
@@ -977,7 +974,7 @@ const EnquiryManagement = () => {
               <button
                 type="button"
                 onClick={openCreatePage}
-                className="mt-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="mt-1 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-inverse hover:bg-primary-hover"
               >
                 Add first enquiry
               </button>
@@ -985,18 +982,18 @@ const EnquiryManagement = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800/70">
+            <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+              <thead className="bg-surface-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Code & Type</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Customer / Contact</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Requirements & Travel</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Channel</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200">Status & Lead Score</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Code & Type</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Customer / Contact</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Requirements & Travel</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Channel</th>
+                  <th className="px-4 py-3 font-semibold text-content-muted">Status & Lead Score</th>
+                  <th className="px-4 py-3 text-right font-semibold text-content-muted">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-border">
                 {filteredEnquiries.map((enq) => {
                   const leadScore = enq.lead?.lead_score;
                   const destTitle = destMap[enq.destination_id];
@@ -1004,7 +1001,7 @@ const EnquiryManagement = () => {
                   const travelPreferences = [
                     enq.hotel_category && getOptionLabel(HOTEL_CATEGORIES, enq.hotel_category),
                     enq.room_type && `${getOptionLabel(ROOM_TYPES, enq.room_type)} room`,
-                    enq.vehicle_type && `${getOptionLabel(VEHICLE_TYPES, enq.vehicle_type)}${enq.vehicle_count ? ` (${enq.vehicle_count})` : ''}`,
+                    enq.vehicle_type && `${getOptionLabel(VEHICLE_TYPES, enq.vehicle_type)}${enq.vehicle_count ?` (${enq.vehicle_count})` : ''}`,
                     !enq.vehicle_type && enq.vehicle_count ? `${enq.vehicle_count} vehicles` : null,
                   ].filter(Boolean).join(' · ');
 
@@ -1012,7 +1009,7 @@ const EnquiryManagement = () => {
                     <tr
                       key={enq.id}
                       onClick={() => openEnquiryDetails(enq)}
-                      className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer"
+                      className="hover:bg-surface-muted transition-colors cursor-pointer"
                     >
                       {/* Enquiry Code & Type */}
                       <td className="px-4 py-4">
@@ -1023,14 +1020,14 @@ const EnquiryManagement = () => {
                               event.stopPropagation();
                               navigate(`/enquiries/${enq.id}/lead`, { state: { enquiry: enq } });
                             }}
-                            className="w-fit font-mono text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400"
+                            className="w-fit font-mono text-xs font-bold text-primary hover:underline"
                           >
                             {enq.enquiry_code || '—'}
                           </button>
-                          <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                          <span className="text-xs font-semibold text-content mt-0.5">
                             {enq.enquiry_type?.replace(/_/g, ' ') || 'Fixed Tour'}
                           </span>
-                          <span className="text-[11px] text-gray-400 mt-0.5">
+                          <span className="text-[11px] text-content-subtle mt-0.5">
                             {formatDate(enq.created_at)}
                           </span>
                         </div>
@@ -1039,18 +1036,18 @@ const EnquiryManagement = () => {
                       {/* Customer / Contact */}
                       <td className="px-4 py-4">
                         <div className="flex flex-col">
-                          <span className="font-semibold text-gray-900 dark:text-white">
+                          <span className="font-semibold text-content">
                             {enq.enquirer_name || 'Anonymous Visitor'}
                           </span>
                           {enq.enquirer_phone && (
-                            <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 mt-0.5">
-                              <Phone className="h-3 w-3 text-emerald-500 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-xs text-content-muted mt-0.5">
+                              <Phone className="h-3 w-3 text-success shrink-0" />
                               <span>{enq.enquirer_phone}</span>
                             </div>
                           )}
                           {enq.enquirer_email && (
-                            <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                              <Mail className="h-3 w-3 text-blue-400 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-xs text-content-subtle mt-0.5">
+                              <Mail className="h-3 w-3 text-info shrink-0" />
                               <span className="truncate max-w-xs">{enq.enquirer_email}</span>
                             </div>
                           )}
@@ -1059,19 +1056,19 @@ const EnquiryManagement = () => {
 
                       {/* Requirements & Travel */}
                       <td className="px-4 py-4 max-w-xs">
-                        <div className="flex flex-col gap-0.5">
+                        <div className="flex flex-col gap-1">
                           {destTitle && (
-                            <div className="flex items-center gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
-                              <MapPin className="h-3 w-3 text-indigo-500 shrink-0" />
+                            <div className="flex items-center gap-1 text-xs font-medium text-content">
+                              <MapPin className="h-3 w-3 text-primary shrink-0" />
                               <span className="truncate">{destTitle}</span>
                             </div>
                           )}
                           {pkgTitle && (
-                            <div className="text-xs text-indigo-600 dark:text-indigo-400 truncate">
+                            <div className="text-xs text-primary truncate">
                               Package: {pkgTitle}
                             </div>
                           )}
-                          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                          <div className="flex items-center gap-2 text-xs text-content-subtle mt-0.5">
                             <span className="flex items-center gap-1">
                               <Calendar className="h-3 w-3" />
                               {formatShortDate(enq.travel_date)}
@@ -1081,18 +1078,18 @@ const EnquiryManagement = () => {
                                 <UsersIcon className="h-3 w-3" />
                                 {Number(enq.adult_count || 0) +
                                   Number(enq.child_count || 0) +
-                                  Number(enq.senior_count || 0)}{' '}
+                                  Number(enq.senior_count || 0)}{''}
                                 Pax
                               </span>
                             ) : null}
                           </div>
                           {travelPreferences && (
-                            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                            <p className="text-[11px] text-content-subtle mt-0.5 truncate">
                               {travelPreferences}
                             </p>
                           )}
                           {enq.message && (
-                            <p className="text-xs text-gray-400 line-clamp-1 italic mt-0.5">
+                            <p className="text-xs text-content-subtle line-clamp-1 italic mt-0.5">
                               &ldquo;{enq.message}&rdquo;
                             </p>
                           )}
@@ -1101,7 +1098,7 @@ const EnquiryManagement = () => {
 
                       {/* Channel */}
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                        <span className="inline-flex items-center rounded-md bg-surface-muted px-3 py-1 text-xs font-medium text-content-muted">
                           {enq.channel || 'WEBSITE'}
                         </span>
                       </td>
@@ -1110,16 +1107,14 @@ const EnquiryManagement = () => {
                       <td className="px-4 py-4 whitespace-nowrap">
                         <div className="flex flex-col gap-1.5">
                           <span
-                            className={`inline-flex items-center w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                              statusBadgeClasses[enq.status] || statusBadgeClasses.NEW
-                            }`}
+                            className={`inline-flex items-center w-fit rounded-full border px-3 py-0.5 text-xs font-semibold ${ statusBadgeClasses[enq.status] || statusBadgeClasses.NEW }`}
                           >
                             {enq.status || 'NEW'}
                           </span>
                           {leadScore !== undefined && leadScore !== null && (
-                            <div className="flex items-center gap-1 text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                              <TrendingUp className="h-3 w-3 text-indigo-500" />
-                              Score: <span className="font-semibold text-gray-700 dark:text-gray-200">{leadScore}</span>
+                            <div className="flex items-center gap-1 text-[11px] font-medium text-content-subtle">
+                              <TrendingUp className="h-3 w-3 text-primary" />
+                              Score: <span className="font-semibold text-content-muted">{leadScore}</span>
                             </div>
                           )}
                         </div>
@@ -1132,12 +1127,12 @@ const EnquiryManagement = () => {
                           actions={[
                             {
                               label: 'Manage Lead',
-                              icon: <TrendingUp className="h-4 w-4 text-indigo-500" />,
+                              icon: <TrendingUp className="h-4 w-4 text-primary" />,
                               onClick: () => navigate(`/enquiries/${enq.id}/lead`, { state: { enquiry: enq } }),
                             },
                             {
                               label: 'Update Status',
-                              icon: <Pencil className="h-4 w-4 text-blue-500" />,
+                              icon: <Pencil className="h-4 w-4 text-info" />,
                               onClick: () => openEditModal(enq),
                             },
                           ]}
@@ -1171,7 +1166,7 @@ const EnquiryManagement = () => {
         icon={HelpCircle}
         footer={(
           <div className="flex items-center justify-between w-full">
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-content-subtle">
               Step {createStep} of {CREATE_STEPS.length}
             </span>
             <div className="flex items-center gap-3">
@@ -1179,7 +1174,7 @@ const EnquiryManagement = () => {
                 <button
                   type="button"
                   onClick={goPrevStep}
-                  className="inline-flex items-center gap-1.5 rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                  className="inline-flex items-center gap-1.5 rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted transition"
                 >
                   <ArrowLeft className="h-4 w-4" /> Back
                 </button>
@@ -1190,7 +1185,7 @@ const EnquiryManagement = () => {
                   type="button"
                   onClick={goNextStep}
                   disabled={!isCreateStepValid(createStep)}
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Continue <ArrowRight className="h-4 w-4" />
                 </button>
@@ -1200,7 +1195,7 @@ const EnquiryManagement = () => {
                   type="submit"
                   form="create-enquiry-form"
                   disabled={saving || !isCreateStepValid(createStep)}
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? 'Recording...' : <><Check className="h-4 w-4" /> Create Enquiry</>}
                 </button>
@@ -1209,11 +1204,11 @@ const EnquiryManagement = () => {
           </div>
         )}
       >
-        <div className="mb-6 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+        <div className="mb-6 rounded-2xl border border-primary bg-primary-soft/50 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Import a WhatsApp enquiry</h3>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <h3 className="text-sm font-semibold text-content">Import a WhatsApp enquiry</h3>
+              <p className="mt-1 text-xs text-content-subtle">
                 Paste the customer's message to prefill this form, then review the details before creating it.
               </p>
             </div>
@@ -1221,7 +1216,7 @@ const EnquiryManagement = () => {
               type="button"
               aria-expanded={whatsappImportOpen}
               onClick={() => setWhatsappImportOpen((open) => !open)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 dark:border-indigo-800 dark:bg-gray-800 dark:text-indigo-300 dark:hover:bg-gray-700"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-primary bg-surface px-3.5 py-2 text-sm font-semibold text-primary transition hover:bg-primary-soft"
             >
               <FileText className="h-4 w-4" />
               {whatsappImportOpen ? 'Close import' : 'Paste WhatsApp message'}
@@ -1243,7 +1238,7 @@ const EnquiryManagement = () => {
                   type="button"
                   onClick={importWhatsAppEnquiry}
                   disabled={!whatsappImportText.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-inverse transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" /> Extract details
                 </button>
@@ -1254,12 +1249,12 @@ const EnquiryManagement = () => {
         <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
           <aside className="min-w-0">
             <div className="mb-5 lg:hidden">
-              <div className="mb-2 flex items-center justify-between text-xs font-semibold text-gray-500 dark:text-gray-400">
+              <div className="mb-2 flex items-center justify-between text-xs font-semibold text-content-subtle">
                 <span>Step {createStep} of {CREATE_STEPS.length}</span>
                 <span>{currentCreateStep.label}</span>
               </div>
               <div
-                className="h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+                className="h-1.5 overflow-hidden rounded-full bg-surface-muted"
                 role="progressbar"
                 aria-label="Enquiry creation progress"
                 aria-valuemin={1}
@@ -1267,13 +1262,13 @@ const EnquiryManagement = () => {
                 aria-valuenow={createStep}
               >
                 <div
-                  className="h-full rounded-full bg-indigo-600 transition-all"
+                  className="h-full rounded-full bg-primary transition-[width]"
                   style={{ width: `${(createStep / CREATE_STEPS.length) * 100}%` }}
                 />
               </div>
             </div>
             <nav aria-label="Enquiry creation steps" className="hidden lg:block">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Enquiry setup</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-content-subtle">Enquiry setup</p>
               <ol className="mt-4 space-y-1">
                 {CREATE_STEPS.map((step) => {
                   const isComplete = step.id < createStep;
@@ -1285,28 +1280,16 @@ const EnquiryManagement = () => {
                         aria-current={isCurrent ? 'step' : undefined}
                         disabled={!isComplete}
                         onClick={() => setCreateStep(step.id)}
-                        className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-left transition ${
-                          isCurrent
-                            ? 'bg-indigo-50/80 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300'
-                            : isComplete
-                            ? 'text-emerald-700 hover:bg-emerald-50/70 dark:text-emerald-400 dark:hover:bg-emerald-950/20'
-                            : 'text-gray-400 dark:text-gray-500'
-                        } ${!isComplete ? 'cursor-default' : 'cursor-pointer'}`}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${isCurrent ? 'bg-primary-soft/80 text-primary' : isComplete ? 'text-success hover:bg-success-soft/70' : 'text-content-subtle'} ${!isComplete ? 'cursor-default disabled:opacity-100' : 'cursor-pointer'}`}
                       >
                         <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                            isCurrent
-                              ? 'bg-indigo-600 text-white'
-                              : isComplete
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                              : 'bg-gray-100 text-gray-400 dark:bg-gray-800'
-                          }`}
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isCurrent ? 'bg-primary text-inverse' : isComplete ? 'bg-success-soft text-success' : 'bg-surface-muted text-content-subtle'}`}
                         >
                           {isComplete ? <Check className="h-4 w-4" /> : step.id}
                         </span>
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold">{step.label}</span>
-                          <span className="mt-0.5 block text-[11px] leading-4 text-gray-500 dark:text-gray-400">
+                          <span className={`mt-0.5 block text-[11px] leading-4 ${isCurrent ? 'text-primary' : 'text-content-subtle'}`}>
                             {step.description}
                           </span>
                         </span>
@@ -1319,14 +1302,14 @@ const EnquiryManagement = () => {
           </aside>
 
           <section className="min-w-0">
-            <div className="mb-5 border-b border-gray-200/70 pb-4 dark:border-gray-700/70">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <div className="mb-5 border-b border-border/70 pb-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
                 Step {String(createStep).padStart(2, '0')} / {String(CREATE_STEPS.length).padStart(2, '0')}
               </p>
-              <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
+              <h2 className="mt-1 text-xl font-bold text-content">
                 {currentCreateStep.label}
               </h2>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p className="mt-1 text-sm text-content-subtle">
                 {currentCreateStep.description}
               </p>
             </div>
@@ -1345,16 +1328,16 @@ const EnquiryManagement = () => {
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-1">
                 <div>
-                  <h4 className="text-sm font-bold text-gray-900 dark:text-white">Who is this enquiry for?</h4>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Link to an existing customer or enter new contact details.</p>
+                  <h4 className="text-sm font-bold text-content">Who is this enquiry for?</h4>
+                  <p className="text-xs text-content-subtle mt-0.5">Link to an existing customer or enter new contact details.</p>
                 </div>
-                <div className="inline-flex rounded-xl bg-gray-100 dark:bg-gray-800 p-1 shrink-0">
+                <div className="inline-flex rounded-xl bg-surface-muted p-1 shrink-0">
                   <button type="button" onClick={() => setCustomerType('SYSTEM')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition ${customerType === 'SYSTEM' ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'}`}>
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition ${customerType === 'SYSTEM' ? 'bg-surface-muted text-primary shadow-sm' : 'text-content-subtle hover:text-content-muted'}`}>
                     <UserCheck className="w-3.5 h-3.5" /> Existing
                   </button>
                   <button type="button" onClick={() => { setCustomerType('MANUAL'); setSelectedCustomerOption(null); setCustomerSelectionRequired(false); setCreateForm((prev) => ({ ...prev, customer_id: '' })); }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition ${customerType === 'MANUAL' ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'}`}>
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition ${customerType === 'MANUAL' ? 'bg-surface-muted text-primary shadow-sm' : 'text-content-subtle hover:text-content-muted'}`}>
                     <UserPlus className="w-3.5 h-3.5" /> New
                   </button>
                 </div>
@@ -1379,7 +1362,7 @@ const EnquiryManagement = () => {
                     placeholder={customersLoading ? 'Loading customers...' : 'Search by name, phone, or email...'}
                     isClearable menuPlacement="auto"
                   />
-                  <p className="mt-1 text-xs text-gray-400">Auto-fills contact details below.</p>
+                  <p className="mt-1 text-xs text-content-subtle">Auto-fills contact details below.</p>
                 </div>
               )}
 
@@ -1387,11 +1370,11 @@ const EnquiryManagement = () => {
                 <div>
                   <label className={labelClass}>Customer name</label>
                   <input type="text" value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} placeholder="e.g. John Doe" className={inputClass} />
-                  <p className="mt-1 text-xs text-gray-400">Optional if phone or email is provided.</p>
+                  <p className="mt-1 text-xs text-content-subtle">Optional if phone or email is provided.</p>
                 </div>
                 <div>
-                  <label className={labelClass}>Phone number</label>
-                  <input type="tel" value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} placeholder="+91 9876543210" className={inputClass} />
+                  <label htmlFor="enquiry-phone" className={labelClass}>Phone number</label>
+                  <PhoneInput id="enquiry-phone" label="Phone number" value={createForm.phone} onChange={(value) => setCreateForm((current) => ({ ...current, phone: value }))} />
                 </div>
                 <div>
                   <label className={labelClass}>Email address</label>
@@ -1405,13 +1388,13 @@ const EnquiryManagement = () => {
           {createStep === 2 && (
             <div className="space-y-5">
               <div className="mb-1">
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Enquiry source & type</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">How did this lead reach you, and what are they looking for?</p>
+                <h4 className="text-sm font-bold text-content">Enquiry source & type</h4>
+                <p className="text-xs text-content-subtle mt-0.5">How did this lead reach you, and what are they looking for?</p>
               </div>
 
               <div>
                 <label className={labelClass}>Enquiry type</label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
                   {ENQUIRY_TYPES.map((t) => (
                     <button key={t.value} type="button"
                       onClick={() => {
@@ -1422,10 +1405,10 @@ const EnquiryManagement = () => {
                         }));
                         if (t.value === 'CUSTOM_TOUR') setTripSelectionType('DESTINATION');
                       }}
-                      className={`rounded-xl border px-3 py-3 text-xs font-semibold text-left transition ${createForm.enquiry_type === t.value ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-400'}`}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left text-xs font-semibold transition ${createForm.enquiry_type === t.value ? 'border border-primary bg-primary-soft text-primary' : 'border border-border bg-surface-muted text-content-muted hover:border-border-strong hover:bg-surface-muted'}`}
                     >
-                      {createForm.enquiry_type === t.value && <Check className="h-3 w-3 text-indigo-500 mb-1" />}
-                      {t.label}
+                      <span className="min-w-0">{t.label}</span>
+                      {createForm.enquiry_type === t.value && <Check className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />}
                     </button>
                   ))}
                 </div>
@@ -1433,14 +1416,14 @@ const EnquiryManagement = () => {
 
               <div>
                 <label className={labelClass}>Source channel</label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
                   {CHANNELS.map((c) => (
                     <button key={c.value} type="button"
                       onClick={() => setCreateForm({ ...createForm, channel: c.value })}
-                      className={`rounded-xl border px-3 py-3 text-xs font-semibold text-left transition ${createForm.channel === c.value ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300' : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-400'}`}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left text-xs font-semibold transition ${createForm.channel === c.value ? 'border border-success bg-success-soft text-success' : 'border border-border bg-surface-muted text-content-muted hover:border-border-strong hover:bg-surface-muted'}`}
                     >
-                      {createForm.channel === c.value && <Check className="h-3 w-3 text-emerald-500 mb-1" />}
-                      {c.label}
+                      <span className="min-w-0">{c.label}</span>
+                      {createForm.channel === c.value && <Check className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />}
                     </button>
                   ))}
                 </div>
@@ -1452,8 +1435,8 @@ const EnquiryManagement = () => {
           {createStep === 3 && (
             <div className="space-y-4">
               <div className="mb-1">
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Trip selection</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <h4 className="text-sm font-bold text-content">Trip selection</h4>
+                <p className="text-xs text-content-subtle mt-0.5">
                   Select a destination or a specific tour package.
                 </p>
               </div>
@@ -1461,13 +1444,9 @@ const EnquiryManagement = () => {
               {/* Radio Button Selector */}
               <div>
                 <label className={labelClass}>Choose selection mode</label>
-                <div className="grid grid-cols-2 gap-3 mt-1">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-3 mt-1">
                   <label
-                    className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
-                      tripSelectionType === 'DESTINATION'
-                        ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20'
-                        : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750'
-                    }`}
+                    className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-colors ${tripSelectionType === 'DESTINATION' ? 'border-primary bg-primary-soft/60 text-primary ring-2 ring-primary/20' : 'border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
                   >
                     <input
                       type="radio"
@@ -1484,11 +1463,11 @@ const EnquiryManagement = () => {
                         }));
                         setPackageVariants([]);
                       }}
-                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      className="border h-4 w-4 text-primary focus:ring-primary border-border-strong"
                     />
                     <div>
                       <span className="text-sm font-bold block">By Destination</span>
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                      <span className="text-[11px] text-content-subtle">
                         {createForm.enquiry_type === 'CUSTOM_TOUR'
                           ? 'Choose where the customer wants a custom itinerary'
                           : 'Select the destination for this enquiry'}
@@ -1497,11 +1476,7 @@ const EnquiryManagement = () => {
                   </label>
 
                   <label
-                    className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
-                      tripSelectionType === 'PACKAGE'
-                        ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20'
-                        : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750'
-                    }`}
+                    className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-colors ${tripSelectionType === 'PACKAGE' ? 'border-primary bg-primary-soft/60 text-primary ring-2 ring-primary/20' : 'border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
                   >
                     <input
                       type="radio"
@@ -1516,11 +1491,11 @@ const EnquiryManagement = () => {
                           destination_id: '',
                         }));
                       }}
-                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      className="border h-4 w-4 text-primary focus:ring-primary border-border-strong"
                     />
                     <div>
                       <span className="text-sm font-bold block">By Tour Package</span>
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                      <span className="text-[11px] text-content-subtle">
                         Select a package and an optional variant
                       </span>
                     </div>
@@ -1533,7 +1508,7 @@ const EnquiryManagement = () => {
                 <div className="space-y-4 pt-1">
                   <div>
                     <label className={labelClass}>
-                      Destination <span className="text-red-500">*</span>
+                      Destination <span className="text-danger">*</span>
                     </label>
                     <SelectField
                       options={destinations}
@@ -1562,7 +1537,7 @@ const EnquiryManagement = () => {
                 <div className="space-y-4 pt-1">
                   <div>
                     <label className={labelClass}>
-                      Tour package <span className="text-red-500">*</span>
+                      Tour package <span className="text-danger">*</span>
                     </label>
                     <SelectField
                       options={packages}
@@ -1590,7 +1565,7 @@ const EnquiryManagement = () => {
                     <label className={labelClass}>
                       Package variant
                       {createForm.package_id && !variantsLoading && packageVariants.length > 0 && (
-                        <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-600 dark:bg-violet-900/40 dark:text-violet-400">
+                        <span className="ml-2 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
                           {packageVariants.length} variants
                         </span>
                       )}
@@ -1635,12 +1610,12 @@ const EnquiryManagement = () => {
                       return (
                         <div className="mt-2 flex flex-wrap gap-2">
                           {rv.duration_days && (
-                            <span className="inline-flex items-center rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+                            <span className="inline-flex items-center rounded-lg bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
                               {rv.duration_days}D / {rv.duration_nights || 0}N
                             </span>
                           )}
                           {(rv.selling_price || rv.list_price) && (
-                            <span className="inline-flex items-center rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                            <span className="inline-flex items-center rounded-lg bg-success-soft px-3 py-1 text-xs font-medium text-success">
                               ₹{rv.selling_price || rv.list_price}
                             </span>
                           )}
@@ -1658,13 +1633,13 @@ const EnquiryManagement = () => {
           {createStep === 4 && (
             <div className="space-y-4">
               <div className="mb-1">
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">When and who is travelling?</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Add a preferred date, trip duration and traveller counts.</p>
+                <h4 className="text-sm font-bold text-content">When and who is travelling?</h4>
+                <p className="text-xs text-content-subtle mt-0.5">Add a preferred date, trip duration and traveller counts.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={labelClass}>Travel date <span className="text-gray-400 font-normal">(optional)</span></label>
+                  <label className={labelClass}>Travel date <span className="text-content-subtle font-normal">(optional)</span></label>
                   <CustomDatePicker value={createForm.travel_date} includeTime={false} onChange={(value) => setCreateForm({ ...createForm, travel_date: value })} />
                 </div>
                 <div>
@@ -1672,11 +1647,11 @@ const EnquiryManagement = () => {
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <input type="text" inputMode="numeric" min="0" placeholder="Days" value={createForm.travel_duration_day} onChange={(e) => setCreateForm({ ...createForm, travel_duration_day: sanitizeNumericInput(e.target.value) })} className={inputClass} />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400">D</span>
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-content-subtle">D</span>
                     </div>
                     <div className="relative flex-1">
                       <input type="text" inputMode="numeric" min="0" placeholder="Nights" value={createForm.travel_duration_night} onChange={(e) => setCreateForm({ ...createForm, travel_duration_night: sanitizeNumericInput(e.target.value) })} className={inputClass} />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400">N</span>
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-content-subtle">N</span>
                     </div>
                   </div>
                 </div>
@@ -1684,17 +1659,17 @@ const EnquiryManagement = () => {
 
               <div>
                 <label className={labelClass}>Travellers</label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-3 gap-3">
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-500">Adults</label>
+                    <label className="mb-1 block text-[11px] font-medium text-content-subtle">Adults</label>
                     <input type="text" inputMode="numeric" min="0" value={createForm.adult_count} onChange={(e) => setCreateForm({ ...createForm, adult_count: sanitizeNumericInput(e.target.value) })} className={inputClass} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-500">Children</label>
+                    <label className="mb-1 block text-[11px] font-medium text-content-subtle">Children</label>
                     <input type="text" inputMode="numeric" min="0" value={createForm.child_count} onChange={(e) => setCreateForm({ ...createForm, child_count: sanitizeNumericInput(e.target.value) })} className={inputClass} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-500">Seniors</label>
+                    <label className="mb-1 block text-[11px] font-medium text-content-subtle">Seniors</label>
                     <input type="text" inputMode="numeric" min="0" value={createForm.senior_count} onChange={(e) => setCreateForm({ ...createForm, senior_count: sanitizeNumericInput(e.target.value) })} className={inputClass} />
                   </div>
                 </div>
@@ -1707,8 +1682,8 @@ const EnquiryManagement = () => {
           {createStep === 5 && (
             <div className="space-y-5">
               <div className="mb-1">
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Preferences and budget</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Capture accommodation, transport and budget preferences if known.</p>
+                <h4 className="text-sm font-bold text-content">Preferences and budget</h4>
+                <p className="text-xs text-content-subtle mt-0.5">Capture accommodation, transport and budget preferences if known.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1763,8 +1738,8 @@ const EnquiryManagement = () => {
               </div>
 
               <div>
-                <label className={labelClass}>Budget range (â‚¹)</label>
-                <div className="grid grid-cols-2 gap-3">
+                <label className={labelClass}>Budget range (₹)</label>
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-3">
                   <input type="text" inputMode="decimal" min="0" placeholder="Minimum" value={createForm.budget_min} onChange={(e) => setCreateForm({ ...createForm, budget_min: sanitizeNumericInput(e.target.value) })} className={inputClass} />
                   <input type="text" inputMode="decimal" min="0" placeholder="Maximum" value={createForm.budget_max} onChange={(e) => setCreateForm({ ...createForm, budget_max: sanitizeNumericInput(e.target.value) })} className={inputClass} />
                 </div>
@@ -1803,7 +1778,7 @@ const EnquiryManagement = () => {
             <button
               type="button"
               onClick={() => setIsEditModalOpen(false)}
-              className="rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted transition"
             >
               Cancel
             </button>
@@ -1811,7 +1786,7 @@ const EnquiryManagement = () => {
               type="submit"
               form="status-update-form"
               disabled={saving}
-              className="rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 transition"
+              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 transition"
             >
               {saving ? 'Updating...' : 'Save changes'}
             </button>
@@ -1857,7 +1832,7 @@ const EnquiryManagement = () => {
         size="3xl"
         footer={(
           <div className="flex w-full items-center justify-between">
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-content-subtle">
               {selectedEnquiry ? `Created: ${formatDate(selectedEnquiry.created_at)}` : ''}
             </span>
             <div className="flex items-center gap-3">
@@ -1867,14 +1842,14 @@ const EnquiryManagement = () => {
                   setIsDetailsModalOpen(false);
                   openEditModal(selectedEnquiry);
                 }}
-                className="rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-100 dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-300 transition"
+                className="rounded-2xl border border-primary bg-primary-soft px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/40 transition"
               >
                 Update status
               </button>
               <button
                 type="button"
                 onClick={() => setIsDetailsModalOpen(false)}
-                className="rounded-2xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                className="rounded-2xl border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted transition"
               >
                 Close
               </button>
@@ -1885,24 +1860,24 @@ const EnquiryManagement = () => {
         {selectedEnquiry && (
           <div className="space-y-4 p-1">
             {/* Top Bar Banner */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-950/30 dark:to-blue-950/30 border border-indigo-100 dark:border-indigo-900/40">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-primary-soft to-info-soft from-primary/30 to-info/30 border border-primary">
               <div>
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-primary">
                   {selectedEnquiry.enquiry_code || 'ENQ-DETAILS'}
                 </span>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-0.5">
+                <h3 className="text-lg font-bold text-content mt-0.5">
                   {selectedEnquiry.enquirer_name || 'Anonymous Visitor'}
                 </h3>
-                <div className="flex items-center gap-3 text-xs text-gray-600 dark:text-gray-300 mt-1">
+                <div className="flex items-center gap-3 text-xs text-content-muted mt-1">
                   {selectedEnquiry.enquirer_phone && (
                     <span className="flex items-center gap-1">
-                      <Phone className="h-3 w-3 text-emerald-500" />
+                      <Phone className="h-3 w-3 text-success" />
                       {selectedEnquiry.enquirer_phone}
                     </span>
                   )}
                   {selectedEnquiry.enquirer_email && (
                     <span className="flex items-center gap-1">
-                      <Mail className="h-3 w-3 text-blue-400" />
+                      <Mail className="h-3 w-3 text-info" />
                       {selectedEnquiry.enquirer_email}
                     </span>
                   )}
@@ -1911,54 +1886,52 @@ const EnquiryManagement = () => {
 
               <div className="flex flex-col items-end gap-1.5">
                 <span
-                  className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
-                    statusBadgeClasses[selectedEnquiry.status] || statusBadgeClasses.NEW
-                  }`}
+                  className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${ statusBadgeClasses[selectedEnquiry.status] || statusBadgeClasses.NEW }`}
                 >
                   {selectedEnquiry.status || 'NEW'}
                 </span>
-                <span className="text-[11px] text-gray-500 dark:text-gray-400">
-                  Channel: <strong className="text-gray-700 dark:text-gray-300">{selectedEnquiry.channel || 'WEBSITE'}</strong>
+                <span className="text-[11px] text-content-subtle">
+                  Channel: <strong className="text-content-muted">{selectedEnquiry.channel || 'WEBSITE'}</strong>
                 </span>
               </div>
             </div>
 
             {/* Lead Status & Performance Overview */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 shadow-xs">
+            <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
                   Lead Performance & Conversion Status
                 </h4>
-                {leadLoading && <RefreshCw className="h-3.5 w-3.5 animate-spin text-indigo-500" />}
+                {leadLoading && <RefreshCw className="h-3.5 w-3.5 animate-spin text-primary" />}
               </div>
 
               {leadDetails ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800">
-                    <span className="text-[11px] text-gray-400">Lead score</span>
-                    <p className="text-lg font-bold text-indigo-600 dark:text-indigo-400">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="p-3 rounded-xl bg-surface-muted border border-border">
+                    <span className="text-[11px] text-content-subtle">Lead score</span>
+                    <p className="text-lg font-bold text-primary">
                       {leadDetails.lead_score ?? 0}
                     </p>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800">
-                    <span className="text-[11px] text-gray-400">Assigned agent</span>
-                    <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate mt-1">
+                  <div className="p-3 rounded-xl bg-surface-muted border border-border">
+                    <span className="text-[11px] text-content-subtle">Assigned agent</span>
+                    <p className="text-xs font-semibold text-content truncate mt-1">
                       {staffMap[leadDetails.assigned_account_id] || leadDetails.assigned_account_id?.slice(0, 8) || 'Unassigned'}
                     </p>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800">
-                    <span className="text-[11px] text-gray-400">Qualified date</span>
-                    <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-1">
+                  <div className="p-3 rounded-xl bg-surface-muted border border-border">
+                    <span className="text-[11px] text-content-subtle">Qualified date</span>
+                    <p className="text-xs font-semibold text-content mt-1">
                       {formatShortDate(leadDetails.qualified_at)}
                     </p>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800">
-                    <span className="text-[11px] text-gray-400">Conversion / Lost</span>
-                    <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-1">
+                  <div className="p-3 rounded-xl bg-surface-muted border border-border">
+                    <span className="text-[11px] text-content-subtle">Conversion / Lost</span>
+                    <p className="text-xs font-semibold text-content mt-1">
                       {leadDetails.converted_at
                         ? `Converted: ${formatShortDate(leadDetails.converted_at)}`
                         : leadDetails.lost_at
@@ -1968,7 +1941,7 @@ const EnquiryManagement = () => {
                   </div>
                 </div>
               ) : (
-                <div className="p-3 text-xs text-gray-400 italic">
+                <div className="p-3 text-xs text-content-subtle italic">
                   {leadLoading ? 'Fetching lead analytics...' : 'No lead records available.'}
                 </div>
               )}
@@ -1977,51 +1950,51 @@ const EnquiryManagement = () => {
             {/* Travel & Requirements Details */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Trip Parameters */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 shadow-xs space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 text-indigo-500" />
+              <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-content-muted flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4 text-primary" />
                   Trip Scope & Itinerary
                 </h4>
-                <dl className="grid grid-cols-2 gap-3 text-xs">
+                <dl className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <dt className="text-gray-400">Travel date</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                    <dt className="text-content-subtle">Travel date</dt>
+                    <dd className="font-semibold text-content mt-0.5">
                       {formatShortDate(selectedEnquiry.travel_date)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-gray-400">Duration</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                    <dt className="text-content-subtle">Duration</dt>
+                    <dd className="font-semibold text-content mt-0.5">
                       {selectedEnquiry.travel_duration_day || 0} Days / {selectedEnquiry.travel_duration_night || 0} Nights
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-gray-400">Pax breakdown</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                    <dt className="text-content-subtle">Pax breakdown</dt>
+                    <dd className="font-semibold text-content mt-0.5">
                       {selectedEnquiry.adult_count || 0} Ad, {selectedEnquiry.child_count || 0} Ch, {selectedEnquiry.senior_count || 0} Sr
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-gray-400">Accommodations</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                    <dt className="text-content-subtle">Accommodations</dt>
+                    <dd className="font-semibold text-content mt-0.5">
                       {selectedEnquiry.room_count ?? 'Not specified'} rooms · {getOptionLabel(MEAL_PLANS, selectedEnquiry.meal_plan)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-gray-400">Destination</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 truncate">
+                    <dt className="text-content-subtle">Destination</dt>
+                    <dd className="font-semibold text-content mt-0.5 truncate">
                       {destMap[selectedEnquiry.destination_id] || 'Not specified'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-gray-400">Tour package</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 truncate">
+                    <dt className="text-content-subtle">Tour package</dt>
+                    <dd className="font-semibold text-content mt-0.5 truncate">
                       {packageMap[selectedEnquiry.package_id] || 'Not specified'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-gray-400">Hotel preference</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 truncate">
+                    <dt className="text-content-subtle">Hotel preference</dt>
+                    <dd className="font-semibold text-content mt-0.5 truncate">
                       {[
                         selectedEnquiry.hotel_category && getOptionLabel(HOTEL_CATEGORIES, selectedEnquiry.hotel_category),
                         selectedEnquiry.room_type && `${getOptionLabel(ROOM_TYPES, selectedEnquiry.room_type)} room`,
@@ -2029,10 +2002,10 @@ const EnquiryManagement = () => {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-gray-400">Vehicle preference</dt>
-                    <dd className="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 truncate">
+                    <dt className="text-content-subtle">Vehicle preference</dt>
+                    <dd className="font-semibold text-content mt-0.5 truncate">
                       {selectedEnquiry.vehicle_type
-                        ? `${getOptionLabel(VEHICLE_TYPES, selectedEnquiry.vehicle_type)}${selectedEnquiry.vehicle_count ? ` · ${selectedEnquiry.vehicle_count} vehicles` : ''}`
+                        ? `${getOptionLabel(VEHICLE_TYPES, selectedEnquiry.vehicle_type)}${selectedEnquiry.vehicle_count ?` · ${selectedEnquiry.vehicle_count} vehicles` : ''}`
                         : selectedEnquiry.vehicle_count
                         ? `${selectedEnquiry.vehicle_count} vehicles`
                         : 'Not specified'}
@@ -2042,32 +2015,32 @@ const EnquiryManagement = () => {
               </div>
 
               {/* Budget & Extras */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 shadow-xs space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                  <DollarSign className="h-4 w-4 text-emerald-500" />
+              <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-content-muted flex items-center gap-1.5">
+                  <DollarSign className="h-4 w-4 text-success" />
                   Budget & Special Needs
                 </h4>
                 <dl className="space-y-2.5 text-xs">
                   <div>
-                    <dt className="text-gray-400">Budget range</dt>
-                    <dd className="font-semibold text-emerald-600 dark:text-emerald-400 text-sm mt-0.5">
+                    <dt className="text-content-subtle">Budget range</dt>
+                    <dd className="font-semibold text-success text-sm mt-0.5">
                       {selectedEnquiry.budget_min || selectedEnquiry.budget_max
-                        ? `â‚¹${selectedEnquiry.budget_min || 0} - â‚¹${selectedEnquiry.budget_max || 0}`
+                        ? `₹${selectedEnquiry.budget_min || 0} - ₹${selectedEnquiry.budget_max || 0}`
                         : 'Flexible / Not stated'}
                     </dd>
                   </div>
                   {selectedEnquiry.special_requirements && (
                     <div>
-                      <dt className="text-gray-400">Special requirements</dt>
-                      <dd className="text-gray-800 dark:text-gray-200 font-medium mt-0.5">
+                      <dt className="text-content-subtle">Special requirements</dt>
+                      <dd className="text-content font-medium mt-0.5">
                         {selectedEnquiry.special_requirements}
                       </dd>
                     </div>
                   )}
                   {selectedEnquiry.message && (
-                    <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
-                      <dt className="text-gray-400">Customer message</dt>
-                      <dd className="text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-wrap rounded-xl bg-gray-50 dark:bg-gray-900 p-2.5 text-xs">
+                    <div className="pt-2 border-t border-border">
+                      <dt className="text-content-subtle">Customer message</dt>
+                      <dd className="text-content-muted mt-1 whitespace-pre-wrap rounded-xl bg-surface-muted p-3 text-xs">
                         {selectedEnquiry.message}
                       </dd>
                     </div>

@@ -26,47 +26,47 @@ import { useEnums } from '../context/EnumsContext';
 
 const STATUS_STYLES = {
   PENDING: {
-    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
+    badge: 'border bg-warning-soft text-warning border-warning',
     label: 'Pending',
     icon: Clock,
   },
   REGISTERED: {
-    badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800',
+    badge: 'border bg-info-soft text-info border-info',
     label: 'Registered',
     icon: Clock,
   },
   BOOKING_COMPLETED: {
-    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800',
+    badge: 'border bg-primary-soft text-primary border-primary',
     label: 'Booking Completed',
     icon: CheckCircle2,
   },
   REWARD_ELIGIBLE: {
-    badge: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-800',
+    badge: 'border bg-primary-soft text-primary border-primary',
     label: 'Reward Eligible',
     icon: CheckCircle2,
   },
   REWARD_APPROVED: {
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
+    badge: 'border bg-success-soft text-success border-success',
     label: 'Reward Approved',
     icon: CheckCircle2,
   },
   REWARD_CREDITED: {
-    badge: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800',
+    badge: 'border bg-success-soft text-success border-success',
     label: 'Reward Credited',
     icon: CheckCircle2,
   },
   EXPIRED: {
-    badge: 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700',
+    badge: 'border bg-surface-muted text-content-muted border-border',
     label: 'Expired',
     icon: Clock,
   },
   CANCELLED: {
-    badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800',
+    badge: 'border bg-danger-soft text-danger border-danger',
     label: 'Canceled',
     icon: XCircle,
   },
   BLOCKED: {
-    badge: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800',
+    badge: 'border bg-danger-soft text-danger border-danger',
     label: 'Blocked',
     icon: ShieldAlert,
   },
@@ -131,7 +131,7 @@ const Referrals = () => {
       if (limit) params.set('page_size', limit);
       if (status) params.set('status', status);
 
-      const url = `/api/v1/admin/referrals${params.toString() ? `?${params.toString()}` : ''}`;
+      const url = `/api/v1/admin/referrals${params.toString() ?`?${params.toString()}` : ''}`;
       const response = await apiCall(url, 'GET');
       const payload = await response.json().catch(() => ({}));
 
@@ -208,11 +208,11 @@ const Referrals = () => {
 
   const getStatusBadge = (status) => {
     const conf = STATUS_STYLES[status] || {
-      badge: 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700',
+      badge: 'border bg-surface-muted text-content-muted border-border',
       label: status || 'UNKNOWN',
     };
     return (
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${conf.badge}`}>
+      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${conf.badge}`}>
         <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
         {conf.label}
       </span>
@@ -240,10 +240,10 @@ const Referrals = () => {
       <div className="px-1">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="bg-gradient-to-r from-slate-900 via-blue-700 to-indigo-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl dark:from-slate-100 dark:via-blue-300 dark:to-indigo-300">
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-content">
               Referral Management
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-content-subtle">
               Track customer referrals, reward payouts, conversion stages, and referral configurations.
             </p>
           </div>
@@ -253,10 +253,10 @@ const Referrals = () => {
               type="button"
               aria-label="Refresh referrals"
               onClick={() => fetchReferrals(currentPage, pageSize, statusFilter)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:px-3 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-medium text-content-muted hover:bg-surface-muted transition"
               title="Refresh referrals list"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-info' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
           </div>
@@ -268,30 +268,26 @@ const Referrals = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="px-1">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <div className="flex items-center justify-start gap-2">
+          <div className="relative min-w-0 w-full max-w-2xl flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search referrals by name, code, ID, or notes..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-info focus:ring-2 focus:ring-info/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
-            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
-              statusFilter !== ''
-                ? 'border-blue-400 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-300'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
-            }`}
+            className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition sm:px-4 ${statusFilter !== '' ? 'border border-info bg-info-soft text-info' : 'border border-border bg-surface text-content-muted hover:bg-surface-muted'}`}
           >
             <Filter className="h-4 w-4" />
             <span className="hidden sm:inline">Filter</span>
             {statusFilter !== '' && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-info text-xs font-bold text-inverse">
                 1
               </span>
             )}
@@ -305,14 +301,14 @@ const Referrals = () => {
                 setStatusFilter('');
                 setCurrentPage(1);
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-gray-300 px-2.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-3"
+              className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 text-xs font-semibold text-content-muted hover:bg-surface-muted"
             >
               <X className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
 
-          <span className="hidden shrink-0 text-sm text-gray-500 dark:text-gray-400 sm:block">
+          <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
             {filteredReferrals.length} record{filteredReferrals.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -334,14 +330,14 @@ const Referrals = () => {
                 setCurrentPage(1);
                 setIsFilterOpen(false);
               }}
-              className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+              className="h-10 flex-1 rounded-xl border border-border px-4 text-sm font-semibold text-content-muted hover:bg-surface-muted"
             >
               Clear all
             </button>
             <button
               type="button"
               onClick={() => setIsFilterOpen(false)}
-              className="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              className="h-10 flex-1 rounded-xl bg-info px-4 text-sm font-semibold text-inverse hover:bg-info-hover"
             >
               Apply
             </button>
@@ -350,7 +346,7 @@ const Referrals = () => {
       >
         <div className="space-y-4 p-1">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+            <label className="mb-1.5 block text-sm font-medium text-content-muted">Status</label>
             <SelectField
               options={statusFilterOptions}
               value={statusFilterOptions.find((opt) => opt.value === statusFilter) || statusFilterOptions[0]}
@@ -365,10 +361,10 @@ const Referrals = () => {
       </Modal>
 
       {/* Table Container */}
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm sm:rounded-2xl">
         <div className="overflow-x-auto">
-          <ManagementTable><table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-800">
-            <thead className="bg-gray-50/80 dark:bg-gray-800/60 font-semibold text-gray-700 dark:text-gray-300">
+          <ManagementTable><table className="min-w-full divide-y divide-border text-left text-sm">
+            <thead className="bg-surface-muted/80 font-semibold text-content-muted">
               <tr>
                 <th className="px-4 py-3.5">Referrer</th>
                 <th className="px-4 py-3.5">Referred Customer</th>
@@ -379,20 +375,20 @@ const Referrals = () => {
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+            <tbody className="divide-y divide-border">
               {loading && referrals.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-4 py-16 text-center text-sm text-gray-400">
-                    <RefreshCw className="mx-auto mb-2.5 h-6 w-6 animate-spin text-blue-600" />
+                  <td colSpan="7" className="px-4 py-16 text-center text-sm text-content-subtle">
+                    <RefreshCw className="mx-auto mb-2.5 h-6 w-6 animate-spin text-info" />
                     Loading referral records...
                   </td>
                 </tr>
               ) : filteredReferrals.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-4 py-16 text-center text-sm text-gray-400">
-                    <Gift className="mx-auto mb-2 h-8 w-8 text-gray-300 dark:text-gray-600" />
-                    <p className="font-medium text-gray-600 dark:text-gray-300">No referral records found</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                  <td colSpan="7" className="px-4 py-16 text-center text-sm text-content-subtle">
+                    <Gift className="mx-auto mb-2 h-8 w-8 text-content-muted" />
+                    <p className="font-medium text-content-muted">No referral records found</p>
+                    <p className="text-xs text-content-subtle mt-0.5">
                       {statusFilter || searchTerm ? 'Try clearing your filters' : 'Referrals will appear here as users invite customers'}
                     </p>
                   </td>
@@ -406,7 +402,7 @@ const Referrals = () => {
                     <tr
                       key={item.id}
                       onClick={() => setDetailsReferral(item)}
-                      className="cursor-pointer transition-colors hover:bg-blue-50/40 dark:hover:bg-blue-900/10"
+                      className="cursor-pointer transition-colors hover:bg-info-soft/40"
                     >
                       {/* Referrer */}
                       <td className="px-4 py-3.5">
@@ -415,18 +411,18 @@ const Referrals = () => {
                             <img
                               src={referrerAvatar}
                               alt=""
-                              className="h-9 w-9 rounded-full object-cover border border-gray-200 dark:border-gray-700"
+                              className="h-9 w-9 rounded-full object-cover border border-border"
                             />
                           ) : (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 font-semibold text-xs">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-info-soft text-info font-semibold text-xs">
                               {item.referrer_name ? item.referrer_name.slice(0, 2).toUpperCase() : <User className="h-4 w-4" />}
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="font-semibold text-gray-900 dark:text-white truncate">
+                            <p className="font-semibold text-content truncate">
                               {item.referrer_name || 'Unknown Referrer'}
                             </p>
-                            <p className="text-xs text-gray-400 font-mono">
+                            <p className="text-xs text-content-subtle font-mono">
                               Code: {item.referrer_code || '—'}
                             </p>
                           </div>
@@ -440,18 +436,18 @@ const Referrals = () => {
                             <img
                               src={referredAvatar}
                               alt=""
-                              className="h-9 w-9 rounded-full object-cover border border-gray-200 dark:border-gray-700"
+                              className="h-9 w-9 rounded-full object-cover border border-border"
                             />
                           ) : (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold text-xs">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-success-soft text-success font-semibold text-xs">
                               {item.referred_customer_name ? item.referred_customer_name.slice(0, 2).toUpperCase() : <User className="h-4 w-4" />}
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="font-medium text-gray-900 dark:text-white truncate">
+                            <p className="font-medium text-content truncate">
                               {item.referred_customer_name || 'Unknown Customer'}
                             </p>
-                            <p className="text-xs text-gray-400 font-mono">
+                            <p className="text-xs text-content-subtle font-mono">
                               Code: {item.referred_customer_code || '—'}
                             </p>
                           </div>
@@ -464,9 +460,9 @@ const Referrals = () => {
                       </td>
 
                       {/* Reward Amount */}
-                      <td className="px-4 py-3.5 font-medium text-gray-900 dark:text-white">
+                      <td className="px-4 py-3.5 font-medium text-content">
                         <div className="flex flex-col">
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="font-semibold text-success">
                             {formatCurrency(item.approved_reward_amount ?? item.default_reward_amount)}
                           </span>
                           {item.approved_reward_amount !== null &&
@@ -474,7 +470,7 @@ const Referrals = () => {
                             item.default_reward_amount !== null &&
                             item.default_reward_amount !== undefined &&
                             Number(item.approved_reward_amount) !== Number(item.default_reward_amount) && (
-                            <span className="text-[11px] text-gray-400 line-through">
+                            <span className="text-[11px] text-content-subtle line-through">
                               Def: {formatCurrency(item.default_reward_amount)}
                             </span>
                           )}
@@ -482,7 +478,7 @@ const Referrals = () => {
                       </td>
 
                       {/* Converted At */}
-                      <td className="px-4 py-3.5 text-xs text-gray-500 dark:text-gray-400">
+                      <td className="px-4 py-3.5 text-xs text-content-subtle">
                         {formatDate(item.converted_at)}
                       </td>
 
@@ -497,16 +493,16 @@ const Referrals = () => {
                                 className="h-5 w-5 rounded-full object-cover"
                               />
                             ) : (
-                              <div className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-[10px] font-bold">
+                              <div className="w-5 h-5 rounded-full bg-surface-muted flex items-center justify-center text-[10px] font-bold">
                                 {item.reward_approved_by_name.slice(0, 1).toUpperCase()}
                               </div>
                             )}
-                            <span className="font-medium text-gray-700 dark:text-gray-300">
+                            <span className="font-medium text-content-muted">
                               {item.reward_approved_by_name}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-content-subtle">—</span>
                         )}
                       </td>
 
@@ -518,12 +514,12 @@ const Referrals = () => {
                             actions={[
                               {
                                 label: 'Update Status',
-                                icon: <Edit className="h-4 w-4 text-blue-600" />,
+                                icon: <Edit className="h-4 w-4 text-info" />,
                                 onClick: () => handleOpenUpdateModal(item),
                               },
                               {
                                 label: 'View Details',
-                                icon: <ChevronRight className="h-4 w-4 text-gray-500" />,
+                                icon: <ChevronRight className="h-4 w-4 text-content-subtle" />,
                                 onClick: () => setDetailsReferral(item),
                               },
                             ]}
@@ -537,24 +533,24 @@ const Referrals = () => {
             </tbody>
           </table></ManagementTable>
         </div>
-
-        {/* Pagination footer */}
-        {totalItems > 0 && (
-          <div className="border-t border-gray-200 dark:border-gray-800 p-3">
-            <Pagination
-              currentPage={currentPage}
-              totalItems={totalItems}
-              itemsPerPage={pageSize}
-              onPageChange={(page) => setCurrentPage(page)}
-              onLimitChange={(limit) => {
-                setPageSize(limit);
-                setCurrentPage(1);
-              }}
-              availableLimits={[5, 10, 20, 50]}
-            />
-          </div>
-        )}
       </div>
+
+      {/* Pagination footer */}
+      {totalItems > 0 && (
+        <div className="mt-4">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={totalItems}
+            itemsPerPage={pageSize}
+            onPageChange={(page) => setCurrentPage(page)}
+            onLimitChange={(limit) => {
+              setPageSize(limit);
+              setCurrentPage(1);
+            }}
+            availableLimits={[5, 10, 20, 50]}
+          />
+        </div>
+      )}
 
       {/* ── UPDATE STATUS MODAL ── */}
       <Modal
@@ -574,7 +570,7 @@ const Referrals = () => {
                 setIsUpdateModalOpen(false);
                 setSelectedReferral(null);
               }}
-              className="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+              className="h-10 rounded-xl border border-border-strong bg-surface px-4 text-sm font-semibold text-content-muted hover:bg-surface-muted transition"
             >
               Cancel
             </button>
@@ -582,7 +578,7 @@ const Referrals = () => {
               type="submit"
               form="referral-update-form"
               disabled={saving}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition"
+              className="h-10 rounded-xl bg-info px-5 text-sm font-semibold text-inverse hover:bg-info-hover disabled:opacity-60 transition"
             >
               {saving ? 'Updating…' : 'Save Status'}
             </button>
@@ -591,8 +587,8 @@ const Referrals = () => {
       >
         {selectedReferral && (
           <form id="referral-update-form" onSubmit={handleUpdateSubmit} className="space-y-4 p-1">
-            <div className="rounded-xl bg-blue-50/70 p-3 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50">
-              <div className="flex items-center justify-between text-xs text-blue-900 dark:text-blue-200">
+            <div className="rounded-xl bg-info-soft/70 p-3 border border-info">
+              <div className="flex items-center justify-between text-xs text-info">
                 <span>
                   Referrer: <strong className="font-semibold">{selectedReferral.referrer_name || '—'}</strong>
                 </span>
@@ -603,8 +599,8 @@ const Referrals = () => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Referral Status <span className="text-red-500">*</span>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">
+                Referral Status <span className="text-danger">*</span>
               </label>
               <SelectField
                 options={updateStatusOptions}
@@ -612,17 +608,17 @@ const Referrals = () => {
                 onChange={(opt) => setUpdateStatus(opt ? opt.value : 'REWARD_APPROVED')}
                 isClearable={false}
               />
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-content-subtle">
                 Options available: Reward Approve, Canceled, Blocked.
               </p>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">
                 Reward Amount (₹)
               </label>
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-content-subtle">
                   ₹
                 </span>
                 <input
@@ -633,16 +629,16 @@ const Referrals = () => {
                   value={rewardAmount}
                   onChange={(e) => setRewardAmount(sanitizeNumericInput(e.target.value))}
                   placeholder="e.g. 500"
-                  className="w-full pl-8 pr-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="w-full pl-8 pr-3 py-3 rounded-xl border border-border bg-surface text-sm text-content outline-none transition focus:border-info focus:ring-2 focus:ring-info/15"
                 />
               </div>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-content-subtle">
                 Default reward: {formatCurrency(selectedReferral.default_reward_amount)}
               </p>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">
                 Notes
               </label>
               <textarea
@@ -650,7 +646,7 @@ const Referrals = () => {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Optional notes or reasons for status update..."
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content outline-none transition focus:border-info focus:ring-2 focus:ring-info/15"
               />
             </div>
           </form>
@@ -673,14 +669,14 @@ const Referrals = () => {
                 setDetailsReferral(null);
                 handleOpenUpdateModal(r);
               }}
-              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition"
+              className="rounded-xl bg-info px-4 py-2 text-sm font-semibold text-inverse hover:bg-info-hover transition"
             >
               Update Status
             </button>
             <button
               type="button"
               onClick={() => setDetailsReferral(null)}
-              className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 transition"
+              className="rounded-xl border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-content-muted hover:bg-surface-muted transition"
             >
               Close
             </button>
@@ -689,13 +685,13 @@ const Referrals = () => {
       >
         {detailsReferral && (
           <div className="space-y-4 p-1">
-            <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <div className="mt-1">{getStatusBadge(detailsReferral.status)}</div>
               </div>
               <div className="text-right">
-                <span className="text-xs text-gray-400 block">Reward Amount</span>
-                <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs text-content-subtle block">Reward Amount</span>
+                <span className="text-lg font-bold text-success">
                   {formatCurrency(detailsReferral.approved_reward_amount ?? detailsReferral.default_reward_amount)}
                 </span>
               </div>
@@ -703,8 +699,8 @@ const Referrals = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Referrer card */}
-              <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-2">
+              <div className="p-3 rounded-xl border border-border bg-surface-muted/50">
+                <span className="text-xs font-semibold uppercase tracking-wider text-content-subtle block mb-2">
                   Referrer Details
                 </span>
                 <div className="flex items-center gap-3">
@@ -712,18 +708,18 @@ const Referrals = () => {
                     <img
                       src={detailsReferral.referrer_profile_image}
                       alt=""
-                      className="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-700"
+                      className="h-10 w-10 rounded-full object-cover border border-border"
                     />
                   ) : (
-                    <div className="h-10 w-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
+                    <div className="h-10 w-10 rounded-full bg-info-soft text-info flex items-center justify-center font-bold text-sm">
                       {detailsReferral.referrer_name ? detailsReferral.referrer_name[0].toUpperCase() : 'R'}
                     </div>
                   )}
                   <div>
-                    <p className="font-semibold text-gray-900 dark:text-white">
+                    <p className="font-semibold text-content">
                       {detailsReferral.referrer_name || '—'}
                     </p>
-                    <p className="text-xs text-gray-500 font-mono">
+                    <p className="text-xs text-content-subtle font-mono">
                       Code: {detailsReferral.referrer_code || '—'}
                     </p>
                   </div>
@@ -731,8 +727,8 @@ const Referrals = () => {
               </div>
 
               {/* Referred customer card */}
-              <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-2">
+              <div className="p-3 rounded-xl border border-border bg-surface-muted/50">
+                <span className="text-xs font-semibold uppercase tracking-wider text-content-subtle block mb-2">
                   Referred Customer
                 </span>
                 <div className="flex items-center gap-3">
@@ -740,18 +736,18 @@ const Referrals = () => {
                     <img
                       src={detailsReferral.referred_customer_profile_image}
                       alt=""
-                      className="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-700"
+                      className="h-10 w-10 rounded-full object-cover border border-border"
                     />
                   ) : (
-                    <div className="h-10 w-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                    <div className="h-10 w-10 rounded-full bg-success-soft text-success flex items-center justify-center font-bold text-sm">
                       {detailsReferral.referred_customer_name ? detailsReferral.referred_customer_name[0].toUpperCase() : 'C'}
                     </div>
                   )}
                   <div>
-                    <p className="font-semibold text-gray-900 dark:text-white">
+                    <p className="font-semibold text-content">
                       {detailsReferral.referred_customer_name || '—'}
                     </p>
-                    <p className="text-xs text-gray-500 font-mono">
+                    <p className="text-xs text-content-subtle font-mono">
                       Code: {detailsReferral.referred_customer_code || '—'}
                     </p>
                   </div>
@@ -761,65 +757,65 @@ const Referrals = () => {
 
             {/* Timestamps and details */}
             <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Referral Sent At</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Referral Sent At</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {formatDate(detailsReferral.referral_sent_at)}
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Referral Accepted At</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Referral Accepted At</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {formatDate(detailsReferral.referral_accepted_at)}
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Booking Created At</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Booking Created At</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {formatDate(detailsReferral.booking_created_at)}
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Converted At</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Converted At</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {formatDate(detailsReferral.converted_at)}
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Booking Completed At</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Booking Completed At</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {formatDate(detailsReferral.booking_completed_at)}
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Reward Credited At</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Reward Credited At</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {formatDate(detailsReferral.reward_credited_at)}
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Booking Window (Days)</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Booking Window (Days)</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {detailsReferral.booking_window_days ?? '—'} days
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Approved By</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Approved By</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {detailsReferral.reward_approved_by_name || '—'}
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-white dark:bg-gray-800">
-                <dt className="text-xs text-gray-400">Default Reward</dt>
-                <dd className="text-sm font-medium text-gray-800 dark:text-gray-200 mt-0.5">
+              <div className="rounded-xl border border-border p-3 bg-surface">
+                <dt className="text-xs text-content-subtle">Default Reward</dt>
+                <dd className="text-sm font-medium text-content mt-0.5">
                   {formatCurrency(detailsReferral.default_reward_amount)}
                 </dd>
               </div>
@@ -827,9 +823,9 @@ const Referrals = () => {
 
             {/* Notes */}
             {detailsReferral.notes && (
-              <div className="rounded-xl bg-slate-50 dark:bg-gray-800/60 p-3.5 border border-gray-100 dark:border-gray-800">
-                <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 mb-1">Notes</p>
-                <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
+              <div className="rounded-xl bg-surface-muted p-4 border border-border">
+                <p className="text-xs font-semibold text-content-subtle mb-1">Notes</p>
+                <p className="text-sm text-content whitespace-pre-wrap">
                   {detailsReferral.notes}
                 </p>
               </div>
