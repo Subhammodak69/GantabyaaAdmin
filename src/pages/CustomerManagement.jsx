@@ -25,6 +25,7 @@ import ActionMenu from '../component/common/ActionMenu';
 import Pagination from '../component/common/PaginationComponent';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { useEnums } from '../context/EnumsContext';
+import { useAuth } from '../context/AuthContext';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -75,6 +76,8 @@ const sourceColors = {
 
 const CustomerManagement = () => {
   const { getEnumOptions } = useEnums();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const sourceOptions = getEnumOptions('LeadSource');
   const navigate = useNavigate();
   const [customers, setCustomers] = useState([]);
@@ -471,12 +474,12 @@ const CustomerManagement = () => {
                               icon: <Pencil className="h-4 w-4 text-info" />,
                               onClick: () => openEditModal(customer),
                             },
-                            {
+                            ...(isAdmin ? [{
                               label: 'Delete Customer',
                               icon: <Trash2 className="h-4 w-4 text-danger" />,
                               className: 'text-danger hover:text-danger',
                               onClick: () => handleDelete(customer),
-                            },
+                            }] : []),
                           ]}
                         />
                       </div>

@@ -12,6 +12,7 @@ import {
 import ReferralTabs from '../component/referrals/ReferralTabs';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { sanitizeNumericInput } from '../utils/inputValidation';
+import { useAuth } from '../context/AuthContext';
 
 const formatDate = (val) => {
   if (!val) return '—';
@@ -29,6 +30,8 @@ const formatDate = (val) => {
 };
 
 const ReferralsConfiguration = () => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -64,6 +67,10 @@ const ReferralsConfiguration = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!isAdmin) {
+      toast.error('Only admins can update referral configuration');
+      return;
+    }
 
     if (defaultRewardAmount === '' || isNaN(Number(defaultRewardAmount))) {
       toast.error('Please enter a valid default reward amount');
@@ -206,16 +213,18 @@ const ReferralsConfiguration = () => {
                   </p>
                 </div>
 
-                <div className="pt-2 flex items-center justify-end">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-info px-6 text-sm font-semibold text-inverse shadow-sm shadow-info/20 hover:bg-info-hover disabled:opacity-60 transition"
-                  >
-                    <Save className="h-4 w-4" />
-                    <span>{saving ? 'Saving Changes…' : 'Save Configuration'}</span>
-                  </button>
-                </div>
+                {isAdmin && (
+                  <div className="pt-2 flex items-center justify-end">
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="inline-flex h-10 items-center gap-2 rounded-xl bg-info px-6 text-sm font-semibold text-inverse shadow-sm shadow-info/20 hover:bg-info-hover disabled:opacity-60 transition"
+                    >
+                      <Save className="h-4 w-4" />
+                      <span>{saving ? 'Saving Changes…' : 'Save Configuration'}</span>
+                    </button>
+                  </div>
+                )}
               </form>
             )}
           </div>
