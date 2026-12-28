@@ -104,6 +104,35 @@ const PointsManagement = () => {
   const [editingConfig, setEditingConfig] = useState(null);
   const [amountPerPoint, setAmountPerPoint] = useState('');
   const [savingConfig, setSavingConfig] = useState(false);
+  const [leaderboardConfig, setLeaderboardConfig] = useState({
+    enabled: false,
+    start_date: '',
+    end_date: '',
+    event_name: '',
+  });
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [savingLeaderboard, setSavingLeaderboard] = useState(false);
+
+  const loadLeaderboardConfiguration = useCallback(async () => {
+    setLeaderboardLoading(true);
+    try {
+      const response = await apiCall(`${BASE_ENDPOINT}/leaderboard/config`, 'GET');
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || payload?.success === false) {
+        throw new Error(payload?.message || payload?.detail || 'Unable to load leaderboard configuration');
+      }
+      setLeaderboardConfig({
+        enabled: Boolean(payload.enabled),
+        start_date: payload.start_date || '',
+        end_date: payload.end_date || '',
+        event_name: payload.event_name || '',
+      });
+    } catch (error) {
+      handleApiError(error, 'Unable to load leaderboard configuration');
+    } finally {
+      setLeaderboardLoading(false);
+    }
+  }, []);
 
   const loadConfigurations = useCallback(async () => {
     setConfigLoading(true);
@@ -169,6 +198,7 @@ const PointsManagement = () => {
   }, [rankingsPage, rankingsPageSize]);
 
   useEffect(() => { loadConfigurations(); }, [loadConfigurations]);
+  useEffect(() => { loadLeaderboardConfiguration(); }, [loadLeaderboardConfiguration]);
   useEffect(() => {
     if (activeView === 'history') loadHistory();
   }, [activeView, loadHistory]);
@@ -180,7 +210,10 @@ const PointsManagement = () => {
   }, [activeView, loadRankings]);
 
   const refreshActiveView = () => {
-    if (activeView === 'configuration') loadConfigurations();
+    if (activeView === 'configuration') {
+      loadConfigurations();
+      loadLeaderboardConfiguration();
+    }
     if (activeView === 'history') loadHistory();
     if (activeView === 'transactions') loadTransactions();
     if (activeView === 'rankings') loadRankings();
@@ -218,6 +251,37 @@ const PointsManagement = () => {
       handleApiError(error, 'Unable to update points configuration');
     } finally {
       setSavingConfig(false);
+    }
+  };
+
+  const saveLeaderboardConfiguration = async (event) => {
+    event.preventDefault();
+    if (!leaderboardConfig.start_date || !leaderboardConfig.end_date) {
+      toast.error('Select both a start date and end date');
+      return;
+    }
+    if (leaderboardConfig.end_date < leaderboardConfig.start_date) {
+      toast.error('End date must be on or after start date');
+      return;
+    }
+    setSavingLeaderboard(true);
+    try {
+      const response = await apiCall(`${BASE_ENDPOINT}/leaderboard/config`, 'PUT', leaderboardConfig);
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || payload?.success === false) {
+        throw new Error(payload?.message || payload?.detail || 'Unable to update leaderboard configuration');
+      }
+      setLeaderboardConfig({
+        enabled: Boolean(payload.enabled),
+        start_date: payload.start_date || '',
+        end_date: payload.end_date || '',
+        event_name: payload.event_name || '',
+      });
+      toast.success(payload?.message || 'Leaderboard configuration updated successfully');
+    } catch (error) {
+      handleApiError(error, 'Unable to update leaderboard configuration');
+    } finally {
+      setSavingLeaderboard(false);
     }
   };
 
@@ -289,6 +353,40 @@ const PointsManagement = () => {
       </nav>
 
       {activeView === 'configuration' && (
+        <>
+        <section className={cardClass}>
+          <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+            <h2 className="font-semibold text-gray-900 dark:text-white">Customer leaderboard</h2>
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Schedule when the public leaderboard and its period rankings are visible.</p>
+          </div>
+          {leaderboardLoading ? (
+            <div className="p-8 text-center text-sm text-gray-500"><RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-blue-600" />Loading leaderboard schedule...</div>
+          ) : (
+            <form onSubmit={saveLeaderboardConfiguration} className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-4">
+              <label className="flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200">
+                <input type="checkbox" checked={leaderboardConfig.enabled} onChange={(event) => setLeaderboardConfig((current) => ({ ...current, enabled: event.target.checked }))} className="h-4 w-4" />
+                Enable leaderboard
+              </label>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Start date</label>
+                <input type="date" value={leaderboardConfig.start_date} onChange={(event) => setLeaderboardConfig((current) => ({ ...current, start_date: event.target.value }))} className={inputClass} required />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">End date</label>
+                <input type="date" value={leaderboardConfig.end_date} onChange={(event) => setLeaderboardConfig((current) => ({ ...current, end_date: event.target.value }))} className={inputClass} required />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Event name (optional)</label>
+                <input type="text" maxLength={200} value={leaderboardConfig.event_name} onChange={(event) => setLeaderboardConfig((current) => ({ ...current, event_name: event.target.value }))} className={inputClass} placeholder="Company Anniversary 2026" />
+              </div>
+              <div className="md:col-span-2 xl:col-span-4 flex justify-end">
+                <button type="submit" disabled={savingLeaderboard} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+                  {savingLeaderboard ? 'Saving...' : 'Save leaderboard schedule'}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
         <section className={cardClass}>
           <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-800">
             <h2 className="font-semibold text-gray-900 dark:text-white">Points configuration</h2>
@@ -325,6 +423,7 @@ const PointsManagement = () => {
             </ManagementTable>
           )}
         </section>
+        </>
       )}
 
       {activeView === 'history' && (
