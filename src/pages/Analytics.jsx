@@ -182,23 +182,25 @@ const Analytics = () => {
   const realtimeRefreshTimer = useRef(null);
   const livePresenceRevision = useRef(0);
   const visitorRequestRevision = useRef(0);
+  const analyticsRequestRevision = useRef(0);
 
   const loadAnalytics = useCallback(async () => {
+    const requestRevision = ++analyticsRequestRevision.current;
     setLoading(true);
     setError('');
     const results = await Promise.allSettled([
-      fetchAnalyticsOverview(),
-      fetchAnalyticsDashboard(),
+      fetchAnalyticsOverview(days),
       fetchTopPages(days),
       fetchTopEvents(days),
       fetchUtmPerformance(days),
-      fetchLeadScoreDistribution(),
+      fetchLeadScoreDistribution(days),
       fetchConversionFunnel(days),
     ]);
 
-    const [overviewResult, dashboardResult, pagesResult, eventsResult, utmResult, scoresResult, funnelResult] = results;
+    if (requestRevision !== analyticsRequestRevision.current) return;
+
+    const [overviewResult, pagesResult, eventsResult, utmResult, scoresResult, funnelResult] = results;
     if (overviewResult.status === 'fulfilled') setOverview(overviewResult.value);
-    if (dashboardResult.status === 'fulfilled') setBusinessDashboard(dashboardResult.value);
     if (pagesResult.status === 'fulfilled') setTopPages(pagesResult.value);
     if (eventsResult.status === 'fulfilled') setTopEvents(eventsResult.value);
     if (utmResult.status === 'fulfilled') setUtmPerformance(utmResult.value);
@@ -210,11 +212,19 @@ const Analytics = () => {
     setLoading(false);
   }, [days]);
 
+  const loadBusinessDashboard = useCallback(async () => {
+    try {
+      setBusinessDashboard(await fetchAnalyticsDashboard());
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to load analytics dashboard.');
+    }
+  }, []);
+
   const loadVisitors = useCallback(async () => {
     const requestRevision = ++visitorRequestRevision.current;
     setVisitorsLoading(true);
     try {
-      const result = await fetchVisitors({ search: visitorSearch, page: visitorPage, pageSize: 20 });
+      const result = await fetchVisitors({ search: visitorSearch, page: visitorPage, pageSize: 20, days });
       if (requestRevision === visitorRequestRevision.current) {
         setVisitors(result.items);
         setVisitorPagination(result.pagination);
@@ -224,7 +234,7 @@ const Analytics = () => {
     } finally {
       if (requestRevision === visitorRequestRevision.current) setVisitorsLoading(false);
     }
-  }, [visitorPage, visitorSearch]);
+  }, [visitorPage, visitorSearch, days]);
 
   const loadLivePresence = useCallback(async () => {
     const revision = livePresenceRevision.current;
@@ -240,6 +250,7 @@ const Analytics = () => {
   }, []);
 
   useEffect(() => { loadAnalytics(); }, [loadAnalytics]);
+  useEffect(() => { loadBusinessDashboard(); }, [loadBusinessDashboard]);
   useEffect(() => { loadVisitors(); }, [loadVisitors]);
   useEffect(() => {
     loadLivePresence();
@@ -360,7 +371,7 @@ const Analytics = () => {
               menuPlacement="auto"
             />
           </div>
-          <button type="button" onClick={() => { loadAnalytics(); loadVisitors(); }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface-muted">
+          <button type="button" onClick={() => { loadAnalytics(); loadVisitors(); loadBusinessDashboard(); }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface-muted">
             <RefreshCw className={`h-4 w-4 ${loading || visitorsLoading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
