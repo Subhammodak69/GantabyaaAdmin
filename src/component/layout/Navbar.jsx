@@ -52,12 +52,12 @@ const Navbar = ({
                 onClick={() => navigate("/dashboard")}
                 className="flex items-center gap-1 rounded-xl transition-opacity duration-150 ease-out hover:opacity-90"
               >
-                <img src="/gantabyaa-transparent.png" alt="Gantabyaa" className="h-9 w-9 object-contain" />
+                <img src="/gantabyaa-transparent.png" alt="Gantabyaa" className="h-6 w-6 sm:h-9 sm:w-9 object-contain" />
                 <div>
-                  <span className="hidden text-xl font-bold text-content tracking-tight sm:inline">
-                    Gantabyaa
+                  <span className="text-sm sm:text-xl font-bold text-content tracking-tight">
+                    Admin
                     <span className="font-light text-content-muted">
-                      Admin
+                      Panel
                     </span>
                   </span>
                 </div>

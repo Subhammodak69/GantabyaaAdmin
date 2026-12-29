@@ -156,6 +156,40 @@ function TrackedVisitorRow({ visitor, onViewDetails, isOnline }) {
   );
 }
 
+function TrackedVisitorCard({ visitor, onViewDetails, isOnline }) {
+  const isCustomer = Boolean(visitor.customer_id);
+  const displayName = isCustomer ? visitor.customer_name || 'Customer' : visitor.visitor_code || 'Anonymous visitor';
+  return (
+    <article className="rounded-xl border border-border p-3">
+      <div className="flex items-center gap-3">
+        <ProfileAvatar src={visitor.customer_profile_pic} name={displayName} isCustomer={isCustomer} />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{displayName}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-content-subtle">
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isOnline ? 'bg-success' : 'bg-surface-muted'}`} />
+            <span className="truncate">{isOnline ? 'Online' : 'Offline'} · {isCustomer ? visitor.customer_email || visitor.customer_mobile || 'Customer account' : visitor.fingerprint || 'No fingerprint'}</span>
+          </p>
+        </div>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
+        <div className="min-w-0">
+          <dt className="text-content-subtle">Location</dt>
+          <dd className="mt-0.5 break-words">{[visitor.city, visitor.country].filter(Boolean).join(', ') || 'Unknown'}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-content-subtle">Device</dt>
+          <dd className="mt-0.5 break-words">{[visitor.device, visitor.browser, visitor.os].filter(Boolean).join(' · ') || 'Unknown'}</dd>
+        </div>
+        <div className="col-span-2 min-w-0">
+          <dt className="text-content-subtle">Last seen</dt>
+          <dd className="mt-0.5">{dateFormat(visitor.last_seen)}</dd>
+        </div>
+      </dl>
+      <button type="button" onClick={() => onViewDetails(visitor)} className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-primary-soft">View profile</button>
+    </article>
+  );
+}
+
 const Analytics = () => {
   const [days, setDays] = useState(30);
   const [overview, setOverview] = useState(null);
@@ -241,6 +275,13 @@ const Analytics = () => {
 
   useEffect(() => { loadAnalytics(); }, [loadAnalytics]);
   useEffect(() => { loadVisitors(); }, [loadVisitors]);
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setVisitorPage(1);
+      setVisitorSearch(visitorSearchInput);
+    }, 250);
+    return () => window.clearTimeout(timeoutId);
+  }, [visitorSearchInput]);
   useEffect(() => {
     loadLivePresence();
     requestAdminRealtimeSnapshot();
@@ -463,8 +504,16 @@ const Analytics = () => {
 
       <Card>
         <SectionTitle icon={Users} title="Tracked visitors" subtitle="Customer and visitor profiles, including offline visitors" action={<div className="flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-[10px] font-semibold text-success"><span className="h-1.5 w-1.5 rounded-full bg-success" />Realtime enabled</div>} />
-        <div className="mb-4 flex items-center justify-start gap-2"><div className="relative min-w-0 w-full max-w-2xl flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" /><input value={visitorSearchInput} onChange={event => setVisitorSearchInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { setVisitorPage(1); setVisitorSearch(visitorSearchInput); } }} placeholder="Search customer, fingerprint, IP, city, country..." className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm outline-none focus:border-primary" /></div><button type="button" onClick={() => { setVisitorPage(1); setVisitorSearch(visitorSearchInput); }} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-inverse hover:bg-primary-hover">Search</button></div>
-        {visitorsLoading ? <div className="flex justify-center p-10"><RefreshCw className="h-5 w-5 animate-spin text-primary" /></div> : visitors.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="border-b border-border text-[10px] uppercase tracking-wider text-content-subtle"><tr><th className="pb-3">Profile</th><th className="pb-3">Location</th><th className="pb-3">Device</th><th className="pb-3">Last seen</th><th className="pb-3 text-right">Action</th></tr></thead><tbody className="divide-y divide-border">{visitors.map(visitor => <TrackedVisitorRow key={visitor.id} visitor={visitor} onViewDetails={openVisitor} isOnline={liveVisitors.some(active => active.visitor_id === visitor.id)} />)}</tbody></table></div> : <EmptyState message="No visitors match this search." />}
+        <div className="mb-4">
+          <div className="relative w-full">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
+            <input aria-label="Search tracked visitors" value={visitorSearchInput} onChange={event => setVisitorSearchInput(event.target.value)} placeholder="Search customer, fingerprint, IP, city, country..." className="w-full rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm outline-none focus:border-primary" />
+          </div>
+        </div>
+        {visitorsLoading ? <div className="flex justify-center p-10"><RefreshCw className="h-5 w-5 animate-spin text-primary" /></div> : visitors.length ? <>
+          <div className="space-y-3 lg:hidden">{visitors.map(visitor => <TrackedVisitorCard key={visitor.id} visitor={visitor} onViewDetails={openVisitor} isOnline={liveVisitors.some(active => active.visitor_id === visitor.id)} />)}</div>
+          <div className="hidden overflow-x-auto lg:block"><table className="w-full text-left text-xs"><thead className="border-b border-border text-[10px] uppercase tracking-wider text-content-subtle"><tr><th className="pb-3">Profile</th><th className="pb-3">Location</th><th className="pb-3">Device</th><th className="pb-3">Last seen</th><th className="pb-3 text-right">Action</th></tr></thead><tbody className="divide-y divide-border">{visitors.map(visitor => <TrackedVisitorRow key={visitor.id} visitor={visitor} onViewDetails={openVisitor} isOnline={liveVisitors.some(active => active.visitor_id === visitor.id)} />)}</tbody></table></div>
+        </> : <EmptyState message="No visitors match this search." />}
         <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-xs"><span className="text-content-subtle">{numberFormat(visitorPagination.total_items)} total visitors</span><div className="flex items-center gap-2"><button type="button" disabled={!visitorPagination.has_previous} onClick={() => setVisitorPage(page => Math.max(1, page - 1))} className="rounded-lg border border-border p-1.5 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button><span>Page {visitorPage} of {pageTotal}</span><button type="button" disabled={!visitorPagination.has_next} onClick={() => setVisitorPage(page => page + 1)} className="rounded-lg border border-border p-1.5 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button></div></div>
       </Card>
 

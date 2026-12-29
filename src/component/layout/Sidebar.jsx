@@ -19,6 +19,7 @@ import {
   Coins,
   Archive,
   PanelsTopLeft,
+  Settings,
 } from "lucide-react";
 import { useLocation, Link } from "react-router-dom";
 
@@ -32,7 +33,7 @@ const Sidebar = ({
   const [isHovered, setIsHovered] = useState(false);
   const location = useLocation();
   const currentPath = location.pathname;
- 
+
   const menuSections = [
     {
       label: "Overview",
@@ -80,10 +81,25 @@ const Sidebar = ({
         { icon: PanelsTopLeft, label: "Home Page Editor", path: "/home-page" },
       ],
     },
+    {
+      label: "Configuration",
+      items: [
+        { icon: Settings, label: "Referrals Configuration", path: "/referrals/configuration" },
+      ],
+    },
   ];
 
+  const activeItem = menuSections
+    .flatMap((section) => section.items.map((item) => ({ section: section.label, path: item.path })))
+    .filter(({ path }) => (
+      currentPath === path
+      || (path === "/" && currentPath === "/dashboard")
+      || (path !== "/" && currentPath.startsWith(path + "/"))
+    ))
+    .sort((a, b) => b.path.length - a.path.length)[0] || null;
+
   const isActiveRoute = (itemPath) => {
-    return currentPath === itemPath || (itemPath !== "/" && currentPath.startsWith(itemPath + "/"));
+    return activeItem?.path === itemPath;
   };
 
   useEffect(() => {
@@ -104,11 +120,11 @@ const Sidebar = ({
         `}
         >
           <div className="p-3 sm:p-4">
-            <nav className="space-y-5" aria-label="Admin navigation">
+            <nav className="space-y-2" aria-label="Admin navigation">
               {menuSections.map((section) => (
                 <section key={section.label}>
-                  <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-content-subtle">{section.label}</h2>
-                  <div className="space-y-1">
+                  <h2 className="mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-content-subtle">{section.label}</h2>
+                  <div className="space-y-0">
                     {section.items.map((item) => {
                 const isActive = isActiveRoute(item.path);
                 const Icon = item.icon;
@@ -119,7 +135,7 @@ const Sidebar = ({
                     to={item.path}
                     onClick={() => toggleSidebar()}
                     className={`
-                      flex items-center px-3 py-3 rounded-xl transition-colors duration-150 ease-out mb-1
+                      flex items-center px-3 py-1.5 rounded-xl transition-colors duration-150 ease-out
                       ${isActive
                         ? "bg-gradient-to-r from-info-soft to-primary-soft text-primary"
                         : "text-content-muted hover:bg-surface-muted hover:text-primary"
@@ -128,7 +144,7 @@ const Sidebar = ({
                   >
                     <div
                       className={`
-                      p-2 rounded-2xl mr-3
+                      p-1 rounded-xl mr-2
                       ${isActive
                           ? "bg-primary-soft text-primary"
                           : "bg-surface-muted text-content-muted"
@@ -163,7 +179,7 @@ const Sidebar = ({
         to={item.path}
         className={`
           flex items-center rounded-xl transition-colors duration-150 ease-out group
-          ${isExpandedState ? "px-3 py-2.5 gap-3" : "px-0 py-2.5 justify-center"}
+          ${isExpandedState ? "px-3 py-1.5 gap-2" : "px-0 py-1.5 justify-center"}
           ${isActive
             ? "bg-primary-soft text-primary"
             : "text-content-muted hover:bg-surface-muted hover:text-primary"
@@ -173,7 +189,7 @@ const Sidebar = ({
       >
         <div
           className={`
-          p-2 rounded-2xl transition-colors duration-200
+          p-1 rounded-xl transition-colors duration-200
           ${isExpandedState ? "" : "mx-auto"}
           ${isActive
               ? "bg-primary-soft text-primary"
@@ -228,13 +244,13 @@ const Sidebar = ({
       onMouseLeave={handleMouseLeave}
     >
       <div className="flex flex-col h-full">
-        <nav className="flex-1 space-y-4 px-2 py-5">
+        <nav className="flex-1 space-y-2 px-2 py-3">
           {menuSections.map((section, sectionIndex) => (
             <section key={section.label} className={sectionIndex > 0 ? "border-t border-border pt-3" : ""}>
               {isSidebarExpanded && (
-                <h2 className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-content-subtle">{section.label}</h2>
+                <h2 className="mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-content-subtle">{section.label}</h2>
               )}
-              <div className="space-y-1">
+              <div className="space-y-0">
                 {section.items.map((item) => renderMenuItem(item, isSidebarExpanded))}
               </div>
             </section>
