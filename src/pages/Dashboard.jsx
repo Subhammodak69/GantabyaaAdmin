@@ -108,10 +108,10 @@ const Dashboard = () => {
 
   const stats = [
     { id: 'revenue', label: 'Total Revenue', value: formatCurrency(summary.total_revenue?.amount, summary.total_revenue?.currency), change: summary.total_revenue?.growth_percentage, sub: summary.total_revenue?.comparison_period, color: 'emerald' },
+    { id: 'due', label: 'Due Amount', value: formatCurrency(summary.due_amount, summary.total_revenue?.currency), color: 'rose' },
     { id: 'bookings', label: 'Total Bookings', value: formatNumber(summary.total_bookings?.count), change: summary.total_bookings?.growth_percentage, sub: summary.total_bookings?.comparison_period, color: 'blue' },
     { id: 'users', label: 'Registered Users', value: formatNumber(summary.registered_users?.count), change: summary.registered_users?.growth_percentage, sub: summary.registered_users?.comparison_period, color: 'violet' },
     { id: 'trips', label: 'Active Trips', value: formatNumber(summary.active_trips?.count), change: summary.active_trips?.growth_percentage, sub: summary.active_trips?.comparison_period, color: 'amber' },
-    { id: 'due', label: 'Due Amount', value: formatCurrency(summary.due_amount, summary.total_revenue?.currency), color: 'rose' },
   ];
   const quickStats = [
     { label: 'Hotels Listed', value: platform.hotels_listed, icon: Hotel, color: 'rose' },
@@ -145,23 +145,23 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5 xl:gap-4">
         {stats.map(stat => {
           const color = colorMap[stat.color];
           const growth = Number(stat.change || 0);
           const GrowthIcon = growth < 0 ? ArrowDownRight : ArrowUpRight;
           return (
-            <div key={stat.id} className="group rounded-2xl border bg-surface p-5 shadow-sm transition-shadow duration-200 hover:shadow-md border-border">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-content-subtle">{stat.label}</span>
-                <div className={`rounded-xl p-3 ${color.bg} ${color.text} ring-1 ${color.ring}`}><TrendingUp className="h-4 w-4" /></div>
+            <div key={stat.id} className="group min-w-0 rounded-2xl border bg-surface p-3 shadow-sm transition-shadow duration-200 hover:shadow-md border-border sm:p-4 xl:p-5">
+              <div className="flex items-start justify-between gap-1">
+                <span className="min-w-0 text-[10px] font-semibold uppercase leading-3 tracking-wide text-content-subtle sm:text-xs sm:leading-normal">{stat.label}</span>
+                <div className={`shrink-0 rounded-lg p-2 ${color.bg} ${color.text} ring-1 ${color.ring} sm:rounded-xl sm:p-2.5 xl:p-3`}><TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></div>
               </div>
-              <div className="mt-3"><span className="text-2xl font-bold text-content">{stat.value}</span></div>
+              <div className="mt-2 sm:mt-3"><span className="whitespace-nowrap text-base font-bold leading-5 text-content sm:text-xl xl:text-2xl">{stat.value}</span></div>
               {stat.change !== undefined && (
-                <div className="mt-1.5 flex items-center gap-1.5">
-                  <GrowthIcon className={`h-3.5 w-3.5 ${growth < 0 ? 'text-danger' : 'text-success'}`} />
-                  <span className={`text-xs font-semibold ${growth < 0 ? 'text-danger' : 'text-success'}`}>{formatGrowth(growth)}</span>
-                  <span className="text-xs text-content-subtle">{stat.sub || ''}</span>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1">
+                  <GrowthIcon className={`h-3 w-3 shrink-0 ${growth < 0 ? 'text-danger' : 'text-success'}`} />
+                  <span className={`text-[10px] font-semibold sm:text-xs ${growth < 0 ? 'text-danger' : 'text-success'}`}>{formatGrowth(growth)}</span>
+                  <span className="hidden text-xs text-content-subtle sm:inline">{stat.sub || ''}</span>
                 </div>
               )}
             </div>
@@ -226,7 +226,7 @@ const Dashboard = () => {
           <tbody className="divide-y divide-border">{filteredBookings.length === 0 ? <tr><td colSpan="7" className="px-6 py-12 text-center text-sm text-content-subtle">No bookings found</td></tr> : filteredBookings.map(booking => {
             const status = statusConfig[String(booking.status || '').toLowerCase()] || { label: booking.status || 'Unknown', icon: Clock, cls: 'border border-border bg-surface-muted text-content-muted' };
             const StatusIcon = status.icon;
-            return <tr key={booking.booking_id} className="transition-colors hover:bg-surface-muted/60"><td className="px-6 py-4 font-mono text-xs font-semibold text-primary">{booking.booking_code || booking.booking_number || '—'}</td><td className="px-6 py-4"><div className="flex items-center gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-info-soft text-xs font-bold text-info">{booking.customer?.initials || '—'}</div><span className="text-sm font-semibold text-content">{booking.customer?.name || '-'}</span></div></td><td className="px-6 py-4 text-sm text-content-muted">{booking.destination || '-'}</td><td className="px-6 py-4 text-xs text-content-subtle">{booking.package_name || '-'}</td><td className="px-6 py-4 font-semibold text-content">{formatCurrency(booking.amount, booking.currency)}</td><td className="px-6 py-4 text-xs text-content-subtle">{formatDate(booking.booking_date)}</td><td className="px-6 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${status.cls}`}><StatusIcon className="h-3 w-3" />{status.label}</span></td></tr>;
+            return <tr key={booking.booking_id} className="transition-colors hover:bg-surface-muted/60"><td className="px-6 py-4 font-mono text-xs font-semibold text-primary">{booking.booking_code || booking.booking_number || booking.booking_id || '—'}</td><td className="px-6 py-4"><div className="flex items-center gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-info-soft text-xs font-bold text-info">{booking.customer?.initials || '—'}</div><span className="text-sm font-semibold text-content">{booking.customer?.name || '-'}</span></div></td><td className="px-6 py-4 text-sm text-content-muted">{booking.destination || '-'}</td><td className="px-6 py-4 text-xs text-content-subtle">{booking.package_name || '-'}</td><td className="px-6 py-4 font-semibold text-content">{formatCurrency(booking.amount, booking.currency)}</td><td className="px-6 py-4 text-xs text-content-subtle">{formatDate(booking.booking_date)}</td><td className="px-6 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${status.cls}`}><StatusIcon className="h-3 w-3" />{status.label}</span></td></tr>;
           })}</tbody>
         </table></ManagementTable></div>
         <div className="flex items-center justify-between border-t border-border px-6 py-3"><p className="text-xs text-content-subtle">Showing {filteredBookings.length} of {bookings.length} bookings</p><button type="button" aria-label="Refresh dashboard" title="Refresh dashboard" onClick={loadDashboard} className="inline-flex items-center gap-2 text-sm font-semibold text-info hover:text-info"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Refresh</span></button></div>
