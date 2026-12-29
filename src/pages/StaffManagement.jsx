@@ -38,6 +38,7 @@ const formatDate = (value) => {
 
 const StaffManagement = () => {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -116,11 +117,13 @@ const StaffManagement = () => {
   };
 
   const openCreateModal = () => {
+    if (!isAdmin) return;
     resetForm();
     setIsModalOpen(true);
   };
 
   const openEditModal = (staff) => {
+    if (!isAdmin) return;
     setEditingStaff(staff);
     setFormState({
       name: staff?.name || '',
@@ -144,6 +147,10 @@ const StaffManagement = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!isAdmin) {
+      toast.error('Only admins can create or update staff accounts');
+      return;
+    }
     setSaving(true);
 
     const payload = {
@@ -176,6 +183,7 @@ const StaffManagement = () => {
   };
 
   const openDeleteModal = (staff) => {
+    if (!isAdmin) return;
     setDeletingStaff(staff);
     const defaultId = user?.email || user?.mobile || staff?.email || staff?.mobile || '';
     setDeleteIdentifier(defaultId);
@@ -284,16 +292,18 @@ const StaffManagement = () => {
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
-            <button
-              type="button"
-              aria-label="Add staff"
-              title="Add staff"
-              onClick={openCreateModal}
-              className="page-primary-action"
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add staff</span>
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                aria-label="Add staff"
+                title="Add staff"
+                onClick={openCreateModal}
+                className="page-primary-action"
+              >
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">Add staff</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -495,22 +505,24 @@ const StaffManagement = () => {
 
                     <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end">
-                        <ActionMenu
-                          menuId={staff.id}
-                          actions={[
-                            {
-                              label: 'Edit Staff',
-                              icon: <Pencil className="h-4 w-4 text-info" />,
-                              onClick: () => openEditModal(staff),
-                            },
-                            {
-                              label: 'Delete Staff',
-                              icon: <Trash2 className="h-4 w-4 text-danger" />,
-                              className: 'text-danger hover:text-danger',
-                              onClick: () => openDeleteModal(staff),
-                            },
-                          ]}
-                        />
+                        {isAdmin && (
+                          <ActionMenu
+                            menuId={staff.id}
+                            actions={[
+                              {
+                                label: 'Edit Staff',
+                                icon: <Pencil className="h-4 w-4 text-info" />,
+                                onClick: () => openEditModal(staff),
+                              },
+                              {
+                                label: 'Delete Staff',
+                                icon: <Trash2 className="h-4 w-4 text-danger" />,
+                                className: 'text-danger hover:text-danger',
+                                onClick: () => openDeleteModal(staff),
+                              },
+                            ]}
+                          />
+                        )}
                       </div>
                     </td>
                   </tr>

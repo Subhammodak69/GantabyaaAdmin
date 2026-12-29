@@ -37,6 +37,7 @@ import PrivateDocumentPreview from '../component/common/PrivateDocumentPreview';
 import Pagination from '../component/common/PaginationComponent';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { useEnums } from '../context/EnumsContext';
+import { useAuth } from '../context/AuthContext';
 import { downloadPrivateDocument } from '../hooks/usePrivateDocumentFile';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -187,6 +188,8 @@ const CustomerTabSkeleton = () => (
 
 const CustomerDetails = () => {
   const { getEnumOptions } = useEnums();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const sourceOptions = getEnumOptions('LeadSource');
   const { customerId } = useParams();
   const navigate = useNavigate();
@@ -413,6 +416,7 @@ const CustomerDetails = () => {
   };
 
   const handleDelete = () => {
+    if (!isAdmin) return;
     setDeleteTarget(customer);
     setIsDeleteModalOpen(true);
   };
@@ -472,9 +476,11 @@ const CustomerDetails = () => {
             <button type="button" onClick={openEditModal} aria-label="Edit profile" title="Edit profile" className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-content-muted transition hover:bg-surface-muted">
               <Pencil className="h-4 w-4 text-primary" /><span>Edit profile</span>
             </button>
-            <button type="button" onClick={handleDelete} disabled={deleting} aria-label="Delete customer" title="Delete customer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-danger bg-danger-soft px-3 text-sm font-semibold text-danger transition hover:bg-danger-soft disabled:opacity-60">
-              <Trash2 className="h-4 w-4" /><span>{deleting ? 'Deleting...' : 'Delete'}</span>
-            </button>
+            {isAdmin && (
+              <button type="button" onClick={handleDelete} disabled={deleting} aria-label="Delete customer" title="Delete customer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-danger bg-danger-soft px-3 text-sm font-semibold text-danger transition hover:bg-danger-soft disabled:opacity-60">
+                <Trash2 className="h-4 w-4" /><span>{deleting ? 'Deleting...' : 'Delete'}</span>
+              </button>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-4">

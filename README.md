@@ -71,10 +71,10 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 
 ## Home page editor
 
-Authenticated `ADMIN` and `STAFF` users can edit the home page from **Site
-Management → Home Page Editor**. Draft saves use row-version concurrency checks;
-publishing and restoring historical versions are available only to `ADMIN`
-users and are enforced by the API as well as the UI.
+Only authenticated `ADMIN` users can access **Site Management → Home Page Editor**.
+Staff accounts are denied the draft, preview, version, publish, restore, and media APIs.
+Draft saves use row-version concurrency checks and all editor operations are enforced
+by the API as well as the UI.
 
 The preview iframe uses a five-minute, read-only token. Configure
 `REACT_APP_CLIENT_BASE` to the client app's origin and `REACT_APP_API_BASE` to

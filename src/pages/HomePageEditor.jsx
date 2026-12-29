@@ -396,7 +396,7 @@ function ErrorBanner({ message, details, onDismiss, onReload }) {
 export default function HomePageEditor() {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
-  const canEdit = isAdmin || user?.role === "STAFF";
+  const canEdit = isAdmin;
   const [draft, setDraft] = useState(null);
   const [sectionTypes, setSectionTypes] = useState([]);
   const [versions, setVersions] = useState([]);
@@ -852,7 +852,7 @@ export default function HomePageEditor() {
   ];
 
   if (!canEdit) {
-    return <div className="m-4 rounded-xl border border-warning bg-warning-soft p-5 text-sm text-warning">You need an ADMIN or STAFF account to edit the home page.</div>;
+    return <div className="m-4 rounded-xl border border-warning bg-warning-soft p-5 text-sm text-warning">Only ADMIN accounts can access the home page editor.</div>;
   }
   if (loading) {
     return <div className="flex min-h-[50vh] items-center justify-center text-sm text-content-subtle" role="status">Loading home page editor…</div>;

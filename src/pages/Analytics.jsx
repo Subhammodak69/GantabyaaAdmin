@@ -191,7 +191,7 @@ function TrackedVisitorCard({ visitor, onViewDetails, isOnline }) {
 }
 
 const Analytics = () => {
-  const [days, setDays] = useState(30);
+  const [dateFilter, setDateFilter] = useState('90d');
   const [overview, setOverview] = useState(null);
   const [businessDashboard, setBusinessDashboard] = useState(null);
   const [topPages, setTopPages] = useState([]);
@@ -216,23 +216,25 @@ const Analytics = () => {
   const realtimeRefreshTimer = useRef(null);
   const livePresenceRevision = useRef(0);
   const visitorRequestRevision = useRef(0);
+  const analyticsRequestRevision = useRef(0);
 
   const loadAnalytics = useCallback(async () => {
+    const requestRevision = ++analyticsRequestRevision.current;
     setLoading(true);
     setError('');
     const results = await Promise.allSettled([
-      fetchAnalyticsOverview(),
-      fetchAnalyticsDashboard(),
-      fetchTopPages(days),
-      fetchTopEvents(days),
-      fetchUtmPerformance(days),
-      fetchLeadScoreDistribution(),
-      fetchConversionFunnel(days),
+      fetchAnalyticsOverview(dateFilter),
+      fetchTopPages(dateFilter),
+      fetchTopEvents(dateFilter),
+      fetchUtmPerformance(dateFilter),
+      fetchLeadScoreDistribution(dateFilter),
+      fetchConversionFunnel(dateFilter),
     ]);
 
-    const [overviewResult, dashboardResult, pagesResult, eventsResult, utmResult, scoresResult, funnelResult] = results;
+    if (requestRevision !== analyticsRequestRevision.current) return;
+
+    const [overviewResult, pagesResult, eventsResult, utmResult, scoresResult, funnelResult] = results;
     if (overviewResult.status === 'fulfilled') setOverview(overviewResult.value);
-    if (dashboardResult.status === 'fulfilled') setBusinessDashboard(dashboardResult.value);
     if (pagesResult.status === 'fulfilled') setTopPages(pagesResult.value);
     if (eventsResult.status === 'fulfilled') setTopEvents(eventsResult.value);
     if (utmResult.status === 'fulfilled') setUtmPerformance(utmResult.value);
@@ -242,13 +244,21 @@ const Analytics = () => {
     const firstFailure = results.find(result => result.status === 'rejected');
     if (firstFailure) setError(firstFailure.reason?.message || 'Some analytics data could not be loaded.');
     setLoading(false);
-  }, [days]);
+  }, [dateFilter]);
+
+  const loadBusinessDashboard = useCallback(async () => {
+    try {
+      setBusinessDashboard(await fetchAnalyticsDashboard());
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to load analytics dashboard.');
+    }
+  }, []);
 
   const loadVisitors = useCallback(async () => {
     const requestRevision = ++visitorRequestRevision.current;
     setVisitorsLoading(true);
     try {
-      const result = await fetchVisitors({ search: visitorSearch, page: visitorPage, pageSize: 20 });
+      const result = await fetchVisitors({ search: visitorSearch, page: visitorPage, pageSize: 20, dateFilter });
       if (requestRevision === visitorRequestRevision.current) {
         setVisitors(result.items);
         setVisitorPagination(result.pagination);
@@ -258,7 +268,7 @@ const Analytics = () => {
     } finally {
       if (requestRevision === visitorRequestRevision.current) setVisitorsLoading(false);
     }
-  }, [visitorPage, visitorSearch]);
+  }, [visitorPage, visitorSearch, dateFilter]);
 
   const loadLivePresence = useCallback(async () => {
     const revision = livePresenceRevision.current;
@@ -274,6 +284,7 @@ const Analytics = () => {
   }, []);
 
   useEffect(() => { loadAnalytics(); }, [loadAnalytics]);
+  useEffect(() => { loadBusinessDashboard(); }, [loadBusinessDashboard]);
   useEffect(() => { loadVisitors(); }, [loadVisitors]);
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -365,12 +376,22 @@ const Analytics = () => {
   const maxPageViews = Math.max(...topPages.map(item => Number(item.views) || 0), 1);
   const maxEventCount = Math.max(...topEvents.map(item => Number(item.count) || 0), 1);
   const pageTotal = visitorPagination.total_pages || 1;
+  const dateFilterOptions = [
+    { value: 'today', label: 'Today' },
+    { value: 'yesterday', label: 'Yesterday' },
+    { value: 'this_week', label: 'This week' },
+    { value: 'this_month', label: 'This month' },
+    { value: '60d', label: 'Last 60 days' },
+    { value: '90d', label: 'Last 90 days' },
+  ];
+  const selectedDateFilter = dateFilterOptions.find(option => option.value === dateFilter) || dateFilterOptions[5];
+  const periodLabel = selectedDateFilter.label.toLowerCase();
 
   const statCards = useMemo(() => [
     { label: 'Total Visitors', value: overview?.total_visitors, icon: Users, color: 'indigo' },
-    { label: 'Visitors Today', value: overview?.visitors_today, icon: Eye, color: 'blue' },
+    { label: 'Visitors in Period', value: overview?.visitors_today, icon: Eye, color: 'blue' },
     { label: 'Live Visitors', value: liveVisitors.length, icon: Activity, color: 'emerald' },
-    { label: 'Events Today', value: overview?.total_events_today, icon: BarChart3, color: 'violet' },
+    { label: 'Events in Period', value: overview?.total_events_today, icon: BarChart3, color: 'violet' },
     { label: 'Average Lead Score', value: Number(overview?.average_lead_score || 0).toFixed(2), icon: Target, color: 'amber' },
     { label: 'High-intent Visitors', value: overview?.high_intent_visitors_count, icon: Target, color: 'rose' },
   ], [liveVisitors.length, overview]);
@@ -386,22 +407,14 @@ const Analytics = () => {
         <div className="flex flex-wrap items-center gap-2">
           <div className="w-40">
             <SelectField
-              options={[
-                { value: 7, label: 'Last 7 days' },
-                { value: 30, label: 'Last 30 days' },
-                { value: 90, label: 'Last 90 days' },
-              ]}
-              value={[
-                { value: 7, label: 'Last 7 days' },
-                { value: 30, label: 'Last 30 days' },
-                { value: 90, label: 'Last 90 days' },
-              ].find(option => option.value === days)}
-              onChange={option => setDays(Number(option?.value || 7))}
+              options={dateFilterOptions}
+              value={selectedDateFilter}
+              onChange={option => setDateFilter(option?.value || '90d')}
               isSearchable={false}
               menuPlacement="auto"
             />
           </div>
-          <button type="button" onClick={() => { loadAnalytics(); loadVisitors(); }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface-muted">
+          <button type="button" onClick={() => { loadAnalytics(); loadVisitors(); loadBusinessDashboard(); }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface-muted">
             <RefreshCw className={`h-4 w-4 ${loading || visitorsLoading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
@@ -412,13 +425,26 @@ const Analytics = () => {
       <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {statCards.map(card => {
           const Icon = card.icon;
-          return <Card key={card.label} className="p-4"><div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-content-subtle">{card.label}</span><Icon className="h-4 w-4 text-primary" /></div><p className="mt-3 text-2xl font-bold">{loading && !overview ? '—' : numberFormat(card.value)}</p></Card>;
+          const isLiveCard = card.label === 'Live Visitors';
+          const hasLiveVisitors = isLiveCard && liveVisitors.length > 0;
+          return (
+            <Card key={card.label} className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-content-subtle">{card.label}</span>
+                <span className="relative flex h-4 w-4 items-center justify-center">
+                  {hasLiveVisitors && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success/30" />}
+                  <Icon className={`relative h-4 w-4 ${hasLiveVisitors ? 'animate-pulse text-success' : 'text-primary'}`} />
+                </span>
+              </div>
+              <p className={`mt-3 text-2xl font-bold ${hasLiveVisitors ? 'animate-pulse text-success' : ''}`}>{loading && !overview ? '—' : numberFormat(card.value)}</p>
+            </Card>
+          );
         })}
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <SectionTitle icon={Target} title="Conversion funnel" subtitle={`Visitor movement across the last ${days} days`} />
+          <SectionTitle icon={Target} title="Conversion funnel" subtitle={`Visitor movement for ${periodLabel}`} />
           {funnel.length ? <div className="space-y-4">{funnel.map(item => <div key={item.stage}><div className="mb-1 flex justify-between text-xs"><span className="font-semibold">{item.stage}</span><span className="text-content-subtle">{numberFormat(item.visitor_count)} · {Number(item.conversion_rate || 0).toFixed(1)}%</span></div><div className="h-3 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-gradient-to-r from-primary to-primary" style={{ width: `${Math.max(2, (Number(item.visitor_count) / maxFunnelCount) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
         </Card>
 
@@ -430,18 +456,18 @@ const Analytics = () => {
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
-          <SectionTitle icon={Globe2} title="Top pages" subtitle={`Most viewed pages in the last ${days} days`} />
+          <SectionTitle icon={Globe2} title="Top pages" subtitle={`Most viewed pages for ${periodLabel}`} />
           {topPages.length ? <div className="space-y-3">{topPages.map(item => <div key={item.page}><div className="flex items-center justify-between gap-3 text-xs"><span className="truncate font-medium" title={item.page}>{item.page}</span><span className="shrink-0 text-content-subtle">{numberFormat(item.views)} views · {numberFormat(item.unique_visitors)} unique</span></div><div className="mt-1 h-2 rounded-full bg-surface-muted"><div className="h-full rounded-full bg-info" style={{ width: `${Math.max(2, (Number(item.views) / maxPageViews) * 100)}%` }} /></div></div>)}</div> : <EmptyState />}
         </Card>
 
         <Card>
-          <SectionTitle icon={Activity} title="Top events" subtitle={`Most frequent telemetry events in the last ${days} days`} />
+          <SectionTitle icon={Activity} title="Top events" subtitle={`Most frequent telemetry events for ${periodLabel}`} />
           {topEvents.length ? <div className="space-y-3">{topEvents.map(item => <div key={item.event_name} className="flex items-center gap-3"><span className="min-w-0 flex-1 truncate text-xs font-medium">{item.event_name}</span><span className="rounded-full bg-surface-muted px-2 py-1 text-[10px] font-semibold text-content-muted">{item.category || 'Other'}</span><div className="w-24"><div className="h-2 rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(4, (Number(item.count) / maxEventCount) * 100)}%` }} /></div></div><strong className="w-12 text-right text-xs">{numberFormat(item.count)}</strong></div>)}</div> : <EmptyState />}
         </Card>
       </div>
 
       <Card>
-        <SectionTitle icon={MapPin} title="UTM performance" subtitle={`Campaign sessions and conversion in the last ${days} days`} />
+        <SectionTitle icon={MapPin} title="UTM performance" subtitle={`Campaign sessions and conversion for ${periodLabel}`} />
         {utmPerformance.length ? <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-xs"><thead className="border-b border-border text-[10px] uppercase tracking-wider text-content-subtle"><tr><th className="pb-3">Source</th><th className="pb-3">Medium</th><th className="pb-3">Campaign</th><th className="pb-3 text-right">Sessions</th><th className="pb-3 text-right">Conversions</th><th className="pb-3 text-right">Avg. duration</th></tr></thead><tbody className="divide-y divide-border">{utmPerformance.map((item, index) => <tr key={`${item.utm_source}-${item.utm_medium}-${item.utm_campaign}-${index}`}><td className="py-3 font-semibold">{item.utm_source || '—'}</td><td className="py-3">{item.utm_medium || '—'}</td><td className="py-3">{item.utm_campaign || '—'}</td><td className="py-3 text-right">{numberFormat(item.session_count)}</td><td className="py-3 text-right font-semibold text-success">{numberFormat(item.conversion_count)}</td><td className="py-3 text-right">{durationFormat(item.avg_duration_seconds)}</td></tr>)}</tbody></table></div> : <EmptyState />}
       </Card>
 
@@ -462,7 +488,7 @@ const Analytics = () => {
       </Card>
 
       <Card>
-        <SectionTitle icon={Activity} title="Live visitors" subtitle="Select a visitor to expand their activity" action={<div className="flex items-center gap-3 text-[11px] font-semibold"><span className="text-info">{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type === 'customer' || visitor.customer_id).length)} customers</span><span className="text-content-subtle">{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type !== 'customer' && !visitor.customer_id).length)} visitors</span></div>} />
+        <SectionTitle icon={Activity} title="Live visitors" subtitle="Select a visitor to expand their activity" action={<div className="flex items-center gap-3 text-[11px] font-semibold"><span className="inline-flex items-center gap-1.5 text-info"><span className="relative flex h-2 w-2">{liveVisitors.length > 0 && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />}<span className={`relative inline-flex h-2 w-2 rounded-full ${liveVisitors.length > 0 ? 'bg-success' : 'bg-surface-muted'}`} /></span>{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type === 'customer' || visitor.customer_id).length)} customers</span><span className="text-content-subtle">{numberFormat(liveVisitors.filter(visitor => visitor.visitor_type !== 'customer' && !visitor.customer_id).length)} visitors</span></div>} />
         {livePresenceError && <p className="mb-3 text-xs text-warning">{livePresenceError}</p>}
         {liveVisitors.length ? <div className="divide-y divide-border">
           {liveVisitors.map(visitor => {
@@ -479,7 +505,13 @@ const Analytics = () => {
                   : [...current, visitor.visitor_id])}
                 className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface-muted"
               >
-                <ProfileAvatar src={visitor.customer_profile_pic} name={displayName} isCustomer={isCustomer} />
+                <span className="relative shrink-0">
+                  <ProfileAvatar src={visitor.customer_profile_pic} name={displayName} isCustomer={isCustomer} />
+                  <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-surface bg-success" />
+                  </span>
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className="truncate text-sm font-semibold">{displayName}</span>

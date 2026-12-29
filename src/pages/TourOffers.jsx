@@ -9,6 +9,7 @@ import SelectField from '../component/common/SelectField';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { sanitizeNumericInput } from '../utils/inputValidation';
+import { useAuth } from '../context/AuthContext';
 
 const discountTypes = ['PERCENTAGE', 'FIXED_AMOUNT'];
 const statuses = ['DRAFT', 'ACTIVE', 'INACTIVE', 'EXPIRED'];
@@ -63,6 +64,8 @@ const fetchAllPages = async (endpoint, errorMessage) => {
 };
 
 const TourOffers = () => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -124,12 +127,14 @@ const TourOffers = () => {
   };
 
   const openCreate = () => {
+    if (!isAdmin) return;
     setEditingOffer(null);
     setForm(defaultForm);
     setIsFormOpen(true);
   };
 
   const openEdit = (offer) => {
+    if (!isAdmin) return;
     setEditingOffer(offer);
     setForm({
       name: offer.name || '',
@@ -151,6 +156,10 @@ const TourOffers = () => {
 
   const saveOffer = async (event) => {
     event.preventDefault();
+    if (!isAdmin) {
+      toast.error('Only admins can create or update tour offers');
+      return;
+    }
     if (!form.name.trim() || !form.valid_from || !form.valid_until) {
       toast.error('Name, valid-from date, and valid-until date are required');
       return;
@@ -190,11 +199,13 @@ const TourOffers = () => {
   };
 
   const deleteOffer = (offer) => {
+    if (!isAdmin) return;
     setDeleteTarget(offer);
     setIsDeleteModalOpen(true);
   };
 
   const confirmDeleteOffer = async () => {
+    if (!isAdmin) return;
     if (!deleteTarget) return;
     setDeletingOffer(true);
     try {
@@ -287,6 +298,7 @@ const TourOffers = () => {
   };
 
   const saveVariants = async () => {
+    if (!isAdmin) return;
     if (!variantsOffer) return;
     setVariantsSaving(true);
     try {
@@ -343,9 +355,11 @@ const TourOffers = () => {
             <button type="button" aria-label="Refresh offers" title="Refresh offers" onClick={loadOffers} className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-muted p-3 text-sm font-medium text-content-muted hover:bg-surface-muted sm:px-3">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> <span className="hidden sm:inline">Refresh</span>
             </button>
-            <button type="button" aria-label="Add offer" title="Add offer" onClick={openCreate} className="page-primary-action">
-              <Plus className="h-4 w-4" /> <span className="hidden sm:inline">Add offer</span>
-            </button>
+            {isAdmin && (
+              <button type="button" aria-label="Add offer" title="Add offer" onClick={openCreate} className="page-primary-action">
+                <Plus className="h-4 w-4" /> <span className="hidden sm:inline">Add offer</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -468,8 +482,10 @@ const TourOffers = () => {
                     <td className="px-4 py-4"><div className="flex justify-end"><ActionMenu menuId={offer.id} actions={[
                       { label: 'Manage variants', icon: <Layers className="h-4 w-4 text-warning" />, onClick: () => openVariants(offer) },
                       { label: 'View bookings', icon: <BookOpen className="h-4 w-4 text-primary" />, onClick: () => openBookings(offer) },
-                      { label: 'Edit offer', icon: <Pencil className="h-4 w-4 text-primary" />, onClick: () => openEdit(offer) },
-                      { label: 'Delete offer', icon: <Trash2 className="h-4 w-4 text-danger" />, className: 'text-danger hover:text-danger', onClick: () => deleteOffer(offer) },
+                      ...(isAdmin ? [
+                        { label: 'Edit offer', icon: <Pencil className="h-4 w-4 text-primary" />, onClick: () => openEdit(offer) },
+                        { label: 'Delete offer', icon: <Trash2 className="h-4 w-4 text-danger" />, className: 'text-danger hover:text-danger', onClick: () => deleteOffer(offer) },
+                      ] : []),
                     ]} /></div></td>
                   </tr>
                 ))}
@@ -497,14 +513,14 @@ const TourOffers = () => {
         </form>
       </Modal>
 
-      <Modal isOpen={!!variantsOffer} onClose={() => setVariantsOffer(null)} title={`Variants · ${variantsOffer?.name || ''}`} icon={Layers} size="3xl" footer={<div className="flex justify-end gap-3"><button type="button" onClick={() => setVariantsOffer(null)} className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted">Cancel</button><button type="button" onClick={saveVariants} disabled={variantsSaving || variantsLoading || isAddingVariants} className="rounded-2xl bg-warning px-4 py-3 text-sm font-semibold text-inverse hover:bg-warning-hover disabled:opacity-60">{variantsSaving ? 'Saving...' : 'Save variants'}</button></div>}>
+      <Modal isOpen={!!variantsOffer} onClose={() => setVariantsOffer(null)} title={`Variants · ${variantsOffer?.name || ''}`} icon={Layers} size="3xl" footer={<div className="flex justify-end gap-3"><button type="button" onClick={() => setVariantsOffer(null)} className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted">Close</button>{isAdmin && <button type="button" onClick={saveVariants} disabled={variantsSaving || variantsLoading || isAddingVariants} className="rounded-2xl bg-warning px-4 py-3 text-sm font-semibold text-inverse hover:bg-warning-hover disabled:opacity-60">{variantsSaving ? 'Saving...' : 'Save variants'}</button>}</div>}>
         <div className="space-y-5 p-1">
           <section className="rounded-2xl border border-border p-4">
-            <div className="mb-3 flex items-center justify-between gap-3"><div><h4 className="font-semibold text-content">Added variants</h4><p className="text-xs text-content-subtle">{chosenVariants.length} variant{chosenVariants.length === 1 ? '' : 's'} will be saved with this offer.</p></div>{!isAddingVariants && <button type="button" onClick={() => setIsAddingVariants(true)} className="rounded-xl bg-warning-soft px-3 py-2 text-sm font-semibold text-warning hover:bg-warning-soft">Add more variants</button>}</div>
-            {chosenVariants.length === 0 ? <p className="py-4 text-center text-sm text-content-subtle">No variants added yet.</p> : <div className="max-h-52 overflow-y-auto pr-1"><div className="grid gap-2 md:grid-cols-2">{chosenVariants.map((variant) => <div key={variant.id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"><div className="min-w-0"><p className="truncate font-medium text-content">{variant.name}</p><p className="text-xs text-content-subtle">{variant.season_name || 'No season'} · {variant.duration_days ?? 0}D / {variant.duration_nights ?? 0}N</p></div><button type="button" onClick={() => removeChosenVariant(variant.id)} className="rounded-lg px-2 py-1 text-xs font-semibold text-danger hover:bg-danger-soft">Remove</button></div>)}</div></div>}
+            <div className="mb-3 flex items-center justify-between gap-3"><div><h4 className="font-semibold text-content">Added variants</h4><p className="text-xs text-content-subtle">{chosenVariants.length} variant{chosenVariants.length === 1 ? '' : 's'} linked with this offer.</p></div>{isAdmin && !isAddingVariants && <button type="button" onClick={() => setIsAddingVariants(true)} className="rounded-xl bg-warning-soft px-3 py-2 text-sm font-semibold text-warning hover:bg-warning-soft">Add more variants</button>}</div>
+            {chosenVariants.length === 0 ? <p className="py-4 text-center text-sm text-content-subtle">No variants added yet.</p> : <div className="max-h-52 overflow-y-auto pr-1"><div className="grid gap-2 md:grid-cols-2">{chosenVariants.map((variant) => <div key={variant.id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"><div className="min-w-0"><p className="truncate font-medium text-content">{variant.name}</p><p className="text-xs text-content-subtle">{variant.season_name || 'No season'} · {variant.duration_days ?? 0}D / {variant.duration_nights ?? 0}N</p></div>{isAdmin && <button type="button" onClick={() => removeChosenVariant(variant.id)} className="rounded-lg px-2 py-1 text-xs font-semibold text-danger hover:bg-danger-soft">Remove</button>}</div>)}</div></div>}
           </section>
 
-          {isAddingVariants && <section className="rounded-2xl border border-warning bg-warning-soft/40 p-4">
+          {isAdmin && isAddingVariants && <section className="rounded-2xl border border-warning bg-warning-soft/40 p-4">
             <div className="mb-3 flex items-center justify-between"><h4 className="font-semibold text-content">Add variants from a package</h4><button type="button" onClick={() => { setIsAddingVariants(false); setVariantPackage(null); setPackageVariantChoices([]); setPendingVariantIds(new Set()); setVariantSearch(''); }} className="text-sm font-medium text-content-subtle hover:text-content-muted">Cancel</button></div>
             <SelectField options={packageOptions} value={variantPackage} onChange={chooseVariantPackage} isSearchable isLoading={variantsLoading && packageOptions.length === 0} placeholder="Search and select an active tour package" noOptionsMessage={() => (packageOptions.length ? 'No matching packages' : 'No active packages available')} menuPlacement="auto" classNamePrefix="react-select" />
             {variantsLoading && variantPackage ? <div className="py-6 text-center text-sm text-content-subtle">Loading package variants...</div> : packageVariantChoices.length > 0 && <div className="mt-4 space-y-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium text-content-muted">Select variants to add</p><p className="text-xs text-content-subtle">Showing {filteredPackageVariantChoices.length} of {packageVariantChoices.length} variants · {pendingVariantIds.size} selected</p></div><div className="flex gap-3"><button type="button" onClick={() => setPendingVariantIds((current) => new Set([...current, ...filteredPackageVariantChoices.map((variant) => variant.id)]))} className="text-xs font-semibold text-warning hover:underline">Select shown</button><button type="button" onClick={() => setPendingVariantIds((current) => new Set([...current].filter((id) => !filteredPackageVariantChoices.some((variant) => variant.id === id))))} className="text-xs font-semibold text-content-subtle hover:underline">Clear shown</button></div></div>            <input value={variantSearch} onChange={(event) => setVariantSearch(event.target.value)} placeholder="Search variants by name, season, badge, or slug..." className="w-full max-w-2xl rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-warning focus:ring-2 focus:ring-warning/15" />{filteredPackageVariantChoices.length === 0 ? <p className="py-6 text-center text-sm text-content-subtle">No variants match this search.</p> : <div className="max-h-[42vh] overflow-y-auto pr-1"><div className="grid gap-2 md:grid-cols-2">{filteredPackageVariantChoices.map((variant) => <label key={variant.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-warning-soft"><input type="checkbox" checked={pendingVariantIds.has(variant.id)} onChange={() => togglePendingVariant(variant.id)} className="border h-4 w-4 rounded border-border-strong text-warning focus:ring-warning" /><div className="min-w-0 flex-1"><p className="font-medium text-content">{variant.name}</p><p className="text-xs text-content-subtle">{variant.season_name || 'No season'} · {variant.duration_days ?? 0}D / {variant.duration_nights ?? 0}N · {formatAmount(variant.selling_price)}</p></div></label>)}</div></div>}<div className="flex justify-end"><button type="button" onClick={addPendingVariants} disabled={pendingVariantIds.size === 0} className="rounded-xl bg-warning px-4 py-3 text-sm font-semibold text-inverse hover:bg-warning-hover disabled:cursor-not-allowed disabled:opacity-60">Done · Add selected ({pendingVariantIds.size})</button></div></div>}
