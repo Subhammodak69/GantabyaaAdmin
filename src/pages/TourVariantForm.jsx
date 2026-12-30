@@ -520,7 +520,7 @@ const TourVariantForm = () => {
                             <label className={labelClass} htmlFor={`person-occupancy-${index}`}>Occupancy type</label>
                             <input
                               id={`person-occupancy-${index}`}
-                              value={row.occupancy_type || 'Twin sharing'}
+                              value={row.occupancy_type ?? ''}
                               onChange={(event) => handlePersonPricingChange(index, 'occupancy_type', event.target.value)}
                               className={inputClass}
                               placeholder="Twin sharing"
