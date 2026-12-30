@@ -55,6 +55,7 @@ const DragDropUpload = ({
   helperText = 'PNG, JPG, WEBP, PDF up to 10MB',
   disabled = false,
   uploadButtonClassName = '',
+  showPreview = true,
 }) => {
   const inputRef = useRef(null);
   const inputId = useId();
@@ -172,7 +173,7 @@ const DragDropUpload = ({
         <span className="text-[10px] text-content-subtle">{helperText}</span>
       </button>
 
-      {preview && (
+      {preview && showPreview && (
         isPdf(preview, accept) ? (
           <a
             href={preview}
