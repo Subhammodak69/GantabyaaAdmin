@@ -21,6 +21,9 @@ import {
   Video,
   FileText,
   CircleHelp,
+  CheckCircle2,
+  ExternalLink,
+  Download,
 } from 'lucide-react';
 import DragDropUpload from '../component/common/DragDropUpload';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
@@ -1182,30 +1185,75 @@ const TourDetails = () => {
 
       case 'brochure':
         return (
-          <div className="max-w-2xl space-y-4">
-            <div>
-              <h3 className="text-sm font-semibold text-content">PDF brochure</h3>
-              <p className="mt-1 text-xs leading-5 text-content-subtle">
-                Upload or replace the PDF for this seasonal variant. It will appear on the public package page.
-              </p>
-            </div>
-            <DragDropUpload
-              label="Package brochure"
-              value={draft.brochure_url}
-              accept="application/pdf,.pdf"
-              helperText="PDF brochure"
-              onChange={(url) => setDraft((current) => ({ ...current, brochure_url: url }))}
-            />
-            {draft.brochure_url && (
-              <a
-                href={draft.brochure_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content hover:bg-surface-muted"
-              >
-                <FileText className="h-4 w-4" /> Open current brochure
-              </a>
-            )}
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,.35fr)]">
+            <section className="overflow-hidden rounded-2xl border border-border bg-surface">
+              <div className="flex items-start gap-3 border-b border-border px-5 py-4 sm:px-6">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning">
+                  <FileText className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-content">Package brochure</h3>
+                  <p className="mt-1 max-w-xl text-xs leading-5 text-content-subtle">
+                    Upload or replace the PDF shown on the public package page. For the clearest experience, use a print-ready PDF with selectable text.
+                  </p>
+                </div>
+              </div>
+              <div className="p-5 sm:p-6">
+                <DragDropUpload
+                  label="Brochure file"
+                  value={draft.brochure_url}
+                  accept="application/pdf,.pdf"
+                  helperText="PDF only"
+                  uploadButtonClassName="max-w-none min-h-36 items-center justify-center border-2 border-dashed !border-warning/30 !bg-warning-soft/30 px-5 py-6 hover:!border-warning hover:!bg-warning-soft/50"
+                  showPreview={false}
+                  onChange={(url) => setDraft((current) => ({ ...current, brochure_url: url }))}
+                />
+              </div>
+            </section>
+
+            <aside className="rounded-2xl border border-border bg-surface-muted/40 p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-content-subtle">Publication status</p>
+                {draft.brochure_url ? (
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-success-soft text-success">
+                    <CheckCircle2 className="h-4 w-4" />
+                  </span>
+                ) : (
+                  <span className="h-2 w-2 rounded-full bg-border-strong" />
+                )}
+              </div>
+
+              {draft.brochure_url ? (
+                <div className="mt-4 space-y-4">
+                  <div>
+                    <p className="text-sm font-bold text-content">Brochure is attached</p>
+                    <p className="mt-1 text-xs leading-5 text-content-subtle">Visitors can open this PDF from the package details.</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href={draft.brochure_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-bold text-content transition hover:border-warning hover:text-warning"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" /> Open
+                    </a>
+                    <a
+                      href={draft.brochure_url}
+                      download
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-bold text-content transition hover:border-warning hover:text-warning"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Download
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4">
+                  <p className="text-sm font-bold text-content">No brochure attached</p>
+                  <p className="mt-1 text-xs leading-5 text-content-subtle">Adding a brochure gives travellers an easy, downloadable itinerary reference.</p>
+                </div>
+              )}
+            </aside>
           </div>
         );
 
