@@ -17,7 +17,7 @@ import {
 import CustomDatePicker from '../component/common/CustomDatePicker';
 import SelectField from '../component/common/SelectField';
 import { apiCall, handleApiError } from '../utils/apiCall';
-import { sanitizeNumericInput } from '../utils/inputValidation';
+import { sanitizeIntegerInput, sanitizeNumericInput } from '../utils/inputValidation';
 import { getPackageVariantsPath } from '../utils/tourNavigation';
 
 const defaultForm = {
@@ -100,6 +100,11 @@ const TourVariantForm = () => {
   const [loadingPackages, setLoadingPackages] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [personPricingRowCount, setPersonPricingRowCount] = useState(1);
+
+  useEffect(() => {
+    setPersonPricingRowCount(formState.person_pricing.length || 1);
+  }, [formState.person_pricing.length]);
 
   useEffect(() => {
     let isMounted = true;
@@ -216,6 +221,34 @@ const TourVariantForm = () => {
         { persons: nextPersons, occupancy_type: 'Twin sharing', list_price: 0, selling_price: 0 },
         ],
       };
+    });
+  };
+
+  const setPersonPricingRows = () => {
+    const requestedCount = Math.min(100, Math.max(1, Number(personPricingRowCount) || 1));
+    setPersonPricingRowCount(requestedCount);
+    setFormState((current) => {
+      if (current.person_pricing.length >= requestedCount) {
+        return {
+          ...current,
+          person_pricing: current.person_pricing.slice(0, requestedCount),
+        };
+      }
+
+      const nextRows = [...current.person_pricing];
+      while (nextRows.length < requestedCount) {
+        const nextPersons = nextRows.reduce(
+          (largest, row) => Math.max(largest, Number(row.persons) || 0),
+          0
+        ) + 1;
+        nextRows.push({
+          persons: nextPersons,
+          occupancy_type: 'Twin sharing',
+          list_price: 0,
+          selling_price: 0,
+        });
+      }
+      return { ...current, person_pricing: nextRows };
     });
   };
 
@@ -490,14 +523,35 @@ const TourVariantForm = () => {
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-xs text-content-subtle">Example: 1 person, 2 people, 3 people, or any group size.</p>
-                    <button
-                      type="button"
-                      onClick={addPersonPricingRow}
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/30 bg-primary-soft px-3 text-xs font-semibold text-primary transition hover:bg-primary/10"
-                    >
-                      <Plus className="h-4 w-4" />
-                      Add person price
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <label className="sr-only" htmlFor="person-pricing-row-count">Number of group sizes</label>
+                      <input
+                        id="person-pricing-row-count"
+                        type="text"
+                        inputMode="numeric"
+                        value={personPricingRowCount}
+                        onChange={(event) => setPersonPricingRowCount(sanitizeIntegerInput(event.target.value))}
+                        className="h-9 w-20 rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-content shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                        min="1"
+                        max="100"
+                        aria-label="Number of group sizes"
+                      />
+                      <button
+                        type="button"
+                        onClick={setPersonPricingRows}
+                        className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-content transition hover:bg-surface-muted"
+                      >
+                        Set rows
+                      </button>
+                      <button
+                        type="button"
+                        onClick={addPersonPricingRow}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/30 bg-primary-soft px-3 text-xs font-semibold text-primary transition hover:bg-primary/10"
+                      >
+                        <Plus className="h-4 w-4" />
+                        Add person price
+                      </button>
+                    </div>
                   </div>
 
                   {formState.person_pricing.length > 0 ? (
