@@ -44,6 +44,7 @@ const validationMessageFor = (accept) => {
 const DragDropUpload = ({
   label = 'Upload file',
   value = '',
+  alt = '',
   onChange,
   accept = 'image/*',
   helperText = 'PNG, JPG, WEBP, PDF up to 10MB',
@@ -168,7 +169,7 @@ const DragDropUpload = ({
         <div className="border w-fit max-w-[12rem] rounded-xl border-border bg-surface p-1.5">
           <MediaPreviewModal
             src={preview}
-            alt="Preview"
+            alt={alt || label}
             type={isVideoUrl(preview) ? 'video' : 'image'}
             thumbnailClassName="h-20 w-32 rounded-md object-cover"
             className="block"

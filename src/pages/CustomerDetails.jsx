@@ -932,7 +932,7 @@ const CustomerDetails = () => {
                                   const isVideo = media?.type === 'video' || /\.(mp4|mov|webm|ogg)(\?|$)/i.test(url || '');
                                   return url ? (
                                     isVideo ? (
-                                      <video key={media.id || url} src={url} className="h-9 w-12 rounded object-cover" />
+                                      <video key={media.id || url} src={url} aria-label={media?.alt || undefined} className="h-9 w-12 rounded object-cover" />
                                     ) : (
                                       <img key={media.id || url} src={url} alt={media?.alt || `Review media ${mediaIndex + 1}`} className="h-9 w-12 rounded object-cover" />
                                     )
@@ -1497,7 +1497,7 @@ const CustomerDetails = () => {
                     if (!url) return null;
                     const isVideo = media?.type === 'video' || /\.(mp4|mov|webm|ogg)(\?|$)/i.test(url);
                     return isVideo ? (
-                      <video key={media.id || url} src={url} controls className="aspect-square w-full rounded-lg bg-canvas object-contain" />
+                      <video key={media.id || url} src={url} aria-label={media?.alt || undefined} controls className="aspect-square w-full rounded-lg bg-canvas object-contain" />
                     ) : (
                       <img key={media.id || url} src={url} alt={media?.alt || `Review gallery item ${index + 1}`} className="aspect-square w-full rounded-lg object-cover" />
                     );

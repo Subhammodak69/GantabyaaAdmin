@@ -848,7 +848,7 @@ const TourReviews = () => {
                           className="group relative aspect-square overflow-hidden rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-primary"
                         >
                           {isVideo ? (
-                            <video src={url} className="h-full w-full object-cover" />
+                            <video src={url} aria-label={img?.alt || undefined} className="h-full w-full object-cover" />
                           ) : (
                             <img src={url} alt={img?.alt || `Photo ${idx + 1}`} className="h-full w-full object-cover transition duration-200 group-hover:scale-105" />
                           )}
@@ -883,7 +883,7 @@ const TourReviews = () => {
             const url = getGalleryMediaUrl(viewerModal.image);
             const isVideo = isGalleryVideo(viewerModal.image);
             return isVideo ? (
-              <video src={url} controls autoPlay className="max-h-[90vh] w-auto max-w-full" />
+              <video src={url} aria-label={viewerModal.image?.alt || undefined} controls autoPlay className="max-h-[90vh] w-auto max-w-full" />
             ) : (
               <img src={url} alt={viewerModal.image?.alt || 'Review photo'} className="max-h-[90vh] w-auto max-w-full object-contain" />
             );

@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import HomePageEditor, { resolveClientPreviewBase } from "./HomePageEditor";
-import { apiCall, uploadFile } from "../utils/apiCall";
+import { apiCall } from "../utils/apiCall";
 
 jest.mock("../context/AuthContext", () => ({
   useAuth: () => ({ user: { role: "ADMIN" } }),
@@ -9,7 +9,6 @@ jest.mock("../context/AuthContext", () => ({
 
 jest.mock("../utils/apiCall", () => ({
   apiCall: jest.fn(),
-  uploadFile: jest.fn(),
 }));
 
 jest.mock("../context/ThemeContext", () => ({
@@ -44,7 +43,6 @@ describe("HomePageEditor", () => {
 
   beforeEach(() => {
     process.env.REACT_APP_CLIENT_BASE = "https://client.example";
-    uploadFile.mockResolvedValue({ url: "https://cdn.example/story.mp4" });
     versionsResponse = {
       items: [{
         id: "version-1",
@@ -241,9 +239,11 @@ describe("HomePageEditor", () => {
     fireEvent.click(await screen.findByRole("option", { name: "Inter" }));
     expect(screen.getByText("Inter")).toBeTruthy();
 
-    expect(screen.getByRole("img", { name: "Gantabyaa logo preview" }).getAttribute("src"))
+    fireEvent.change(screen.getByRole("textbox", { name: "Logo Alt" }), { target: { value: "Gantabyaa logo" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Favicon Alt" }), { target: { value: "Gantabyaa favicon" } });
+    expect(screen.getByRole("img", { name: "Gantabyaa logo" }).getAttribute("src"))
       .toBe("https://gantabyaa.com/gantabyaa-transparent-192.png");
-    expect(screen.getByRole("img", { name: "Gantabyaa favicon preview" }).getAttribute("src"))
+    expect(screen.getByRole("img", { name: "Gantabyaa favicon" }).getAttribute("src"))
       .toBe("https://gantabyaa.com/favicon.ico");
 
     fireEvent.click(screen.getByRole("button", { name: "Use the site logo" }));
@@ -268,13 +268,24 @@ describe("HomePageEditor", () => {
     const videoInput = await waitFor(() => document.querySelector('input[type="file"][accept="video/*"]'));
     expect(videoInput).toBeTruthy();
     expect(screen.getByRole("button", { name: "Upload video" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Alt text" }), { target: { value: "Waves rolling onto the shore" } });
 
     const videoFile = new File(["video"], "story.mp4", { type: "video/mp4" });
     fireEvent.change(videoInput, { target: { files: [videoFile] } });
 
-    await waitFor(() => expect(uploadFile).toHaveBeenCalledWith(videoFile));
+    await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
+      "/api/v1/admin/home-page/media",
+      "POST",
+      expect.any(FormData),
+      {},
+      {},
+    ));
+    const uploadBody = apiCall.mock.calls.find(([path, method]) => path.endsWith("/media") && method === "POST")[2];
+    expect(uploadBody.get("file")).toBe(videoFile);
+    expect(uploadBody.get("alt_text")).toBe("Waves rolling onto the shore");
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Home page media" })).toBeNull());
     expect(screen.getByRole("textbox", { name: "Video" }).value).toBe("https://cdn.example/story.mp4");
+    expect(screen.getByRole("textbox", { name: "Video Alt" }).value).toBe("Waves rolling onto the shore");
   });
 
   it("adds the journey image and video section when the server omits it", async () => {

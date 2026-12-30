@@ -35,7 +35,7 @@ const MediaPreviewModal = ({
   const previewContent = children || (
     <div className="border relative overflow-hidden rounded-xl border-border bg-surface">
       {resolvedType === 'video' ? (
-        <video src={src} className={thumbnailClassName || 'h-20 w-32 rounded-md object-cover bg-surface-muted'} controls preload="metadata" />
+        <video src={src} aria-label={alt || undefined} className={thumbnailClassName || 'h-20 w-32 rounded-md object-cover bg-surface-muted'} controls preload="metadata" />
       ) : (
         <img src={src} alt={alt} className={thumbnailClassName || 'h-20 w-32 rounded-md object-cover'} />
       )}
@@ -68,7 +68,7 @@ const MediaPreviewModal = ({
       <MediaViewerModal isOpen={open} onClose={() => setOpen(false)}>
         <div className="flex max-h-[96vh] w-full items-center justify-center bg-canvas p-2 sm:p-4">
           {resolvedType === 'video' ? (
-            <video src={src} controls autoPlay className="max-h-[92vh] max-w-full rounded-xl object-contain" />
+            <video src={src} aria-label={alt || undefined} controls autoPlay className="max-h-[92vh] max-w-full rounded-xl object-contain" />
           ) : (
             <img src={src} alt={alt} className="max-h-[92vh] w-auto max-w-full rounded-xl object-contain" />
           )}

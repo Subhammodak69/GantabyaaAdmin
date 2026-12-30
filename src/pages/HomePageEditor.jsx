@@ -3,7 +3,7 @@ import {
   AlertCircle, ArrowDown, ArrowUp, Check, CheckCircle2, ChevronDown, Clock3, Eye, FileText, GripVertical, ImagePlus, Layers3, Maximize2, Minimize2, Monitor, Palette, Plus, RefreshCw, RotateCcw, Save, Search, Smartphone, Trash2, Upload, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { apiCall, uploadFile } from "../utils/apiCall";
+import { apiCall } from "../utils/apiCall";
 import { useAuth } from "../context/AuthContext";
 import SelectField from "../component/common/SelectField";
 import Modal from "../component/common/Modal";
@@ -25,6 +25,7 @@ const JOURNEY_MEDIA_SECTION_TYPE = {
     image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=90",
     imageAlt: "A scenic Gantabyaa travel journey",
     video: "",
+    videoAlt: "",
     imageLabel: "Curated travel experiences",
     badges: [],
     actions: [],
@@ -43,6 +44,7 @@ const JOURNEY_MEDIA_SECTION_TYPE = {
           image: { type: "string" },
           imageAlt: { type: "string" },
           video: { type: "string" },
+          videoAlt: { type: "string" },
           imageLabel: { type: "string" },
           badges: { type: "array", items: { type: "string" } },
           actions: { type: "array", items: { type: "object" } },
@@ -69,21 +71,31 @@ const THEME_FIELDS = [
   { name: "buttonStyle", label: "Button style", type: "select", options: ["rounded", "pill", "square"] },
   { name: "defaultMode", label: "Default color mode", type: "select", options: ["light", "dark"] },
   { name: "logo", label: "Logo", type: "image" },
+  { name: "logoAlt", label: "Logo alt text", type: "text" },
   { name: "favicon", label: "Favicon", type: "image" },
+  { name: "faviconAlt", label: "Favicon alt text", type: "text" },
 ];
 const SEO_FIELDS = [
   { name: "title", label: "Page title", type: "text", maxLength: 120 },
   { name: "description", label: "Description", type: "textarea", maxLength: 320 },
   { name: "ogImage", label: "Social sharing image", type: "image" },
+  { name: "ogImageAlt", label: "Social sharing image alt text", type: "text" },
 ];
 const HERO_IMAGE_FIELDS = [
-  { name: "tours", label: "Tours page" },
-  { name: "destinations", label: "Destinations page" },
-  { name: "contact", label: "Contact Us page" },
-  { name: "wishlist", label: "Wishlist page" },
-  { name: "referrals", label: "Referrals page" },
-  { name: "invite", label: "Invite page" },
-  { name: "leaderboard", label: "Leaderboard page" },
+  { name: "tours", label: "Tours page", type: "image" },
+  { name: "toursAlt", label: "Tours background alt text", type: "text" },
+  { name: "destinations", label: "Destinations page", type: "image" },
+  { name: "destinationsAlt", label: "Destinations background alt text", type: "text" },
+  { name: "contact", label: "Contact Us page", type: "image" },
+  { name: "contactAlt", label: "Contact background alt text", type: "text" },
+  { name: "wishlist", label: "Wishlist page", type: "image" },
+  { name: "wishlistAlt", label: "Wishlist background alt text", type: "text" },
+  { name: "referrals", label: "Referrals page", type: "image" },
+  { name: "referralsAlt", label: "Referrals background alt text", type: "text" },
+  { name: "invite", label: "Invite page", type: "image" },
+  { name: "inviteAlt", label: "Invite background alt text", type: "text" },
+  { name: "leaderboard", label: "Leaderboard page", type: "image" },
+  { name: "leaderboardAlt", label: "Leaderboard background alt text", type: "text" },
 ];
 
 function ensureJourneyMediaSection(types) {
@@ -93,10 +105,31 @@ function ensureJourneyMediaSection(types) {
       ? {
         ...item,
         label: item.label || JOURNEY_MEDIA_SECTION_TYPE.label,
+        defaultProps: {
+          ...item.defaultProps,
+          imageAlt: item.defaultProps?.imageAlt || "",
+          videoAlt: item.defaultProps?.videoAlt || "",
+        },
         widgets: {
           ...item.widgets,
           image: "image",
           video: "video",
+          imageAlt: "text",
+          videoAlt: "text",
+        },
+        schema: {
+          ...item.schema,
+          properties: {
+            ...item.schema?.properties,
+            props: {
+              ...item.schema?.properties?.props,
+              properties: {
+                ...item.schema?.properties?.props?.properties,
+                imageAlt: { type: "string" },
+                videoAlt: { type: "string" },
+              },
+            },
+          },
         },
       }
       : item);
@@ -206,6 +239,8 @@ function FieldControl({
   onChange,
   widget,
   onChooseImage,
+  altValue,
+  onAltChange,
 }) {
   const resolved = resolveSchema(schema, rootSchema);
   const selectedWidget = widgetFor(name, resolved, widget);
@@ -228,6 +263,8 @@ function FieldControl({
             value={currentValue?.[childName]}
             onChange={(next) => onChange({ ...currentValue, [childName]: next })}
             onChooseImage={onChooseImage}
+            altValue={currentValue?.[`${childName}Alt`]}
+            onAltChange={(next) => onChange({ ...currentValue, [`${childName}Alt`]: next })}
           />
         ))}
       </fieldset>
@@ -278,6 +315,10 @@ function FieldControl({
                       itemIndex === index ? { ...entry, [childName]: next } : entry
                     )))}
                     onChooseImage={onChooseImage}
+                    altValue={item?.[`${childName}Alt`]}
+                    onAltChange={(next) => onChange(items.map((entry, itemIndex) => (
+                      itemIndex === index ? { ...entry, [`${childName}Alt`]: next } : entry
+                    )))}
                   />
                 ))}
               </div>
@@ -334,13 +375,13 @@ function FieldControl({
       ) : selectedWidget === "image" || selectedWidget === "video" ? (
         <div className="space-y-2">
           {imagePreview && (selectedWidget === "video" ? (
-            <video src={imagePreview} controls preload="metadata" className="max-h-36 max-w-full rounded-lg border border-border bg-canvas object-contain" />
+            <video src={imagePreview} aria-label={altValue || undefined} controls preload="metadata" className="max-h-36 max-w-full rounded-lg border border-border bg-canvas object-contain" />
           ) : (
-            <img src={imagePreview} alt={name === "logo" ? "Gantabyaa logo preview" : name === "favicon" ? "Gantabyaa favicon preview" : ""} className={name === "logo" || name === "favicon" ? "h-12 w-12 rounded-lg border border-border bg-surface p-1 object-contain" : "max-h-36 max-w-full rounded-lg border border-border object-contain"} />
+            <img src={imagePreview} alt={altValue || ""} className={name === "logo" || name === "favicon" ? "h-12 w-12 rounded-lg border border-border bg-surface p-1 object-contain" : "max-h-36 max-w-full rounded-lg border border-border object-contain"} />
           ))}
           <div className="flex gap-2">
             <input {...commonProps} type="url" value={currentValue} placeholder={!currentValue && name === "logo" ? "Default site logo" : !currentValue && name === "favicon" ? "Default site favicon" : undefined} onChange={(event) => onChange(event.target.value)} className={inputClass} />
-            <button type="button" onClick={() => onChooseImage(onChange, selectedWidget)} className="shrink-0 rounded-lg border border-border-strong px-3 text-content-muted hover:bg-surface-muted" aria-label={`Choose ${labelFor(name)}`}>
+            <button type="button" onClick={() => onChooseImage(onChange, selectedWidget, altValue, onAltChange)} className="shrink-0 rounded-lg border border-border-strong px-3 text-content-muted hover:bg-surface-muted" aria-label={`Choose ${labelFor(name)}`}>
               <ImagePlus size={18} />
             </button>
           </div>
@@ -428,6 +469,7 @@ export default function HomePageEditor() {
   const [mediaUploading, setMediaUploading] = useState(false);
   const [mediaError, setMediaError] = useState("");
   const [mediaType, setMediaType] = useState("image");
+  const [mediaAltText, setMediaAltText] = useState("");
   const [draggingSectionId, setDraggingSectionId] = useState("");
   const [dragOverSectionId, setDragOverSectionId] = useState("");
   const uploadRef = useRef(null);
@@ -588,11 +630,12 @@ export default function HomePageEditor() {
     }));
   };
 
-  const openMediaPicker = (target, setValue) => {
+  const openMediaPicker = (target, setValue, altValue = "", setAlt = null) => {
     setMediaType(target.mediaType || "image");
-    setMediaTarget({ target, setValue });
+    setMediaTarget({ target, setValue, setAlt });
     setMediaOpen(true);
     setMediaError("");
+    setMediaAltText(altValue || "");
   };
 
   const handleUpload = async (event) => {
@@ -602,10 +645,14 @@ export default function HomePageEditor() {
     setMediaUploading(true);
     setMediaError("");
     try {
-      const uploadResult = await uploadFile(file);
-      const uploadedUrl = uploadResult?.url || uploadResult?.data?.url || "";
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("alt_text", mediaAltText);
+      const uploadResult = await requestData("/media", "POST", formData);
+      const uploadedUrl = uploadResult?.url || "";
       if (!uploadedUrl) throw new Error("Upload response did not include a file URL.");
       mediaTarget?.setValue(uploadedUrl);
+      mediaTarget?.setAlt?.(mediaAltText);
       setMediaOpen(false);
     } catch (uploadError) {
       setMediaError(uploadError.message);
@@ -1062,7 +1109,9 @@ export default function HomePageEditor() {
                                 value={section.props?.[name]}
                                 widget={definition.widgets?.[name]}
                                 onChange={(value) => updateSectionProps(section.id, [name], value)}
-                                onChooseImage={(setValue, mediaType) => openMediaPicker({ sectionId: section.id, mediaType }, setValue)}
+                                altValue={section.props?.[`${name}Alt`]}
+                                onAltChange={(value) => updateSectionProps(section.id, [`${name}Alt`], value)}
+                                onChooseImage={(setValue, mediaType, altValue, setAlt) => openMediaPicker({ sectionId: section.id, mediaType }, setValue, altValue, setAlt)}
                               />
                             ))}
                           </>
@@ -1107,7 +1156,9 @@ export default function HomePageEditor() {
                   widget={field.type}
                   value={draft.config.theme?.[field.name]}
                   onChange={(value) => updateTheme(field.name, value)}
-                  onChooseImage={(setValue, mediaType) => openMediaPicker({ themeKey: field.name, mediaType }, setValue)}
+                  altValue={draft.config.theme?.[`${field.name}Alt`]}
+                  onAltChange={(value) => updateTheme(`${field.name}Alt`, value)}
+                  onChooseImage={(setValue, mediaType, altValue, setAlt) => openMediaPicker({ themeKey: field.name, mediaType }, setValue, altValue, setAlt)}
                 />
               ))}
             </div>
@@ -1123,7 +1174,9 @@ export default function HomePageEditor() {
                   widget={field.type}
                   value={draft.config.seo?.[field.name]}
                   onChange={(value) => updateSeo(field.name, value)}
-                  onChooseImage={(setValue, mediaType) => openMediaPicker({ themeKey: field.name, seo: true, mediaType }, setValue)}
+                  altValue={draft.config.seo?.[`${field.name}Alt`]}
+                  onAltChange={(value) => updateSeo(`${field.name}Alt`, value)}
+                  onChooseImage={(setValue, mediaType, altValue, setAlt) => openMediaPicker({ themeKey: field.name, seo: true, mediaType }, setValue, altValue, setAlt)}
                 />
               ))}
             </div>
@@ -1139,11 +1192,13 @@ export default function HomePageEditor() {
                   key={field.name}
                   name={field.name}
                   label={field.label}
-                  schema={{ type: "string", maxLength: 1000 }}
-                  widget="image"
+                  schema={{ type: "string", maxLength: field.type === "image" ? 1000 : 200 }}
+                  widget={field.type}
                   value={draft.config.heroImages?.[field.name]}
                   onChange={(value) => updateHeroImage(field.name, value)}
-                  onChooseImage={(setValue, mediaType) => openMediaPicker({ heroImageKey: field.name, mediaType }, setValue)}
+                  altValue={draft.config.heroImages?.[`${field.name}Alt`]}
+                  onAltChange={(value) => updateHeroImage(`${field.name}Alt`, value)}
+                  onChooseImage={(setValue, mediaType, altValue, setAlt) => openMediaPicker({ heroImageKey: field.name, mediaType }, setValue, altValue, setAlt)}
                 />
               ))}
             </div>
@@ -1498,6 +1553,20 @@ export default function HomePageEditor() {
               <button type="button" onClick={() => setMediaOpen(false)} aria-label="Close media picker"><X size={20} /></button>
             </div>
             <ErrorBanner message={mediaError} onDismiss={() => setMediaError("")} />
+            <label className="mb-4 block space-y-1.5">
+              <span className="text-xs font-semibold text-content-muted">Alt text</span>
+              <input
+                type="text"
+                maxLength={200}
+                value={mediaAltText}
+                onChange={(event) => {
+                  const nextAltText = event.target.value;
+                  setMediaAltText(nextAltText);
+                  mediaTarget?.setAlt?.(nextAltText);
+                }}
+                className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-content shadow-sm outline-none focus:border-info focus:ring-2 focus:ring-info"
+              />
+            </label>
             <div className="mb-4 flex items-center gap-3">
               <input ref={uploadRef} type="file" accept={`${mediaType}/*`} className="hidden" onChange={handleUpload} />
               <button type="button" onClick={() => uploadRef.current?.click()} disabled={mediaUploading} className="inline-flex items-center gap-2 rounded-lg bg-info px-3 py-2 text-sm font-semibold text-inverse disabled:opacity-50">

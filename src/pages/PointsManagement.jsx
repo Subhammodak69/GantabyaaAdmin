@@ -70,7 +70,7 @@ const readListResponse = async (response, fallbackMessage) => {
 const CustomerIdentity = ({ name, code, email, mobile, picture }) => (
   <div className="flex min-w-0 items-center gap-3">
     {picture ? (
-      <img src={picture} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+      <img src={picture} alt={name || ""} className="h-9 w-9 shrink-0 rounded-full object-cover" />
     ) : (
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-info-soft text-sm font-semibold text-info">
         {(name || 'C').trim().charAt(0).toUpperCase()}

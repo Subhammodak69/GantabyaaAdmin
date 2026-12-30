@@ -32,6 +32,7 @@ const defaultForm = {
   country: '',
   description: '',
   image_url: '',
+  image_alt: '',
   is_domestic: true,
   is_featured: false,
 };
@@ -106,6 +107,7 @@ const DestinationManagement = () => {
       country: row?.country || '',
       description: row?.description || '',
       image_url: row?.image_url || '',
+      image_alt: row?.image_alt || '',
       is_domestic: row?.is_domestic !== false,
       is_featured: Boolean(row?.is_featured),
     });
@@ -126,6 +128,7 @@ const DestinationManagement = () => {
         country: formState.country,
         description: formState.description,
         image_url: formState.image_url,
+        image_alt: formState.image_alt,
         is_domestic: Boolean(formState.is_domestic),
         is_featured: Boolean(formState.is_featured),
       };
@@ -374,7 +377,7 @@ const DestinationManagement = () => {
                         {dest.image_url ? (
                           <MediaPreviewModal
                             src={dest.image_url}
-                            alt={dest.name}
+                            alt={dest.image_alt || dest.name}
                             type="image"
                             thumbnailClassName="h-10 w-10 rounded-xl object-cover ring-2 ring-success"
                             className="block"
@@ -608,9 +611,22 @@ const DestinationManagement = () => {
               <DragDropUpload
                 label="Destination Image"
                 value={formState.image_url}
+                alt={formState.image_alt || formState.name}
                 onChange={(url) => handleFieldChange('image_url', url)}
                 accept="image/*"
                 helperText="JPG, PNG, WEBP up to 10MB"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className={labelClass} htmlFor="destination-image-alt">Image alt text</label>
+              <input
+                id="destination-image-alt"
+                value={formState.image_alt}
+                onChange={(event) => handleFieldChange('image_alt', event.target.value)}
+                maxLength={500}
+                className={inputClass}
+                placeholder="Describe the destination image"
               />
             </div>
 

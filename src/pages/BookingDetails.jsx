@@ -572,7 +572,7 @@ const BookingDetails = () => {
               {activeStep === 0 && (
               <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
                 <div className="flex items-center gap-4 border-b border-border bg-surface-muted/40 p-4 sm:p-5">
-                  {booking.variant?.banner?.image ? <img src={booking.variant.banner.image} alt="" className="h-16 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><MapPin className="h-6 w-6" /></span>}
+                  {booking.variant?.banner?.image ? <img src={booking.variant.banner.image} alt={booking.variant.banner.image_alt || booking.package?.title || "Tour package"} className="h-16 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><MapPin className="h-6 w-6" /></span>}
                   <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-content-subtle">Trip package</p><h2 className="mt-1 truncate text-base font-bold text-content">{booking.package?.name || booking.variant?.name || 'Trip details'}</h2><p className="mt-1 truncate text-xs text-content-subtle">{booking.variant?.name || booking.destination_name || 'Travel package'}{booking.package?.season ? ` · ${booking.package.season}` : ''}</p></div>
                 </div>
                 <dl className="grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-4">

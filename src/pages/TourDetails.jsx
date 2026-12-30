@@ -30,7 +30,7 @@ import { apiCall, handleApiError } from '../utils/apiCall';
 import { sanitizeNumericInput } from '../utils/inputValidation';
 
 const createEmptyDraft = () => ({
-  banner: { items: [], cover_image: '', image: '', video: '' },
+  banner: { items: [], cover_image: '', image: '', video: '', image_alt: '', video_alt: '' },
   gallery: [],
   highlights: [],
   inclusions: [],
@@ -119,6 +119,9 @@ const normalizeDetailData = (detailData = {}) => {
             return normalizeBannerItem({
               type: isVideo ? 'video' : 'image',
               url: entry,
+              alt: isVideo
+                ? bannerSource.video_alt || bannerSource.videoAlt || ''
+                : bannerSource.image_alt || bannerSource.imageAlt || '',
               cover_image: entry === bannerSource.cover_image,
             }, index);
           });
@@ -158,6 +161,8 @@ const normalizeDetailData = (detailData = {}) => {
       detailData.videoUrl ??
       ''
     ),
+    image_alt: bannerSource.image_alt || bannerSource.imageAlt || '',
+    video_alt: bannerSource.video_alt || bannerSource.videoAlt || '',
   };
 
   const normalizedGallery = (detailData.gallery || []).map((item, index) => ({
@@ -329,6 +334,7 @@ const TourDetails = () => {
       ...(item.id ? { id: item.id } : {}),
       url: item.url || '',
       type: item.type || 'image',
+      alt: item.alt || '',
       cover_image: Boolean(item.cover_image),
       display_order: item.display_order ?? index + 1,
     }));
@@ -339,6 +345,8 @@ const TourDetails = () => {
       banner: {
         image: bannerImage,
         video: bannerVideo,
+        image_alt: draft.banner?.image_alt || bannerItems.find((item) => item.type === 'image')?.alt || '',
+        video_alt: draft.banner?.video_alt || bannerItems.find((item) => item.type === 'video')?.alt || '',
         cover_image: bannerCoverImage,
         items: bannerItems,
       },
@@ -470,6 +478,8 @@ const TourDetails = () => {
         items,
         image: items.find((item) => item.type === 'image')?.url || '',
         video: items.find((item) => item.type === 'video')?.url || '',
+        image_alt: items.find((item) => item.type === 'image')?.alt || '',
+        video_alt: items.find((item) => item.type === 'video')?.alt || '',
         cover_image: items.find((item) => item.cover_image)?.url || '',
       },
     }));
@@ -481,7 +491,7 @@ const TourDetails = () => {
       setEditItemForm({
         type: item.type || 'image',
         url: item.url || '',
-        ...(section === 'gallery' ? { alt: item.alt || '' } : {}),
+        alt: item.alt || '',
         cover_image: Boolean(item.cover_image),
       });
     } else if (section === 'highlights') {
@@ -585,6 +595,8 @@ const TourDetails = () => {
           ...current.banner,
           image: mediaForm.type === 'image' ? mediaForm.url : current.banner?.image || '',
           video: mediaForm.type === 'video' ? mediaForm.url : current.banner?.video || '',
+          image_alt: mediaForm.type === 'image' ? mediaForm.alt : current.banner?.image_alt || '',
+          video_alt: mediaForm.type === 'video' ? mediaForm.alt : current.banner?.video_alt || '',
           items: [...(current.banner?.items || []), payloadItem],
         },
       }));
@@ -726,7 +738,7 @@ const TourDetails = () => {
                     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <MediaPreviewModal
                         src={item.url}
-                        alt={item.alt || 'Banner media'}
+                        alt={item.alt || ''}
                         type={item.type || 'image'}
                         thumbnailClassName="h-10 w-14 rounded-lg object-cover sm:h-12 sm:w-20"
                         className="block shrink-0"
@@ -782,7 +794,7 @@ const TourDetails = () => {
                     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <MediaPreviewModal
                         src={item.url}
-                        alt={item.alt || 'Gallery media'}
+                        alt={item.alt || ''}
                         type={item.type || 'image'}
                         thumbnailClassName="h-10 w-14 rounded-lg object-cover sm:h-12 sm:w-20"
                         className="block shrink-0"
@@ -1234,19 +1246,23 @@ const TourDetails = () => {
               menuPlacement="bottom"
               classNamePrefix="react-select"
             />
-            {mediaModalContext === 'gallery' && (
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium text-content-muted">Media alt text</span>
               <input
                 value={mediaForm.alt}
                 onChange={(event) => setMediaForm((current) => ({ ...current, alt: event.target.value }))}
-                placeholder="Media title"
+                aria-label="Media alt text"
+                placeholder="Describe the media"
+                maxLength={500}
                 className={inputClass}
               />
-            )}
+            </label>
           </div>
 
           <DragDropUpload
             label={mediaModalContext === 'banner' ? 'Banner media file' : 'Gallery media file'}
             value={mediaForm.url}
+            alt={mediaForm.alt}
             accept={mediaForm.type === 'video' ? 'video/*' : 'image/*'}
             onChange={(url) => setMediaForm((current) => ({ ...current, url }))}
             helperText={mediaForm.type === 'video' ? 'Upload video file' : 'Upload image file'}
