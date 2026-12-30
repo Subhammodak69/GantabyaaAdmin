@@ -522,6 +522,7 @@ const TourReviews = () => {
               onClick={() => {
                 setSearchTerm('');
                 setStatusFilter('ALL');
+                setCurrentPage(1);
               }}
               className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
@@ -549,6 +550,7 @@ const TourReviews = () => {
               type="button"
               onClick={() => {
                 setStatusFilter('ALL');
+                setCurrentPage(1);
                 setIsFilterOpen(false);
               }}
               className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
@@ -577,7 +579,10 @@ const TourReviews = () => {
                 <button
                   key={val}
                   type="button"
-                  onClick={() => setStatusFilter(val)}
+                  onClick={() => {
+                    setStatusFilter(val);
+                    setCurrentPage(1);
+                  }}
                   className={`flex-1 py-2 text-xs font-semibold transition ${ statusFilter === val ? 'bg-primary text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}
                 >
                   {label}

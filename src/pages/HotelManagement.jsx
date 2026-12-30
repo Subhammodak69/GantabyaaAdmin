@@ -340,6 +340,7 @@ const HotelManagement = () => {
                 setSearchTerm('');
                 setCategoryFilter('ALL');
                 syncDestinationFilter('ALL');
+                setCurrentPage(1);
               }}
               className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >

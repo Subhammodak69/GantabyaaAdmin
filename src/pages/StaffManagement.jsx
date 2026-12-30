@@ -362,7 +362,6 @@ const StaffManagement = () => {
                 setRoleFilter('ALL');
                 setStatusFilter('ALL');
                 setCurrentPage(1);
-                setCurrentPage(1);
                 setIsFilterOpen(false);
               }}
               className="h-10 flex-1 rounded-xl border border-border px-4 text-sm font-semibold text-content-muted hover:bg-surface-muted"
@@ -388,7 +387,6 @@ const StaffManagement = () => {
               onChange={(sel) => {
                 setRoleFilter(sel?.value || 'ALL');
                 setCurrentPage(1);
-                setCurrentPage(1);
               }}
               isSearchable={false}
               placeholder="Filter by role"
@@ -408,7 +406,6 @@ const StaffManagement = () => {
                   type="button"
                   onClick={() => {
                     setStatusFilter(val);
-                    setCurrentPage(1);
                     setCurrentPage(1);
                   }}
                   className={`flex-1 py-2 text-xs font-semibold transition ${ statusFilter === val ? 'bg-primary text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}
