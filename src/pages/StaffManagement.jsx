@@ -10,6 +10,7 @@ import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { useAuth } from '../context/AuthContext';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const roleOptions = ['ADMIN','STAFF'];
 const roleSelectOptions = roleOptions.map((option) => ({ value: option, label: option }));
@@ -45,6 +46,7 @@ const StaffManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -88,7 +90,7 @@ const StaffManagement = () => {
       const params = new URLSearchParams();
       params.set('page', String(normalizedPage));
       params.set('page_size', String(normalizedLimit));
-      if (searchTerm.trim()) params.set('search', searchTerm.trim());
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       if (roleFilter !== 'ALL') params.set('role', roleFilter);
       if (statusFilter !== 'ALL') params.set('is_active', String(statusFilter === 'ACTIVE'));
 
@@ -108,11 +110,12 @@ const StaffManagement = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, searchTerm, roleFilter, statusFilter]);
+  }, [currentPage, itemsPerPage, debouncedSearch, roleFilter, statusFilter]);
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadStaff(currentPage, itemsPerPage);
-  }, [loadStaff, currentPage, itemsPerPage]);
+  }, [loadStaff, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
   const resetForm = () => {
     setFormState(defaultForm);

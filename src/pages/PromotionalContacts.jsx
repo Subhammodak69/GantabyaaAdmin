@@ -9,6 +9,7 @@ import PhoneInput from '../component/common/PhoneInput';
 import Pagination from '../component/common/PaginationComponent';
 import SelectField from '../component/common/SelectField';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const emptyContact = { name: '', mobile: '', email: '' };
 const inputClass = 'mt-1 h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
@@ -18,6 +19,7 @@ const PromotionalContacts = () => {
   const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [totalItems, setTotalItems] = useState(0);
@@ -38,7 +40,7 @@ const PromotionalContacts = () => {
     setLoading(true);
     try {
       const params = new URLSearchParams({ page: String(page), page_size: String(limit) });
-      if (search.trim()) params.set('search', search.trim());
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       const response = await apiCall(`/api/v1/admin/promotional-contacts?${params}`, 'GET');
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload?.message || payload?.detail || 'Unable to load promotional contacts');
@@ -50,11 +52,12 @@ const PromotionalContacts = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, pageSize, search]);
+  }, [currentPage, pageSize, debouncedSearch]);
 
   useEffect(() => {
+    if (debouncedSearch !== search) return;
     loadContacts(currentPage, pageSize);
-  }, [loadContacts, currentPage, pageSize]);
+  }, [loadContacts, currentPage, pageSize, debouncedSearch, search]);
 
   const openCreateModal = () => {
     setEditingContact(null);

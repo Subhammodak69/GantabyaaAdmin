@@ -13,6 +13,7 @@ import SelectField from '../component/common/SelectField';
 import PhoneInput from '../component/common/PhoneInput';
 import { useEnums } from '../context/EnumsContext';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import { sanitizeNumericInput } from '../utils/inputValidation';
 
 const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15';
@@ -97,6 +98,7 @@ const BookingManagementWizard = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [sourceFilter, setSourceFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebouncedValue(searchQuery);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const loadBookings = useCallback(async (currentPage = page, pageSize = limit) => {
@@ -108,7 +110,7 @@ const BookingManagementWizard = () => {
       });
       if (statusFilter) params.append('status', statusFilter);
       if (sourceFilter) params.append('source', sourceFilter);
-      if (searchQuery.trim()) params.append('search', searchQuery.trim());
+      if (debouncedSearch.trim()) params.append('search', debouncedSearch.trim());
 
       const response = await apiCall(`/api/v1/admin/bookings?${params.toString()}`, 'GET');
       const payload = await response.json().catch(() => ({}));
@@ -120,11 +122,12 @@ const BookingManagementWizard = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, statusFilter, sourceFilter, searchQuery]);
+  }, [page, limit, statusFilter, sourceFilter, debouncedSearch]);
 
   useEffect(() => {
+    if (debouncedSearch !== searchQuery) return;
     if (!isCreatePage) loadBookings(page, limit);
-  }, [loadBookings, page, limit, isCreatePage]);
+  }, [loadBookings, page, limit, isCreatePage, debouncedSearch, searchQuery]);
 
   const loadQuotationsForEnquiry = useCallback(async (enquiryId) => {
     if (!enquiryId) {

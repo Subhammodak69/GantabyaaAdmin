@@ -19,6 +19,7 @@ import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import { useEnums } from '../context/EnumsContext';
 
 const defaultForm = {
@@ -56,6 +57,7 @@ const VehicleManagement = () => {
   const [deleteVehicleTarget, setDeleteVehicleTarget] = useState(null);
   const [deletingVehicle, setDeletingVehicle] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -69,7 +71,7 @@ const VehicleManagement = () => {
       setLoading(true);
       try {
         const params = new URLSearchParams({ page: String(page), page_size: String(limit) });
-        if (searchTerm.trim()) params.set('search', searchTerm.trim());
+        if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
         if (typeFilter !== 'ALL') params.set('vehicle_type', typeFilter);
         if (statusFilter !== 'ALL') params.set('is_active', String(statusFilter === 'ACTIVE'));
         const response = await apiCall(`/api/v1/admin/vehicles?${params.toString()}`, 'GET');
@@ -90,12 +92,13 @@ const VehicleManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage, searchTerm, typeFilter, statusFilter]
+    [currentPage, itemsPerPage, debouncedSearch, typeFilter, statusFilter]
   );
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadVehicles(currentPage, itemsPerPage);
-  }, [loadVehicles, currentPage, itemsPerPage]);
+  }, [loadVehicles, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
   const resetForm = () => {
     setFormState(defaultForm);

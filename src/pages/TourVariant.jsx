@@ -23,6 +23,7 @@ import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { getVariantDetailsPath } from '../utils/tourNavigation';
 import { sanitizeNumericInput } from '../utils/inputValidation';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 /* ─── Variant form defaults ─── */
 const defaultVariantForm = {
@@ -59,6 +60,7 @@ const TourVariant = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingVariant, setEditingVariant] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
@@ -67,7 +69,7 @@ const TourVariant = () => {
   const [deletingVariant, setDeletingVariant] = useState(false);
   const [formState, setFormState] = useState(defaultVariantForm);
 
-  const loadVariants = useCallback(async (page = currentPage, limit = itemsPerPage, search = searchTerm) => {
+  const loadVariants = useCallback(async (page = currentPage, limit = itemsPerPage, search = debouncedSearch) => {
     setLoading(true);
     try {
       const queryParams = new URLSearchParams({ page, page_size: limit });
@@ -94,11 +96,12 @@ const TourVariant = () => {
     } finally {
       setLoading(false);
     }
-  }, [packageId, currentPage, itemsPerPage, searchTerm]);
+  }, [packageId, currentPage, itemsPerPage, debouncedSearch]);
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadVariants(currentPage, itemsPerPage);
-  }, [loadVariants, currentPage, itemsPerPage]);
+  }, [loadVariants, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
   const resetForm = () => {
     setFormState({ ...defaultVariantForm, tour_id: packageId || packageInfo?.id || '' });
@@ -207,10 +210,6 @@ const TourVariant = () => {
   };
 
   const filteredVariants = variants;
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
 
   return (
     <div className="space-y-4 pb-6">

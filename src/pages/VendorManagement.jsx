@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import ManagementTable from '../component/common/ManagementTable';
 import toast from 'react-hot-toast';
 import {
@@ -19,6 +19,7 @@ import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const defaultForm = {
   name: '',
@@ -53,6 +54,7 @@ const VendorManagement = () => {
   const [deleteVendorTarget, setDeleteVendorTarget] = useState(null);
   const [deletingVendor, setDeletingVendor] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
@@ -66,7 +68,7 @@ const VendorManagement = () => {
           page: String(page),
           page_size: String(limit),
         });
-        if (searchTerm.trim()) queryParams.set('search', searchTerm.trim());
+        if (debouncedSearch.trim()) queryParams.set('search', debouncedSearch.trim());
 
         const response = await apiCall(`/api/v1/admin/vendors?${queryParams.toString()}`, 'GET');
         const payload = await response.json().catch(() => ({}));
@@ -86,12 +88,13 @@ const VendorManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage, searchTerm]
+    [currentPage, itemsPerPage, debouncedSearch]
   );
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadVendors(currentPage, itemsPerPage);
-  }, [loadVendors, currentPage, itemsPerPage]);
+  }, [loadVendors, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
   const resetForm = () => {
     setFormState(defaultForm);

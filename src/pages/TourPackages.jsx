@@ -10,6 +10,7 @@ import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import { getPackageVariantsPath } from '../utils/tourNavigation';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const packageTypes = ['DOMESTIC', 'INTERNATIONAL'];
 const packageTypeOptions = packageTypes.map((type) => ({ value: type, label: type }));
@@ -37,6 +38,7 @@ const TourPackages = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletingPackage, setDeletingPackage] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   // pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -47,7 +49,7 @@ const TourPackages = () => {
   const [selectedDestination, setSelectedDestination] = useState(() => searchParams.get('destination_id') || '');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const loadPackages = useCallback(async (page = currentPage, limit = itemsPerPage, destinationId = selectedDestination, search = searchTerm) => {
+  const loadPackages = useCallback(async (page = currentPage, limit = itemsPerPage, destinationId = selectedDestination, search = debouncedSearch) => {
     setLoading(true);
     try {
       const queryParams = new URLSearchParams({ page: String(page), page_size: String(limit) });
@@ -72,7 +74,7 @@ const TourPackages = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, selectedDestination, searchTerm]);
+  }, [currentPage, itemsPerPage, selectedDestination, debouncedSearch]);
 
   // Load all destinations for the select dropdown (unpaged, large limit)
   const loadDestinations = useCallback(async () => {
@@ -101,8 +103,9 @@ const TourPackages = () => {
   }, [searchParams]);
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadPackages(currentPage, itemsPerPage, selectedDestination);
-  }, [loadPackages, currentPage, itemsPerPage, selectedDestination]);
+  }, [loadPackages, currentPage, itemsPerPage, selectedDestination, debouncedSearch, searchTerm]);
 
   useEffect(() => {
     loadDestinations();

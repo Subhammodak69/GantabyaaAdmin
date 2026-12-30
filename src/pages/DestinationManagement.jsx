@@ -25,6 +25,7 @@ import MediaPreviewModal from '../component/common/MediaPreviewModal';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const defaultForm = {
   name: '',
@@ -45,6 +46,7 @@ const DestinationManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDestination, setEditingDestination] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
@@ -59,7 +61,7 @@ const DestinationManagement = () => {
       setLoading(true);
       try {
         const queryParams = new URLSearchParams({ page: String(page), page_size: String(limit) });
-        if (searchTerm.trim()) queryParams.set('search', searchTerm.trim());
+        if (debouncedSearch.trim()) queryParams.set('search', debouncedSearch.trim());
         const response = await apiCall(
           `/api/v1/admin/destinations?${queryParams.toString()}`,
           'GET'
@@ -83,12 +85,13 @@ const DestinationManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage, searchTerm]
+    [currentPage, itemsPerPage, debouncedSearch]
   );
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadDestinations(currentPage, itemsPerPage);
-  }, [loadDestinations, currentPage, itemsPerPage]);
+  }, [loadDestinations, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
   const resetForm = () => {
     setFormState(defaultForm);

@@ -32,6 +32,7 @@ import Pagination from '../component/common/PaginationComponent';
 import SelectField from '../component/common/SelectField';
 import { sanitizeNumericInput } from '../utils/inputValidation';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 
 const defaultReviewForm = {
   reviewer_type: 'customer',
@@ -108,6 +109,7 @@ const TourReviews = () => {
   const [saving, setSaving] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -132,7 +134,7 @@ const TourReviews = () => {
   const [viewerModal, setViewerModal] = useState({ open: false, image: null });
 
   /* Fetch reviews */
-  const loadReviews = useCallback(async (page = currentPage, limit = itemsPerPage, search = searchTerm, status = statusFilter) => {
+  const loadReviews = useCallback(async (page = currentPage, limit = itemsPerPage, search = debouncedSearch, status = statusFilter) => {
     if (!packageId) return;
     setLoading(true);
     try {
@@ -153,11 +155,12 @@ const TourReviews = () => {
     } finally {
       setLoading(false);
     }
-  }, [packageId, currentPage, itemsPerPage, searchTerm, statusFilter]);
+  }, [packageId, currentPage, itemsPerPage, debouncedSearch, statusFilter]);
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadReviews(currentPage, itemsPerPage);
-  }, [loadReviews, currentPage, itemsPerPage]);
+  }, [loadReviews, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
   const loadCustomers = useCallback(async (page = 1, append = false) => {
     if (customersLoading) return;

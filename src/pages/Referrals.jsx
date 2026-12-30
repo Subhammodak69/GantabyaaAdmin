@@ -21,6 +21,7 @@ import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import { sanitizeNumericInput } from '../utils/inputValidation';
 import { useEnums } from '../context/EnumsContext';
 
@@ -111,6 +112,7 @@ const Referrals = () => {
   // Filter
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // Update modal state
@@ -123,7 +125,7 @@ const Referrals = () => {
   // Details view modal
   const [detailsReferral, setDetailsReferral] = useState(null);
 
-  const fetchReferrals = useCallback(async (page = currentPage, limit = pageSize, status = statusFilter, search = searchTerm) => {
+  const fetchReferrals = useCallback(async (page = currentPage, limit = pageSize, status = statusFilter, search = debouncedSearch) => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -151,11 +153,12 @@ const Referrals = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, pageSize, statusFilter, searchTerm]);
+  }, [currentPage, pageSize, statusFilter, debouncedSearch]);
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     fetchReferrals(currentPage, pageSize, statusFilter);
-  }, [fetchReferrals, currentPage, pageSize, statusFilter]);
+  }, [fetchReferrals, currentPage, pageSize, statusFilter, debouncedSearch, searchTerm]);
 
   const handleOpenUpdateModal = (item) => {
     setSelectedReferral(item);

@@ -31,6 +31,7 @@ import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import { sanitizeNumericInput } from '../utils/inputValidation';
 import { parseWhatsappEnquiry } from '../utils/whatsappEnquiryParser';
 import { findWhatsappCustomerMatch, normalizeCustomerPhone } from '../utils/whatsappCustomerMatcher';
@@ -231,6 +232,7 @@ const EnquiryManagement = () => {
 
   // Filters & Search
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [channelFilter, setChannelFilter] = useState('ALL');
@@ -392,7 +394,7 @@ const EnquiryManagement = () => {
       setLoading(true);
       try {
         const queryParams = new URLSearchParams({ page: String(page), page_size: String(limit) });
-        if (searchTerm.trim()) queryParams.set('search', searchTerm.trim());
+        if (debouncedSearch.trim()) queryParams.set('search', debouncedSearch.trim());
         if (statusFilter !== 'ALL') queryParams.set('status', statusFilter);
         const response = await apiCall(`/api/v1/admin/enquiries?${queryParams.toString()}`, 'GET');
         const payload = await response.json().catch(() => ({}));
@@ -412,12 +414,13 @@ const EnquiryManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage, searchTerm, statusFilter]
+    [currentPage, itemsPerPage, debouncedSearch, statusFilter]
   );
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     if (!isCreatePage) loadEnquiries(currentPage, itemsPerPage);
-  }, [loadEnquiries, currentPage, itemsPerPage, isCreatePage]);
+  }, [loadEnquiries, currentPage, itemsPerPage, isCreatePage, debouncedSearch, searchTerm]);
 
   useEffect(() => {
     const handleRealtimeEvent = (event) => {

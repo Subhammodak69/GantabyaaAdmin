@@ -21,6 +21,7 @@ import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import { useEnums } from '../context/EnumsContext';
 
 const defaultForm = {
@@ -41,6 +42,7 @@ const HotelManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHotel, setEditingHotel] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [destinationFilter, setDestinationFilter] = useState(() => searchParams.get('destination_id') || 'ALL');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -69,7 +71,7 @@ const HotelManagement = () => {
 
   // Load Hotels from API
   const loadHotels = useCallback(
-    async (page = currentPage, limit = itemsPerPage, destinationId = destinationFilter, category = categoryFilter, search = searchTerm) => {
+    async (page = currentPage, limit = itemsPerPage, destinationId = destinationFilter, category = categoryFilter, search = debouncedSearch) => {
       setLoading(true);
       try {
         const queryParams = new URLSearchParams({ page, page_size: limit });
@@ -96,7 +98,7 @@ const HotelManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, destinationFilter, categoryFilter, itemsPerPage, searchTerm]
+    [currentPage, destinationFilter, categoryFilter, itemsPerPage, debouncedSearch]
   );
 
   // Load Destinations for Dropdowns
@@ -117,8 +119,9 @@ const HotelManagement = () => {
   }, []);
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     loadHotels(currentPage, itemsPerPage, destinationFilter);
-  }, [loadHotels, currentPage, destinationFilter, itemsPerPage]);
+  }, [loadHotels, currentPage, destinationFilter, itemsPerPage, debouncedSearch, searchTerm]);
 
   useEffect(() => {
     const nextDestination = searchParams.get('destination_id') || 'ALL';

@@ -26,6 +26,7 @@ import SelectField from '../component/common/SelectField';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
+import useDebouncedValue from '../hooks/useDebouncedValue';
 import { useEnums } from '../context/EnumsContext';
 
 const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 read-only:cursor-not-allowed';
@@ -136,6 +137,7 @@ const QuotationManagement = () => {
   const [statusSaving, setStatusSaving] = useState(false);
   const [form, setForm] = useState(defaultForm);
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+  const debouncedSearch = useDebouncedValue(searchTerm);
   const [enquiryFilter, setEnquiryFilter] = useState(initialEnquiryId);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -170,7 +172,7 @@ const QuotationManagement = () => {
     limit = itemsPerPage,
     enquiryId = enquiryFilter,
     status = statusFilter,
-    search = searchTerm
+    search = debouncedSearch
   ) => {
     setLoading(true);
     try {
@@ -191,11 +193,12 @@ const QuotationManagement = () => {
     } catch (error) {
       handleApiError(error, 'Unable to load quotations');
     } finally { setLoading(false); }
-  }, [currentPage, itemsPerPage, enquiryFilter, statusFilter, searchTerm]);
+  }, [currentPage, itemsPerPage, enquiryFilter, statusFilter, debouncedSearch]);
 
   useEffect(() => {
+    if (debouncedSearch !== searchTerm) return;
     if (!isCreatePage) loadQuotations(currentPage, itemsPerPage, enquiryFilter, statusFilter, searchTerm);
-  }, [loadQuotations, currentPage, itemsPerPage, enquiryFilter, statusFilter, searchTerm, isCreatePage]);
+  }, [loadQuotations, currentPage, itemsPerPage, enquiryFilter, statusFilter, searchTerm, isCreatePage, debouncedSearch]);
 
   const handleEnquiryFilterChange = (option) => {
     const val = option?.value || '';
