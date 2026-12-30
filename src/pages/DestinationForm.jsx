@@ -128,7 +128,7 @@ const DestinationForm = () => {
   const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-10">
+    <div className="mx-auto w-full space-y-6 pb-10">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <button
           type="button"
