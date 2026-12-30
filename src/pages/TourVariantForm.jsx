@@ -8,9 +8,10 @@ import {
   Check,
   LoaderCircle,
   Package2,
+  Plus,
   Route,
   Tag,
-  Users,
+  Trash2,
   Wallet,
 } from 'lucide-react';
 import CustomDatePicker from '../component/common/CustomDatePicker';
@@ -32,28 +33,56 @@ const defaultForm = {
   selling_price: 0,
   pricing_basis: 'Per person',
   occupancy_type: 'Twin sharing',
+  person_pricing: [{ persons: 1, occupancy_type: 'Twin sharing', list_price: 0, selling_price: 0 }],
   badge: '',
   is_default: false,
   is_active: true,
 };
 
-const formFromVariant = (variant) => ({
-  tour_id: variant?.tour_id || '',
-  slug: variant?.slug || '',
-  name: variant?.name || '',
-  season_name: variant?.season_name || '',
-  valid_from: variant?.valid_from ? variant.valid_from.substring(0, 10) : '',
-  valid_to: variant?.valid_to ? variant.valid_to.substring(0, 10) : '',
-  duration_days: variant?.duration_days || 0,
-  duration_nights: variant?.duration_nights || 0,
-  list_price: variant?.list_price ?? variant?.price ?? 0,
-  selling_price: variant?.selling_price ?? variant?.price ?? 0,
-  pricing_basis: variant?.pricing_basis || 'Per person',
-  occupancy_type: variant?.occupancy_type || 'Twin sharing',
-  badge: variant?.badge || '',
-  is_default: Boolean(variant?.is_default),
-  is_active: variant?.is_active !== false,
-});
+const formFromVariant = (variant) => {
+  const baseListPrice = Number(variant?.list_price ?? variant?.price) || 0;
+  const baseSellingPrice = Number(variant?.selling_price ?? variant?.price) || 0;
+  const baseOccupancy = String(variant?.occupancy_type || 'Twin sharing').trim() || 'Twin sharing';
+  const savedPersonPricing = (Array.isArray(variant?.person_pricing) ? variant.person_pricing : [])
+    .filter((row) => Number(row?.persons) >= 1)
+    .map((row) => ({
+      persons: Number(row.persons),
+      occupancy_type: String(row.occupancy_type || baseOccupancy).trim() || baseOccupancy,
+      list_price: Number(row.list_price) || 0,
+      selling_price: Number(row.selling_price) || 0,
+    }));
+  const onePersonRow = savedPersonPricing.find((row) => row.persons === 1);
+  const personPricing = onePersonRow
+    ? savedPersonPricing
+    : [
+      {
+        persons: 1,
+        occupancy_type: baseOccupancy,
+        list_price: baseListPrice,
+        selling_price: baseSellingPrice,
+      },
+      ...savedPersonPricing,
+    ];
+
+  return {
+    tour_id: variant?.tour_id || '',
+    slug: variant?.slug || '',
+    name: variant?.name || '',
+    season_name: variant?.season_name || '',
+    valid_from: variant?.valid_from ? variant.valid_from.substring(0, 10) : '',
+    valid_to: variant?.valid_to ? variant.valid_to.substring(0, 10) : '',
+    duration_days: variant?.duration_days || 0,
+    duration_nights: variant?.duration_nights || 0,
+    list_price: baseListPrice,
+    selling_price: baseSellingPrice,
+    pricing_basis: variant?.pricing_basis || 'Per person',
+    occupancy_type: baseOccupancy,
+    person_pricing: personPricing,
+    badge: variant?.badge || '',
+    is_default: Boolean(variant?.is_default),
+    is_active: variant?.is_active !== false,
+  };
+};
 
 const TourVariantForm = () => {
   const navigate = useNavigate();
@@ -165,6 +194,38 @@ const TourVariantForm = () => {
     setFormState((current) => ({ ...current, [field]: value }));
   };
 
+  const handlePersonPricingChange = (index, field, value) => {
+    setFormState((current) => ({
+      ...current,
+      person_pricing: current.person_pricing.map((row, rowIndex) =>
+        rowIndex === index ? { ...row, [field]: value } : row
+      ),
+    }));
+  };
+
+  const addPersonPricingRow = () => {
+    setFormState((current) => {
+      const nextPersons = current.person_pricing.reduce(
+        (largest, row) => Math.max(largest, Number(row.persons) || 0),
+        0
+      ) + 1;
+      return {
+        ...current,
+        person_pricing: [
+          ...current.person_pricing,
+        { persons: nextPersons, occupancy_type: 'Twin sharing', list_price: 0, selling_price: 0 },
+        ],
+      };
+    });
+  };
+
+  const removePersonPricingRow = (index) => {
+    setFormState((current) => ({
+      ...current,
+      person_pricing: current.person_pricing.filter((_, rowIndex) => rowIndex !== index),
+    }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!formState.tour_id && !packageId && !packageInfo?.id) {
@@ -173,6 +234,21 @@ const TourVariantForm = () => {
     }
     setSaving(true);
     try {
+      const normalizedPersonPricing = formState.person_pricing
+        .map((row) => ({
+          persons: Number(row.persons) || 0,
+          occupancy_type: String(row.occupancy_type || 'Twin sharing').trim() || 'Twin sharing',
+          list_price: Number(row.list_price) || 0,
+          selling_price: Number(row.selling_price) || 0,
+        }))
+        .filter((row) => row.persons >= 1)
+        .sort((left, right) => left.persons - right.persons);
+      const fallbackSellingPrice = normalizedPersonPricing.length
+        ? normalizedPersonPricing.reduce((lowest, row) => Math.min(lowest, row.selling_price), normalizedPersonPricing[0].selling_price)
+        : 0;
+      const fallbackListPrice = normalizedPersonPricing.length
+        ? normalizedPersonPricing.reduce((lowest, row) => Math.min(lowest, row.list_price), normalizedPersonPricing[0].list_price)
+        : 0;
       const commonFields = {
         slug: formState.slug.trim(),
         name: formState.name.trim(),
@@ -181,10 +257,11 @@ const TourVariantForm = () => {
         valid_to: formState.valid_to || '',
         duration_days: Number(formState.duration_days) || 0,
         duration_nights: Number(formState.duration_nights) || 0,
-        list_price: Number(formState.list_price) || 0,
-        selling_price: Number(formState.selling_price) || 0,
-        pricing_basis: formState.pricing_basis.trim() || 'Per person',
-        occupancy_type: formState.occupancy_type.trim() || 'Twin sharing',
+        list_price: fallbackListPrice,
+        selling_price: fallbackSellingPrice,
+        pricing_basis: 'Per person',
+        occupancy_type: 'Twin sharing',
+        person_pricing: normalizedPersonPricing,
         badge: formState.badge.trim(),
         is_default: Boolean(formState.is_default),
         is_active: Boolean(formState.is_active),
@@ -407,67 +484,89 @@ const TourVariantForm = () => {
 
               <section className="space-y-5 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-6">
                 <div>
-                  <h2 className="text-base font-semibold text-content">Pricing and occupancy</h2>
-                  <p className="mt-1 text-sm text-content-subtle">Define the public price and the basis used to calculate it.</p>
+                  <h2 className="text-base font-semibold text-content">Price by number of people</h2>
+                  <p className="mt-1 text-sm text-content-subtle">Set a list price and selling price for each group size.</p>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className={labelClass} htmlFor="variant-list-price">List price (₹)</label>
-                    <div className="relative">
-                      <Wallet className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
-                      <input
-                        id="variant-list-price"
-                        type="text"
-                        inputMode="decimal"
-                        value={formState.list_price}
-                        onChange={(event) => handleFieldChange('list_price', sanitizeNumericInput(event.target.value))}
-                        className={`${inputClass} pl-9`}
-                        placeholder="15000"
-                      />
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-content-subtle">Example: 1 person, 2 people, 3 people, or any group size.</p>
+                    <button
+                      type="button"
+                      onClick={addPersonPricingRow}
+                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/30 bg-primary-soft px-3 text-xs font-semibold text-primary transition hover:bg-primary/10"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add person price
+                    </button>
+                  </div>
+
+                  {formState.person_pricing.length > 0 ? (
+                    <div className="mt-4 space-y-3">
+                      {formState.person_pricing.map((row, index) => (
+                        <div key={index} className="grid items-end gap-3 rounded-xl border border-border bg-surface-muted/40 p-3 sm:grid-cols-[7rem_minmax(8rem,1fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_2.5rem]">
+                          <div>
+                            <label className={labelClass} htmlFor={`person-count-${index}`}>People</label>
+                            <input
+                              id={`person-count-${index}`}
+                              type="text"
+                              inputMode="numeric"
+                              value={row.persons}
+                              onChange={(event) => handlePersonPricingChange(index, 'persons', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="1"
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass} htmlFor={`person-occupancy-${index}`}>Occupancy type</label>
+                            <input
+                              id={`person-occupancy-${index}`}
+                              value={row.occupancy_type ?? ''}
+                              onChange={(event) => handlePersonPricingChange(index, 'occupancy_type', event.target.value)}
+                              className={inputClass}
+                              placeholder="Twin sharing"
+                              maxLength={100}
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass} htmlFor={`person-list-price-${index}`}>List price (₹)</label>
+                            <input
+                              id={`person-list-price-${index}`}
+                              type="text"
+                              inputMode="decimal"
+                              value={row.list_price}
+                              onChange={(event) => handlePersonPricingChange(index, 'list_price', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="15000"
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass} htmlFor={`person-selling-price-${index}`}>Selling price (₹)</label>
+                            <input
+                              id={`person-selling-price-${index}`}
+                              type="text"
+                              inputMode="decimal"
+                              value={row.selling_price}
+                              onChange={(event) => handlePersonPricingChange(index, 'selling_price', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="12999"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removePersonPricingRow(index)}
+                            className="flex h-11 w-11 items-center justify-center rounded-xl border border-danger/20 text-danger transition hover:bg-danger-soft"
+                            aria-label={`Remove price for ${row.persons || 'this'} people`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  </div>
-                  <div>
-                    <label className={labelClass} htmlFor="variant-selling-price">Selling price (₹)</label>
-                    <div className="relative">
-                      <Wallet className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
-                      <input
-                        id="variant-selling-price"
-                        type="text"
-                        inputMode="decimal"
-                        value={formState.selling_price}
-                        onChange={(event) => handleFieldChange('selling_price', sanitizeNumericInput(event.target.value))}
-                        className={`${inputClass} pl-9`}
-                        placeholder="12999"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className={labelClass} htmlFor="variant-pricing-basis">Pricing basis</label>
-                    <input
-                      id="variant-pricing-basis"
-                      value={formState.pricing_basis}
-                      onChange={(event) => handleFieldChange('pricing_basis', event.target.value)}
-                      className={inputClass}
-                      placeholder="Per person"
-                      maxLength={50}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass} htmlFor="variant-occupancy">Occupancy type</label>
-                    <div className="relative">
-                      <Users className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
-                      <input
-                        id="variant-occupancy"
-                        value={formState.occupancy_type}
-                        onChange={(event) => handleFieldChange('occupancy_type', event.target.value)}
-                        className={`${inputClass} pl-9`}
-                        placeholder="Twin sharing"
-                        maxLength={100}
-                        required
-                      />
-                    </div>
-                  </div>
+                  ) : (
+                    <p className="mt-4 rounded-xl border border-dashed border-border p-4 text-center text-xs text-content-subtle">
+                      No person-specific prices. The standard selling price will remain in use.
+                    </p>
+                  )}
                 </div>
               </section>
 
@@ -509,11 +608,11 @@ const TourVariantForm = () => {
               <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-content-subtle">Selling price</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-content-subtle">People prices</p>
                     <p className="mt-1 text-2xl font-bold text-content">
-                      ₹{Number(formState.selling_price || 0).toLocaleString('en-IN')}
+                      {formState.person_pricing.length} {formState.person_pricing.length === 1 ? 'group size' : 'group sizes'}
                     </p>
-                    <p className="mt-1 text-xs text-content-subtle">{formState.pricing_basis || 'Per person'}</p>
+                    <p className="mt-1 text-xs text-content-subtle">Public prices shown by travelers</p>
                   </div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-success-soft text-success">
                     <Wallet className="h-5 w-5" />
