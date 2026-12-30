@@ -17,6 +17,7 @@ import {
   Star,
   Image as ImageIcon,
   X,
+  Eye,
 } from 'lucide-react';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
@@ -77,6 +78,9 @@ const DestinationManagement = () => {
   }, [loadDestinations, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
   const openCreatePage = () => navigate('/destinations/new');
+  const openDetailsPage = (destination) => {
+    navigate(`/destinations/${destination.id}`, { state: { destination } });
+  };
   const openEditPage = (destination) => {
     navigate(`/destinations/${destination.id}/edit`, { state: { destination } });
   };
@@ -295,9 +299,14 @@ const DestinationManagement = () => {
                           </div>
                         )}
                         <div>
-                          <div className="font-semibold text-content">
+                          <button
+                            type="button"
+                            onClick={() => openDetailsPage(dest)}
+                            className="text-left font-semibold text-content transition hover:text-primary"
+                            aria-label={`View ${dest.name || 'destination'} details`}
+                          >
                             {dest.name || 'Untitled'}
-                          </div>
+                          </button>
                           {dest.is_featured && (
                             <div className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
                               <Star className="h-2.5 w-2.5" />
@@ -392,6 +401,11 @@ const DestinationManagement = () => {
                         <ActionMenu
                           menuId={dest.id}
                           actions={[
+                            {
+                              label: 'View Destination',
+                              icon: <Eye className="h-4 w-4 text-primary" />,
+                              onClick: () => openDetailsPage(dest),
+                            },
                             {
                               label: 'Edit Destination',
                               icon: <Pencil className="h-4 w-4 text-info" />,

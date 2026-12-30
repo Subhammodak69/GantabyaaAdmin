@@ -84,6 +84,7 @@ const TourReviews = lazyWithRetry(() => import('./pages/TourReviews'));
 const TourDetails = lazyWithRetry(() => import('./pages/TourDetails'));
 const DestinationManagement = lazyWithRetry(() => import('./pages/DestinationManagement'));
 const DestinationForm = lazyWithRetry(() => import('./pages/DestinationForm'));
+const DestinationDetails = lazyWithRetry(() => import('./pages/DestinationDetails'));
 const HotelManagement = lazyWithRetry(() => import('./pages/HotelManagement'));
 const VendorManagement = lazyWithRetry(() => import('./pages/VendorManagement'));
 const VehicleManagement = lazyWithRetry(() => import('./pages/VehicleManagement'));
@@ -153,6 +154,7 @@ function App() {
             <Route path="/tour-offers" element={<TourOffers />} />
             <Route path="/destinations" element={<DestinationManagement />} />
             <Route path="/destinations/new" element={<DestinationForm />} />
+            <Route path="/destinations/:destinationId" element={<DestinationDetails />} />
             <Route path="/destinations/:destinationId/edit" element={<DestinationForm />} />
             <Route path="/hotels" element={<HotelManagement />} />
             <Route path="/vendors" element={<VendorManagement />} />
