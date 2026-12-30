@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ManagementTable from '../component/common/ManagementTable';
 import toast from 'react-hot-toast';
@@ -18,33 +18,17 @@ import {
   Image as ImageIcon,
   X,
 } from 'lucide-react';
-import Modal from '../component/common/Modal';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
-import DragDropUpload from '../component/common/DragDropUpload';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
 import useDebouncedValue from '../hooks/useDebouncedValue';
 
-const defaultForm = {
-  name: '',
-  slug: '',
-  country: '',
-  description: '',
-  image_url: '',
-  image_alt: '',
-  is_domestic: true,
-  is_featured: false,
-};
-
 const DestinationManagement = () => {
   const navigate = useNavigate();
   const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingDestination, setEditingDestination] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebouncedValue(searchTerm);
   const [currentPage, setCurrentPage] = useState(1);
@@ -54,7 +38,6 @@ const DestinationManagement = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletingDestination, setDeletingDestination] = useState(false);
   const [updatingStatusIds, setUpdatingStatusIds] = useState(() => new Set());
-  const [formState, setFormState] = useState(defaultForm);
 
   const loadDestinations = useCallback(
     async (page = currentPage, limit = itemsPerPage) => {
@@ -93,80 +76,9 @@ const DestinationManagement = () => {
     loadDestinations(currentPage, itemsPerPage);
   }, [loadDestinations, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
-  const resetForm = () => {
-    setFormState(defaultForm);
-    setEditingDestination(null);
-  };
-
-  const openCreateModal = () => {
-    resetForm();
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (row) => {
-    setEditingDestination(row);
-    setFormState({
-      name: row?.name || '',
-      slug: row?.slug || '',
-      country: row?.country || '',
-      description: row?.description || '',
-      image_url: row?.image_url || '',
-      image_alt: row?.image_alt || '',
-      is_domestic: row?.is_domestic !== false,
-      is_featured: Boolean(row?.is_featured),
-    });
-    setIsModalOpen(true);
-  };
-
-  const handleFieldChange = (field, value) => {
-    setFormState((current) => ({ ...current, [field]: value }));
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setSaving(true);
-    try {
-      const payload = {
-        name: formState.name,
-        slug: formState.slug,
-        country: formState.country,
-        description: formState.description,
-        image_url: formState.image_url,
-        image_alt: formState.image_alt,
-        is_domestic: Boolean(formState.is_domestic),
-        is_featured: Boolean(formState.is_featured),
-      };
-
-      const endpoint = editingDestination
-        ? `/api/v1/admin/destinations/${editingDestination.id}`
-        : '/api/v1/admin/destinations';
-      const method = editingDestination ? 'PATCH' : 'POST';
-
-      const response = await apiCall(endpoint, method, payload);
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(
-          result?.message || result?.detail || 'Unable to save destination'
-        );
-      }
-
-      toast.success(
-        result?.message ||
-          (editingDestination
-            ? 'Destination updated successfully'
-            : 'Destination created successfully')
-      );
-      setIsModalOpen(false);
-      resetForm();
-      await loadDestinations(currentPage, itemsPerPage);
-    } catch (error) {
-      handleApiError(
-        error,
-        editingDestination ? 'Unable to update destination' : 'Unable to create destination'
-      );
-    } finally {
-      setSaving(false);
-    }
+  const openCreatePage = () => navigate('/destinations/new');
+  const openEditPage = (destination) => {
+    navigate(`/destinations/${destination.id}/edit`, { state: { destination } });
   };
 
   const handleDelete = (row) => {
@@ -236,11 +148,6 @@ const DestinationManagement = () => {
     navigate(`${route}?${params.toString()}`);
   };
 
-  const inputClass =
-    'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15';
-
-  const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
-
   return (
     <div className="space-y-3 pb-6">
       {/* Header */}
@@ -270,7 +177,7 @@ const DestinationManagement = () => {
               type="button"
               aria-label="Add destination"
               title="Add destination"
-              onClick={openCreateModal}
+              onClick={openCreatePage}
               className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
@@ -333,7 +240,7 @@ const DestinationManagement = () => {
             {!searchTerm && (
               <button
                 type="button"
-                onClick={openCreateModal}
+                onClick={openCreatePage}
                 className="mt-1 rounded-xl bg-success px-4 py-2 text-sm font-semibold text-inverse hover:bg-success-hover"
               >
                 Add your first destination
@@ -488,7 +395,7 @@ const DestinationManagement = () => {
                             {
                               label: 'Edit Destination',
                               icon: <Pencil className="h-4 w-4 text-info" />,
-                              onClick: () => openEditModal(dest),
+                              onClick: () => openEditPage(dest),
                             },
                             {
                               label: dest.is_active === false ? 'Activate Destination' : 'Deactivate Destination',
@@ -530,143 +437,6 @@ const DestinationManagement = () => {
           }}
         />
       )}
-
-      {/* Create / Edit Modal */}
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          resetForm();
-        }}
-        title={editingDestination ? 'Edit destination' : 'Add destination'}
-        icon={MapPin}
-        size="lg"
-        footer={
-          <div className="flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setIsModalOpen(false);
-                resetForm();
-              }}
-              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="destination-form"
-              disabled={saving}
-              className="rounded-2xl bg-success px-4 py-3 text-sm font-semibold text-inverse hover:bg-success-hover disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving
-                ? 'Saving...'
-                : editingDestination
-                ? 'Save changes'
-                : 'Create destination'}
-            </button>
-          </div>
-        }
-      >
-        <form id="destination-form" onSubmit={handleSubmit} className="space-y-5 p-1">
-          <div className="grid gap-5 md:grid-cols-2">
-            {/* Name */}
-            <div>
-              <label className={labelClass}>Name</label>
-              <input
-                value={formState.name}
-                onChange={(e) => handleFieldChange('name', e.target.value)}
-                className={inputClass}
-                placeholder="e.g. Darjeeling"
-                required
-              />
-            </div>
-
-            {/* Slug */}
-            <div>
-              <label className={labelClass}>Slug</label>
-              <input
-                value={formState.slug}
-                onChange={(e) => handleFieldChange('slug', e.target.value)}
-                className={inputClass}
-                placeholder="darjeeling"
-                required
-              />
-            </div>
-
-            {/* Country */}
-            <div>
-              <label className={labelClass}>Country</label>
-              <input
-                value={formState.country}
-                onChange={(e) => handleFieldChange('country', e.target.value)}
-                className={inputClass}
-                placeholder="India"
-                required
-              />
-            </div>
-
-            {/* Image upload */}
-            <div className="md:col-span-2">
-              <DragDropUpload
-                label="Destination Image"
-                value={formState.image_url}
-                alt={formState.image_alt || formState.name}
-                onChange={(url) => handleFieldChange('image_url', url)}
-                accept="image/*"
-                helperText="JPG, PNG, WEBP up to 10MB"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className={labelClass} htmlFor="destination-image-alt">Image alt text</label>
-              <input
-                id="destination-image-alt"
-                value={formState.image_alt}
-                onChange={(event) => handleFieldChange('image_alt', event.target.value)}
-                maxLength={500}
-                className={inputClass}
-                placeholder="Describe the destination image"
-              />
-            </div>
-
-            {/* Description */}
-            <div className="md:col-span-2">
-              <label className={labelClass}>Description</label>
-              <textarea
-                value={formState.description}
-                onChange={(e) => handleFieldChange('description', e.target.value)}
-                rows={3}
-                className={inputClass}
-                placeholder="Brief description of the destination..."
-              />
-            </div>
-
-            {/* Flags */}
-            <div className="md:col-span-2 flex flex-wrap gap-4">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted">
-                <input
-                  type="checkbox"
-                  checked={formState.is_domestic}
-                  onChange={(e) => handleFieldChange('is_domestic', e.target.checked)}
-                  className="border h-4 w-4 rounded border-border-strong text-success focus:ring-success"
-                />
-                Domestic
-              </label>
-
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted">
-                <input
-                  type="checkbox"
-                  checked={formState.is_featured}
-                  onChange={(e) => handleFieldChange('is_featured', e.target.checked)}
-                  className="border h-4 w-4 rounded border-border-strong text-success focus:ring-success"
-                />
-                Featured
-              </label>
-            </div>
-          </div>
-        </form>
-      </Modal>
 
       <ConfirmDeleteModal
         isOpen={isDeleteModalOpen}
