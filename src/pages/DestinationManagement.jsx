@@ -58,7 +58,8 @@ const DestinationManagement = () => {
     async (page = currentPage, limit = itemsPerPage) => {
       setLoading(true);
       try {
-        const queryParams = new URLSearchParams({ page, page_size: limit });
+        const queryParams = new URLSearchParams({ page: String(page), page_size: String(limit) });
+        if (searchTerm.trim()) queryParams.set('search', searchTerm.trim());
         const response = await apiCall(
           `/api/v1/admin/destinations?${queryParams.toString()}`,
           'GET'
@@ -82,7 +83,7 @@ const DestinationManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage]
+    [currentPage, itemsPerPage, searchTerm]
   );
 
   useEffect(() => {
@@ -224,17 +225,7 @@ const DestinationManagement = () => {
     }
   };
 
-  const filteredDestinations = useMemo(() => {
-    const term = searchTerm.toLowerCase();
-    return destinations.filter((item) => {
-      if (!term) return true;
-      return [item.name, item.slug, item.country]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-        .includes(term);
-    });
-  }, [destinations, searchTerm]);
+  const filteredDestinations = destinations;
 
   const handleDestinationCountClick = (destination, type) => {
     const route = type === 'hotel' ? '/hotels' : '/tour-packages';
@@ -293,7 +284,10 @@ const DestinationManagement = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search destinations..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
             />

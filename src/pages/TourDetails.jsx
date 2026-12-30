@@ -18,6 +18,7 @@ import {
   X,
   ChevronDown,
   ChevronRight,
+  Video,
 } from 'lucide-react';
 import DragDropUpload from '../component/common/DragDropUpload';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
@@ -1226,47 +1227,83 @@ const TourDetails = () => {
         isOpen={mediaModalOpen}
         onClose={() => setMediaModalOpen(false)}
         title={mediaModalContext === 'banner' ? 'Add banner media' : 'Add gallery media'}
-        size="lg"
+        size="xl"
+        contentClassName="p-0"
         confirmText="Add item"
         onConfirm={submitMediaModal}
       >
-        <div className="space-y-4 p-4">
-          <div className={`grid gap-4 ${mediaModalContext === 'gallery' ? 'md:grid-cols-2' : ''}`}>
-            <SelectField
-              options={[
-                { value: 'image', label: 'Image' },
-                { value: 'video', label: 'Video' },
-              ]}
-              value={{ value: mediaForm.type, label: mediaForm.type === 'video' ? 'Video' : 'Image' }}
-              onChange={(selected) => setMediaForm((current) => {
-                const type = selected?.value || 'image';
-                return { ...current, type, url: current.type === type ? current.url : '' };
-              })}
-              isSearchable={false}
-              menuPlacement="bottom"
-              classNamePrefix="react-select"
-            />
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-content-muted">Media alt text</span>
+        <div className="space-y-6 p-5 sm:p-6">
+          <div>
+            <p className="text-sm font-medium text-content">Choose your media</p>
+            <p className="mt-1 text-sm leading-5 text-content-subtle">
+              Select an image or video, then add a short description for accessible browsing.
+            </p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-[0.8fr_1.2fr]">
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold text-content-muted">Media type</legend>
+              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-surface-muted p-1.5">
+                {[
+                  { value: 'image', label: 'Image', Icon: ImageIcon },
+                  { value: 'video', label: 'Video', Icon: Video },
+                ].map(({ value, label, Icon }) => {
+                  const isSelected = mediaForm.type === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setMediaForm((current) => ({
+                        ...current,
+                        type: value,
+                        url: current.type === value ? current.url : '',
+                      }))}
+                      className={[
+                        'flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors',
+                        isSelected
+                          ? 'bg-surface text-primary shadow-sm ring-1 ring-border'
+                          : 'text-content-subtle hover:bg-surface/70 hover:text-content',
+                      ].join(' ')}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <label className="block space-y-2">
+              <span className="text-sm font-semibold text-content-muted">
+                {mediaForm.type === 'video' ? 'Accessible video label' : 'Image alt text'}
+              </span>
               <input
                 value={mediaForm.alt}
                 onChange={(event) => setMediaForm((current) => ({ ...current, alt: event.target.value }))}
-                aria-label="Media alt text"
-                placeholder="Describe the media"
+                aria-label={mediaForm.type === 'video' ? 'Accessible video label' : 'Image alt text'}
+                aria-describedby="media-alt-help"
+                placeholder={mediaForm.type === 'video' ? 'Describe the video' : 'Describe what the image shows'}
                 maxLength={500}
-                className={inputClass}
+                className={`${inputClass} min-h-12 rounded-xl`}
               />
+              <span id="media-alt-help" className="block text-xs leading-5 text-content-subtle">
+                Keep it concise and describe the meaningful content, not the file name.
+              </span>
             </label>
           </div>
 
-          <DragDropUpload
-            label={mediaModalContext === 'banner' ? 'Banner media file' : 'Gallery media file'}
-            value={mediaForm.url}
-            alt={mediaForm.alt}
-            accept={mediaForm.type === 'video' ? 'video/*' : 'image/*'}
-            onChange={(url) => setMediaForm((current) => ({ ...current, url }))}
-            helperText={mediaForm.type === 'video' ? 'Upload video file' : 'Upload image file'}
-          />
+          <div className="rounded-2xl border border-border bg-gradient-to-br from-surface-muted/80 to-surface p-4 sm:p-5">
+            <DragDropUpload
+              label={mediaForm.type === 'video' ? 'Choose a video file' : 'Choose an image file'}
+              value={mediaForm.url}
+              alt={mediaForm.alt}
+              accept={mediaForm.type === 'video' ? 'video/*' : 'image/*'}
+              onChange={(url) => setMediaForm((current) => ({ ...current, url }))}
+              helperText="Drag and drop, or browse"
+              uploadButtonClassName="!max-w-none min-h-[4.5rem] rounded-2xl border-2 px-4 py-4"
+            />
+          </div>
         </div>
       </Modal>
 

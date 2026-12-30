@@ -69,13 +69,15 @@ const HotelManagement = () => {
 
   // Load Hotels from API
   const loadHotels = useCallback(
-    async (page = currentPage, limit = itemsPerPage, destinationId = destinationFilter) => {
+    async (page = currentPage, limit = itemsPerPage, destinationId = destinationFilter, category = categoryFilter, search = searchTerm) => {
       setLoading(true);
       try {
         const queryParams = new URLSearchParams({ page, page_size: limit });
         if (destinationId && destinationId !== 'ALL') {
           queryParams.set('destination_id', destinationId);
         }
+        if (category && category !== 'ALL') queryParams.set('category', category);
+        if (search.trim()) queryParams.set('search', search.trim());
         const response = await apiCall(`/api/v1/admin/hotels?${queryParams.toString()}`, 'GET');
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -94,7 +96,7 @@ const HotelManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, destinationFilter, itemsPerPage]
+    [currentPage, destinationFilter, categoryFilter, itemsPerPage, searchTerm]
   );
 
   // Load Destinations for Dropdowns
@@ -235,26 +237,7 @@ const HotelManagement = () => {
   };
 
   // Filtered hotels based on search & selectors
-  const filteredHotels = useMemo(() => {
-    const term = searchTerm.toLowerCase();
-    return hotels.filter((item) => {
-      const matchesSearch =
-        !term ||
-        [item.name, item.address, item.description, item.category]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-          .includes(term);
-
-      const matchesCategory =
-        categoryFilter === 'ALL' || item.category?.toUpperCase() === categoryFilter.toUpperCase();
-
-      const matchesDest =
-        destinationFilter === 'ALL' || item.destination_id === destinationFilter;
-
-      return matchesSearch && matchesCategory && matchesDest;
-    });
-  }, [hotels, searchTerm, categoryFilter, destinationFilter]);
+  const filteredHotels = hotels;
 
   const categoryBadgeColors = {
     BUDGET: 'border bg-success-soft text-success border-success',
@@ -327,7 +310,10 @@ const HotelManagement = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search hotels..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />

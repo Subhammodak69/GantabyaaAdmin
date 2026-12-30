@@ -47,13 +47,14 @@ const TourPackages = () => {
   const [selectedDestination, setSelectedDestination] = useState(() => searchParams.get('destination_id') || '');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const loadPackages = useCallback(async (page = currentPage, limit = itemsPerPage, destinationId = selectedDestination) => {
+  const loadPackages = useCallback(async (page = currentPage, limit = itemsPerPage, destinationId = selectedDestination, search = searchTerm) => {
     setLoading(true);
     try {
       const queryParams = new URLSearchParams({ page: String(page), page_size: String(limit) });
       if (destinationId) {
         queryParams.set('destination_id', destinationId);
       }
+      if (search.trim()) queryParams.set('search', search.trim());
       const response = await apiCall(`/api/v1/admin/tour-packages?${queryParams.toString()}`, 'GET');
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -71,7 +72,7 @@ const TourPackages = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, selectedDestination]);
+  }, [currentPage, itemsPerPage, selectedDestination, searchTerm]);
 
   // Load all destinations for the select dropdown (unpaged, large limit)
   const loadDestinations = useCallback(async () => {
@@ -229,17 +230,7 @@ const TourPackages = () => {
     }
   };
 
-  const filteredPackages = useMemo(() => {
-    const term = searchTerm.toLowerCase();
-    return packages.filter((item) => {
-      if (!term) return true;
-      return [item.title, item.destination, item.tour_code, item.slug, item.type]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-        .includes(term);
-    });
-  }, [packages, searchTerm]);
+  const filteredPackages = packages;
 
   const formDestinations = useMemo(
     () => destinations.filter((destination) => (
@@ -304,7 +295,10 @@ const TourPackages = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search packages..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />

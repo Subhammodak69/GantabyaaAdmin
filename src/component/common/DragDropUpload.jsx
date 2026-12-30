@@ -49,6 +49,7 @@ const DragDropUpload = ({
   accept = 'image/*',
   helperText = 'PNG, JPG, WEBP, PDF up to 10MB',
   disabled = false,
+  uploadButtonClassName = '',
 }) => {
   const inputRef = useRef(null);
   const inputId = useId();
@@ -154,6 +155,7 @@ const DragDropUpload = ({
           'inline-flex w-full max-w-[22rem] items-center justify-between gap-2 rounded-xl border-dashed px-3 py-2 text-left transition-colors duration-150 ease-out',
           isDragging ? 'border border-primary bg-primary-soft' : 'border border-border-strong bg-surface-muted',
           disabled || loading ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-primary hover:bg-primary-soft',
+          uploadButtonClassName,
         ].join(' ')}
       >
         <span className="flex items-center gap-2 text-sm text-content-muted">
