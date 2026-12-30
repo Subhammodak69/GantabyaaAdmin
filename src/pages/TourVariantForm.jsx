@@ -33,38 +33,56 @@ const defaultForm = {
   selling_price: 0,
   pricing_basis: 'Per person',
   occupancy_type: 'Twin sharing',
-  person_pricing: [{ persons: 1, list_price: 0, selling_price: 0 }],
+  person_pricing: [{ persons: 1, occupancy_type: 'Twin sharing', list_price: 0, selling_price: 0 }],
   badge: '',
   is_default: false,
   is_active: true,
 };
 
-const formFromVariant = (variant) => ({
-  tour_id: variant?.tour_id || '',
-  slug: variant?.slug || '',
-  name: variant?.name || '',
-  season_name: variant?.season_name || '',
-  valid_from: variant?.valid_from ? variant.valid_from.substring(0, 10) : '',
-  valid_to: variant?.valid_to ? variant.valid_to.substring(0, 10) : '',
-  duration_days: variant?.duration_days || 0,
-  duration_nights: variant?.duration_nights || 0,
-  list_price: variant?.list_price ?? variant?.price ?? 0,
-  selling_price: variant?.selling_price ?? variant?.price ?? 0,
-  pricing_basis: variant?.pricing_basis || 'Per person',
-  occupancy_type: variant?.occupancy_type || 'Twin sharing',
-  person_pricing: (Array.isArray(variant?.person_pricing) && variant.person_pricing.length > 0)
-    ? variant.person_pricing
-      .filter((row) => Number(row?.persons) >= 1)
-      .map((row) => ({
-        persons: Number(row.persons),
-        list_price: Number(row.list_price) || 0,
-        selling_price: Number(row.selling_price) || 0,
-      }))
-    : [{ persons: 1, list_price: Number(variant?.list_price) || 0, selling_price: Number(variant?.selling_price ?? variant?.price) || 0 }],
-  badge: variant?.badge || '',
-  is_default: Boolean(variant?.is_default),
-  is_active: variant?.is_active !== false,
-});
+const formFromVariant = (variant) => {
+  const baseListPrice = Number(variant?.list_price ?? variant?.price) || 0;
+  const baseSellingPrice = Number(variant?.selling_price ?? variant?.price) || 0;
+  const baseOccupancy = String(variant?.occupancy_type || 'Twin sharing').trim() || 'Twin sharing';
+  const savedPersonPricing = (Array.isArray(variant?.person_pricing) ? variant.person_pricing : [])
+    .filter((row) => Number(row?.persons) >= 1)
+    .map((row) => ({
+      persons: Number(row.persons),
+      occupancy_type: String(row.occupancy_type || baseOccupancy).trim() || baseOccupancy,
+      list_price: Number(row.list_price) || 0,
+      selling_price: Number(row.selling_price) || 0,
+    }));
+  const onePersonRow = savedPersonPricing.find((row) => row.persons === 1);
+  const personPricing = onePersonRow
+    ? savedPersonPricing
+    : [
+      {
+        persons: 1,
+        occupancy_type: baseOccupancy,
+        list_price: baseListPrice,
+        selling_price: baseSellingPrice,
+      },
+      ...savedPersonPricing,
+    ];
+
+  return {
+    tour_id: variant?.tour_id || '',
+    slug: variant?.slug || '',
+    name: variant?.name || '',
+    season_name: variant?.season_name || '',
+    valid_from: variant?.valid_from ? variant.valid_from.substring(0, 10) : '',
+    valid_to: variant?.valid_to ? variant.valid_to.substring(0, 10) : '',
+    duration_days: variant?.duration_days || 0,
+    duration_nights: variant?.duration_nights || 0,
+    list_price: baseListPrice,
+    selling_price: baseSellingPrice,
+    pricing_basis: variant?.pricing_basis || 'Per person',
+    occupancy_type: baseOccupancy,
+    person_pricing: personPricing,
+    badge: variant?.badge || '',
+    is_default: Boolean(variant?.is_default),
+    is_active: variant?.is_active !== false,
+  };
+};
 
 const TourVariantForm = () => {
   const navigate = useNavigate();
@@ -195,7 +213,7 @@ const TourVariantForm = () => {
         ...current,
         person_pricing: [
           ...current.person_pricing,
-          { persons: nextPersons, list_price: 0, selling_price: 0 },
+        { persons: nextPersons, occupancy_type: 'Twin sharing', list_price: 0, selling_price: 0 },
         ],
       };
     });
@@ -219,6 +237,7 @@ const TourVariantForm = () => {
       const normalizedPersonPricing = formState.person_pricing
         .map((row) => ({
           persons: Number(row.persons) || 0,
+          occupancy_type: String(row.occupancy_type || 'Twin sharing').trim() || 'Twin sharing',
           list_price: Number(row.list_price) || 0,
           selling_price: Number(row.selling_price) || 0,
         }))
@@ -484,7 +503,7 @@ const TourVariantForm = () => {
                   {formState.person_pricing.length > 0 ? (
                     <div className="mt-4 space-y-3">
                       {formState.person_pricing.map((row, index) => (
-                        <div key={index} className="grid items-end gap-3 rounded-xl border border-border bg-surface-muted/40 p-3 sm:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)_2.5rem]">
+                        <div key={index} className="grid items-end gap-3 rounded-xl border border-border bg-surface-muted/40 p-3 sm:grid-cols-[7rem_minmax(8rem,1fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_2.5rem]">
                           <div>
                             <label className={labelClass} htmlFor={`person-count-${index}`}>People</label>
                             <input
@@ -495,6 +514,17 @@ const TourVariantForm = () => {
                               onChange={(event) => handlePersonPricingChange(index, 'persons', sanitizeNumericInput(event.target.value))}
                               className={inputClass}
                               placeholder="1"
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass} htmlFor={`person-occupancy-${index}`}>Occupancy type</label>
+                            <input
+                              id={`person-occupancy-${index}`}
+                              value={row.occupancy_type || 'Twin sharing'}
+                              onChange={(event) => handlePersonPricingChange(index, 'occupancy_type', event.target.value)}
+                              className={inputClass}
+                              placeholder="Twin sharing"
+                              maxLength={100}
                             />
                           </div>
                           <div>
