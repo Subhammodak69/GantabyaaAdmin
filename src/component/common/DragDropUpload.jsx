@@ -16,6 +16,11 @@ const isVideoUrl = (url = '') => {
   );
 };
 
+const isPdf = (url = '', accept = '') => (
+  String(accept).toLowerCase().includes('.pdf')
+  || String(url).toLowerCase().split('?')[0].endsWith('.pdf')
+);
+
 const fileMatchesAccept = (file, accept) => {
   const acceptedTypes = accept
     .split(',')
@@ -168,15 +173,26 @@ const DragDropUpload = ({
       </button>
 
       {preview && (
-        <div className="border w-fit max-w-[12rem] rounded-xl border-border bg-surface p-1.5">
-          <MediaPreviewModal
-            src={preview}
-            alt={alt || label}
-            type={isVideoUrl(preview) ? 'video' : 'image'}
-            thumbnailClassName="h-20 w-32 rounded-md object-cover"
-            className="block"
-          />
-        </div>
+        isPdf(preview, accept) ? (
+          <a
+            href={preview}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-content-muted hover:bg-surface-muted"
+          >
+            Open uploaded PDF
+          </a>
+        ) : (
+          <div className="border w-fit max-w-[12rem] rounded-xl border-border bg-surface p-1.5">
+            <MediaPreviewModal
+              src={preview}
+              alt={alt || label}
+              type={isVideoUrl(preview) ? 'video' : 'image'}
+              thumbnailClassName="h-20 w-32 rounded-md object-cover"
+              className="block"
+            />
+          </div>
+        )
       )}
 
       {error && (

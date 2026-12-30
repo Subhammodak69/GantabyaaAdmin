@@ -37,6 +37,8 @@ const defaultVariantForm = {
   duration_nights: 0,
   list_price: 0,
   selling_price: 0,
+  pricing_basis: 'Per person',
+  occupancy_type: 'Twin sharing',
   badge: '',
   is_default: false,
   is_active: true,
@@ -126,6 +128,8 @@ const TourVariant = () => {
       duration_nights: variant?.duration_nights || 0,
       list_price: variant?.list_price ?? variant?.price ?? 0,
       selling_price: variant?.selling_price ?? variant?.price ?? 0,
+      pricing_basis: variant?.pricing_basis || 'Per person',
+      occupancy_type: variant?.occupancy_type || 'Twin sharing',
       badge: variant?.badge || '',
       is_default: Boolean(variant?.is_default),
       is_active: variant?.is_active !== false,
@@ -162,6 +166,8 @@ const TourVariant = () => {
         duration_nights: Number(formState.duration_nights) || 0,
         list_price: Number(formState.list_price) || 0,
         selling_price: Number(formState.selling_price) || 0,
+        pricing_basis: formState.pricing_basis.trim() || 'Per person',
+        occupancy_type: formState.occupancy_type.trim() || 'Twin sharing',
         badge: formState.badge || '',
         is_default: Boolean(formState.is_default),
         is_active: Boolean(formState.is_active),
@@ -583,6 +589,28 @@ const TourVariant = () => {
                 onChange={(e) => handleFieldChange('selling_price', sanitizeNumericInput(e.target.value))}
                 className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="e.g. 12999"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Pricing basis</label>
+              <input
+                value={formState.pricing_basis}
+                onChange={(e) => handleFieldChange('pricing_basis', e.target.value)}
+                maxLength={50}
+                required
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                placeholder="Per person"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-content-muted">Occupancy type</label>
+              <input
+                value={formState.occupancy_type}
+                onChange={(e) => handleFieldChange('occupancy_type', e.target.value)}
+                maxLength={100}
+                required
+                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                placeholder="Twin sharing"
               />
             </div>
             <div>

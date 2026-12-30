@@ -22,6 +22,8 @@ const defaultForm = {
   destination_id: '',
   type: 'DOMESTIC',
   description: '',
+  seo_title: '',
+  seo_description: '',
   is_featured: false,
   is_active: true,
 };
@@ -142,6 +144,8 @@ const TourPackages = () => {
       destination_id: row?.destination_id || '',
       type: row?.type || 'DOMESTIC',
       description: row?.description || '',
+      seo_title: row?.seo_title || '',
+      seo_description: row?.seo_description || '',
       is_featured: Boolean(row?.is_featured),
       is_active: row?.is_active !== false,
     });
@@ -185,6 +189,8 @@ const TourPackages = () => {
         destination_id: destinationVal,
         type: formState.type,
         description: formState.description,
+        seo_title: formState.seo_title.trim() || null,
+        seo_description: formState.seo_description.trim() || null,
         is_featured: Boolean(formState.is_featured),
         is_active: Boolean(formState.is_active),
       };
@@ -600,6 +606,38 @@ const TourPackages = () => {
                 className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 placeholder="Package description"
               />
+            </div>
+
+            <div className="md:col-span-2 rounded-2xl border border-border bg-surface-muted/60 p-4">
+              <h3 className="text-sm font-semibold text-content">Search engine metadata</h3>
+              <p className="mt-1 text-xs leading-5 text-content-subtle">
+                Leave either field blank to use a title and description generated from this package.
+              </p>
+              <div className="mt-4 space-y-4">
+                <div>
+                  <label htmlFor="tour-package-seo-title" className="mb-1.5 block text-sm font-medium text-content-muted">SEO title</label>
+                  <input
+                    id="tour-package-seo-title"
+                    value={formState.seo_title}
+                    onChange={(event) => handleFieldChange('seo_title', event.target.value)}
+                    maxLength={200}
+                    className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    placeholder="Generated from package title when blank"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="tour-package-seo-description" className="mb-1.5 block text-sm font-medium text-content-muted">Meta description</label>
+                  <textarea
+                    id="tour-package-seo-description"
+                    value={formState.seo_description}
+                    onChange={(event) => handleFieldChange('seo_description', event.target.value)}
+                    rows={3}
+                    maxLength={500}
+                    className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    placeholder="Generated from package content when blank"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="md:col-span-2 flex flex-wrap gap-4">

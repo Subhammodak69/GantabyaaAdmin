@@ -19,6 +19,8 @@ import {
   ChevronDown,
   ChevronRight,
   Video,
+  FileText,
+  CircleHelp,
 } from 'lucide-react';
 import DragDropUpload from '../component/common/DragDropUpload';
 import MediaPreviewModal from '../component/common/MediaPreviewModal';
@@ -39,6 +41,9 @@ const createEmptyDraft = () => ({
   departure_dates: [],
   itinerary: [],
   route: [],
+  brochure_url: '',
+  faqs: [],
+  travel_memories: [],
 });
 
 const normalizeMediaUrl = (value) => {
@@ -181,6 +186,13 @@ const normalizeDetailData = (detailData = {}) => {
     total_seats: Number(item.total_seats) || 0,
     available_seats: Number(item.available_seats) || 0,
   }));
+  const normalizedMemories = (detailData.travel_memories || []).map((item, index) => ({
+    ...item,
+    url: normalizeMediaUrl(item.url ?? item.image ?? item.src ?? ''),
+    caption: item.caption || '',
+    alt: item.alt || '',
+    display_order: item.display_order ?? index + 1,
+  }));
 
   return {
     banner: normalizedBanner,
@@ -191,6 +203,13 @@ const normalizeDetailData = (detailData = {}) => {
     departure_dates: normalizedDepartureDates,
     itinerary: detailData.itinerary || [],
     route: detailData.route || [],
+    brochure_url: detailData.brochure_url || '',
+    faqs: (detailData.faqs || []).map((item) => ({
+      ...item,
+      question: item.question || '',
+      answer: item.answer || '',
+    })),
+    travel_memories: normalizedMemories,
   };
 };
 
@@ -202,6 +221,9 @@ const sections = [
   { key: 'route', label: 'Route', icon: RouteIcon },
   { key: 'departures', label: 'Departures', icon: CalendarDays },
   { key: 'extras', label: 'Inclusions & Exclusions', icon: ListChecks },
+  { key: 'brochure', label: 'Brochure', icon: FileText },
+  { key: 'faqs', label: 'FAQs', icon: CircleHelp },
+  { key: 'memories', label: 'Travel Memories', icon: Images },
 ];
 
 const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-warning focus:ring-2 focus:ring-warning/15';
@@ -242,7 +264,7 @@ const TourDetails = () => {
   const [activeSection, setActiveSection] = useState('banner');
   const [mediaModalOpen, setMediaModalOpen] = useState(false);
   const [mediaModalContext, setMediaModalContext] = useState('banner');
-  const [mediaForm, setMediaForm] = useState({ type: 'image', url: '', alt: '', cover_image: false });
+  const [mediaForm, setMediaForm] = useState({ type: 'image', url: '', alt: '', cover_image: false, caption: '' });
   const [highlightModalOpen, setHighlightModalOpen] = useState(false);
   const [highlightForm, setHighlightForm] = useState({ text: '' });
   const [itineraryModalOpen, setItineraryModalOpen] = useState(false);
@@ -261,6 +283,9 @@ const TourDetails = () => {
   const [extrasCollapsed, setExtrasCollapsed] = useState({ inclusion: true, exclusion: true });
   const [editingItem, setEditingItem] = useState(null);
   const [editItemForm, setEditItemForm] = useState({});
+  const [faqModalOpen, setFaqModalOpen] = useState(false);
+  const [faqEditingIndex, setFaqEditingIndex] = useState(null);
+  const [faqForm, setFaqForm] = useState({ question: '', answer: '' });
 
   useEffect(() => {
     if (variantId) {
@@ -280,6 +305,9 @@ const TourDetails = () => {
       departure_dates: normalized.departure_dates,
       itinerary: normalized.itinerary,
       route: normalized.route,
+      brochure_url: normalized.brochure_url,
+      faqs: normalized.faqs,
+      travel_memories: normalized.travel_memories,
     };
     setDraft(initial);
     setSavedDraft(JSON.parse(JSON.stringify(initial)));
@@ -381,6 +409,19 @@ const TourDetails = () => {
         ...(item.id ? { id: item.id } : {}),
         city: item.city || '',
         nights: Number(item.nights) || 1,
+      })),
+      brochure_url: draft.brochure_url || null,
+      faqs: (draft.faqs || []).map((item) => ({
+        ...(item.id ? { id: item.id } : {}),
+        question: item.question || '',
+        answer: item.answer || '',
+      })),
+      travel_memories: (draft.travel_memories || []).map((item, index) => ({
+        ...(item.id ? { id: item.id } : {}),
+        url: item.url || '',
+        caption: item.caption || '',
+        alt: item.alt || '',
+        display_order: item.display_order ?? index + 1,
       })),
     };
   };
@@ -488,12 +529,13 @@ const TourDetails = () => {
 
   const openItemEditor = (section, index, item) => {
     setEditingItem({ section, index });
-    if (section === 'banner' || section === 'gallery') {
+    if (section === 'banner' || section === 'gallery' || section === 'travel_memories') {
       setEditItemForm({
         type: item.type || 'image',
         url: item.url || '',
         alt: item.alt || '',
         cover_image: Boolean(item.cover_image),
+        caption: item.caption || '',
       });
     } else if (section === 'highlights') {
       setEditItemForm({ text: item.text || '' });
@@ -516,8 +558,12 @@ const TourDetails = () => {
   const saveEditedItem = () => {
     if (!editingItem) return;
     const { section, index } = editingItem;
-    if ((section === 'banner' || section === 'gallery') && !editItemForm.url?.trim()) {
+    if ((section === 'banner' || section === 'gallery' || section === 'travel_memories') && !editItemForm.url?.trim()) {
       toast.error('Please choose a media file first.');
+      return;
+    }
+    if (section === 'travel_memories' && !editItemForm.alt?.trim()) {
+      toast.error('Please add descriptive alt text for this travel memory.');
       return;
     }
     if (section === 'itinerary' && !editItemForm.title?.trim()) {
@@ -542,6 +588,13 @@ const TourDetails = () => {
       items[index] = { ...items[index], ...editItemForm };
       if (section === 'banner') setBannerItems(items);
       else setDraft((current) => ({ ...current, gallery: items }));
+    } else if (section === 'travel_memories') {
+      setDraft((current) => ({
+        ...current,
+        travel_memories: (current.travel_memories || []).map((item, itemIndex) => itemIndex === index
+          ? { ...item, ...editItemForm, type: 'image' }
+          : item),
+      }));
     } else if (section === 'inclusions' || section === 'exclusions') {
       setDraft((current) => ({
         ...current,
@@ -571,7 +624,7 @@ const TourDetails = () => {
 
   const openMediaModal = (context) => {
     setMediaModalContext(context);
-    setMediaForm({ type: 'image', url: '', alt: '', cover_image: false });
+    setMediaForm({ type: 'image', url: '', alt: '', cover_image: false, caption: '' });
     setMediaModalOpen(true);
   };
 
@@ -580,13 +633,20 @@ const TourDetails = () => {
       toast.error('Please choose a media file first.');
       return;
     }
+    if (mediaModalContext === 'memory' && !mediaForm.alt.trim()) {
+      toast.error('Please add descriptive alt text for this travel memory.');
+      return;
+    }
 
     const payloadItem = {
       url: mediaForm.url,
-      type: mediaForm.type,
+      type: mediaModalContext === 'memory' ? 'image' : mediaForm.type,
       alt: mediaForm.alt || '',
+      ...(mediaModalContext === 'memory' ? { caption: mediaForm.caption.trim() } : {}),
       cover_image: Boolean(mediaForm.cover_image),
-      display_order: ((mediaModalContext === 'banner' ? draft.banner?.items : draft.gallery) || []).length + 1,
+      display_order: ((mediaModalContext === 'banner'
+        ? draft.banner?.items
+        : mediaModalContext === 'memory' ? draft.travel_memories : draft.gallery) || []).length + 1,
     };
 
     if (mediaModalContext === 'banner') {
@@ -601,6 +661,14 @@ const TourDetails = () => {
           items: [...(current.banner?.items || []), payloadItem],
         },
       }));
+    } else if (mediaModalContext === 'memory') {
+      setDraft((current) => ({
+        ...current,
+        travel_memories: [...(current.travel_memories || []), {
+          ...payloadItem,
+          display_order: (current.travel_memories || []).length + 1,
+        }],
+      }));
     } else {
       setDraft((current) => ({
         ...current,
@@ -609,7 +677,36 @@ const TourDetails = () => {
     }
 
     setMediaModalOpen(false);
-    setMediaForm({ type: 'image', url: '', alt: '', cover_image: false });
+    setMediaForm({ type: 'image', url: '', alt: '', cover_image: false, caption: '' });
+  };
+
+  const openFaqEditor = (index = null) => {
+    const faq = index === null ? null : draft.faqs?.[index];
+    setFaqEditingIndex(index);
+    setFaqForm({ question: faq?.question || '', answer: faq?.answer || '' });
+    setFaqModalOpen(true);
+  };
+
+  const submitFaq = () => {
+    const question = faqForm.question.trim();
+    const answer = faqForm.answer.trim();
+    if (!question || !answer) {
+      toast.error('Add both a question and an answer.');
+      return;
+    }
+    setDraft((current) => {
+      const nextFaqs = [...(current.faqs || [])];
+      const item = {
+        ...(faqEditingIndex === null ? {} : nextFaqs[faqEditingIndex]),
+        question,
+        answer,
+      };
+      if (faqEditingIndex === null) nextFaqs.push(item);
+      else nextFaqs[faqEditingIndex] = item;
+      return { ...current, faqs: nextFaqs };
+    });
+    setFaqModalOpen(false);
+    setFaqEditingIndex(null);
   };
 
   const submitItineraryModal = () => {
@@ -1083,6 +1180,106 @@ const TourDetails = () => {
           </div>
         );
 
+      case 'brochure':
+        return (
+          <div className="max-w-2xl space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-content">PDF brochure</h3>
+              <p className="mt-1 text-xs leading-5 text-content-subtle">
+                Upload or replace the PDF for this seasonal variant. It will appear on the public package page.
+              </p>
+            </div>
+            <DragDropUpload
+              label="Package brochure"
+              value={draft.brochure_url}
+              accept="application/pdf,.pdf"
+              helperText="PDF brochure"
+              onChange={(url) => setDraft((current) => ({ ...current, brochure_url: url }))}
+            />
+            {draft.brochure_url && (
+              <a
+                href={draft.brochure_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content hover:bg-surface-muted"
+              >
+                <FileText className="h-4 w-4" /> Open current brochure
+              </a>
+            )}
+          </div>
+        );
+
+      case 'faqs':
+        return (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-content">Package-specific FAQs</h3>
+                <p className="mt-1 text-xs leading-5 text-content-subtle">Answer common questions about accommodation, meals, transport, pricing, GST, departures and booking.</p>
+              </div>
+              <button type="button" onClick={() => openFaqEditor()} className={addBtnClass}>
+                <Plus className="h-4 w-4" /> Add FAQ
+              </button>
+            </div>
+            {(draft.faqs || []).length === 0 && <EmptyState text="Add package questions and accurate answers for travelers." />}
+            <div className="space-y-3">
+              {(draft.faqs || []).map((faq, index) => (
+                <article key={faq.id || index} className="rounded-xl border border-border bg-surface p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-semibold text-content">{faq.question}</h4>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-6 text-content-muted">{faq.answer}</p>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <button type="button" onClick={() => openFaqEditor(index)} className={editBtnClass} aria-label="Edit FAQ">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" onClick={() => removeArrayItem('faqs', index)} className={removeBtnClass} aria-label="Remove FAQ">
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'memories':
+        return (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-content">Guest travel memories</h3>
+                <p className="mt-1 text-xs leading-5 text-content-subtle">Share authentic group photographs with captions and meaningful image alt text.</p>
+              </div>
+              <button type="button" onClick={() => openMediaModal('memory')} className={addBtnClass}>
+                <Plus className="h-4 w-4" /> Add guest photo
+              </button>
+            </div>
+            {(draft.travel_memories || []).length === 0 && <EmptyState text="No guest memories added for this variant yet." />}
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {(draft.travel_memories || []).map((memory, index) => (
+                <article key={memory.id || index} className="overflow-hidden rounded-xl border border-border bg-surface">
+                  <img src={memory.url} alt={memory.alt || ''} className="h-44 w-full object-cover" loading="lazy" />
+                  <div className="space-y-2 p-3">
+                    <p className="text-sm font-semibold text-content">{memory.caption || 'Guest travel memory'}</p>
+                    <p className="text-xs text-content-subtle">Alt: {memory.alt || 'Not provided'}</p>
+                    <div className="flex justify-end gap-1">
+                      <button type="button" onClick={() => openItemEditor('travel_memories', index, memory)} className={editBtnClass} aria-label="Edit travel memory">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" onClick={() => removeArrayItem('travel_memories', index)} className={removeBtnClass} aria-label="Remove travel memory">
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        );
+
       default:
         return null;
     }
@@ -1129,16 +1326,16 @@ const TourDetails = () => {
       <Modal
         isOpen={Boolean(editingItem)}
         onClose={() => setEditingItem(null)}
-        title={`Edit ${editingItem?.section === 'banner' ? 'banner media' : editingItem?.section === 'gallery' ? 'gallery media' : editingItem?.section === 'highlights' ? 'highlight' : editingItem?.section === 'itinerary' ? 'itinerary day' : editingItem?.section === 'route' ? 'route segment' : editingItem?.section === 'departure_dates' ? 'departure date' : editingItem?.section === 'inclusions' ? 'inclusion' : 'exclusion'}`}
+        title={`Edit ${editingItem?.section === 'banner' ? 'banner media' : editingItem?.section === 'gallery' ? 'gallery media' : editingItem?.section === 'travel_memories' ? 'guest travel memory' : editingItem?.section === 'highlights' ? 'highlight' : editingItem?.section === 'itinerary' ? 'itinerary day' : editingItem?.section === 'route' ? 'route segment' : editingItem?.section === 'departure_dates' ? 'departure date' : editingItem?.section === 'inclusions' ? 'inclusion' : 'exclusion'}`}
         icon={Pencil}
         size="lg"
         confirmText="Save item"
         onConfirm={saveEditedItem}
       >
         <div className="space-y-4 p-4">
-          {(editingItem?.section === 'banner' || editingItem?.section === 'gallery') && (
+          {(editingItem?.section === 'banner' || editingItem?.section === 'gallery' || editingItem?.section === 'travel_memories') && (
             <>
-              <div className={`grid gap-4 ${editingItem?.section === 'gallery' ? 'md:grid-cols-2' : ''}`}>
+              {editingItem?.section !== 'travel_memories' && (
                 <SelectField
                   options={[{ value: 'image', label: 'Image' }, { value: 'video', label: 'Video' }]}
                   value={{ value: editItemForm.type || 'image', label: editItemForm.type === 'video' ? 'Video' : 'Image' }}
@@ -1149,16 +1346,33 @@ const TourDetails = () => {
                   isSearchable={false}
                   menuPlacement="bottom"
                 />
-                {editingItem?.section === 'gallery' && (
-                  <input value={editItemForm.alt || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, alt: event.target.value }))} placeholder="Media title" className={inputClass} />
-                )}
-              </div>
+              )}
+              <label className="block space-y-1.5 text-sm font-medium text-content-muted">
+                {editItemForm.type === 'video' ? 'Accessible video label' : 'Image alt text'}
+                <input
+                  value={editItemForm.alt || ''}
+                  onChange={(event) => setEditItemForm((current) => ({ ...current, alt: event.target.value }))}
+                  maxLength={500}
+                  className={inputClass}
+                />
+              </label>
+              {editingItem?.section === 'travel_memories' && (
+                <label className="block space-y-1.5 text-sm font-medium text-content-muted">
+                  Caption
+                  <input
+                    value={editItemForm.caption || ''}
+                    onChange={(event) => setEditItemForm((current) => ({ ...current, caption: event.target.value }))}
+                    maxLength={300}
+                    className={inputClass}
+                  />
+                </label>
+              )}
               <DragDropUpload
                 label="Media file"
                 value={editItemForm.url || ''}
-                accept={editItemForm.type === 'video' ? 'video/*' : 'image/*'}
+                accept={editingItem?.section !== 'travel_memories' && editItemForm.type === 'video' ? 'video/*' : 'image/*'}
                 onChange={(url) => setEditItemForm((current) => ({ ...current, url }))}
-                helperText={editItemForm.type === 'video' ? 'Upload video file' : 'Upload image file'}
+                helperText={editingItem?.section !== 'travel_memories' && editItemForm.type === 'video' ? 'Upload video file' : 'Upload image file'}
               />
             </>
           )}
@@ -1224,24 +1438,64 @@ const TourDetails = () => {
       </Modal>
 
       <Modal
+        isOpen={faqModalOpen}
+        onClose={() => {
+          setFaqModalOpen(false);
+          setFaqEditingIndex(null);
+        }}
+        title={faqEditingIndex === null ? 'Add package FAQ' : 'Edit package FAQ'}
+        icon={CircleHelp}
+        size="lg"
+        confirmText={faqEditingIndex === null ? 'Add FAQ' : 'Save FAQ'}
+        onConfirm={submitFaq}
+      >
+        <div className="space-y-4 p-4">
+          <label className="block space-y-1.5 text-sm font-medium text-content-muted">
+            Question
+            <input
+              autoFocus
+              value={faqForm.question}
+              onChange={(event) => setFaqForm((current) => ({ ...current, question: event.target.value }))}
+              maxLength={300}
+              className={inputClass}
+              placeholder="For example, what does the package price include?"
+            />
+          </label>
+          <label className="block space-y-1.5 text-sm font-medium text-content-muted">
+            Answer
+            <textarea
+              value={faqForm.answer}
+              onChange={(event) => setFaqForm((current) => ({ ...current, answer: event.target.value }))}
+              rows={5}
+              maxLength={2000}
+              className={inputClass}
+              placeholder="Provide a clear, package-specific answer."
+            />
+          </label>
+        </div>
+      </Modal>
+
+      <Modal
         isOpen={mediaModalOpen}
         onClose={() => setMediaModalOpen(false)}
-        title={mediaModalContext === 'banner' ? 'Add banner media' : 'Add gallery media'}
+        title={mediaModalContext === 'banner' ? 'Add banner media' : mediaModalContext === 'memory' ? 'Add guest travel memory' : 'Add gallery media'}
         size="xl"
         contentClassName="p-0"
-        confirmText="Add item"
+        confirmText={mediaModalContext === 'memory' ? 'Add guest photo' : 'Add item'}
         onConfirm={submitMediaModal}
       >
         <div className="space-y-6 p-5 sm:p-6">
           <div>
             <p className="text-sm font-medium text-content">Choose your media</p>
             <p className="mt-1 text-sm leading-5 text-content-subtle">
-              Select an image or video, then add a short description for accessible browsing.
+              {mediaModalContext === 'memory'
+                ? 'Choose a guest group photograph, then provide an accurate caption and image alt text.'
+                : 'Select an image or video, then add a short description for accessible browsing.'}
             </p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-[0.8fr_1.2fr]">
-            <fieldset className="space-y-2">
+            {mediaModalContext !== 'memory' && <fieldset className="space-y-2">
               <legend className="text-sm font-semibold text-content-muted">Media type</legend>
               <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-surface-muted p-1.5">
                 {[
@@ -1272,9 +1526,9 @@ const TourDetails = () => {
                   );
                 })}
               </div>
-            </fieldset>
+            </fieldset>}
 
-            <label className="block space-y-2">
+            <label className={`block space-y-2 ${mediaModalContext === 'memory' ? 'md:col-span-2' : ''}`}>
               <span className="text-sm font-semibold text-content-muted">
                 {mediaForm.type === 'video' ? 'Accessible video label' : 'Image alt text'}
               </span>
@@ -1293,12 +1547,25 @@ const TourDetails = () => {
             </label>
           </div>
 
+          {mediaModalContext === 'memory' && (
+            <label className="block space-y-2">
+              <span className="text-sm font-semibold text-content-muted">Caption</span>
+              <input
+                value={mediaForm.caption}
+                onChange={(event) => setMediaForm((current) => ({ ...current, caption: event.target.value }))}
+                maxLength={300}
+                className={inputClass}
+                placeholder="Add a short caption for this group photograph"
+              />
+            </label>
+          )}
+
           <div className="rounded-2xl border border-border bg-gradient-to-br from-surface-muted/80 to-surface p-4 sm:p-5">
             <DragDropUpload
-              label={mediaForm.type === 'video' ? 'Choose a video file' : 'Choose an image file'}
+              label={mediaModalContext === 'memory' ? 'Choose a guest photo' : mediaForm.type === 'video' ? 'Choose a video file' : 'Choose an image file'}
               value={mediaForm.url}
               alt={mediaForm.alt}
-              accept={mediaForm.type === 'video' ? 'video/*' : 'image/*'}
+              accept={mediaModalContext !== 'memory' && mediaForm.type === 'video' ? 'video/*' : 'image/*'}
               onChange={(url) => setMediaForm((current) => ({ ...current, url }))}
               helperText="Drag and drop, or browse"
               uploadButtonClassName="!max-w-none min-h-[4.5rem] rounded-2xl border-2 px-4 py-4"
