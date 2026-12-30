@@ -66,6 +66,7 @@ const VendorManagement = () => {
           page: String(page),
           page_size: String(limit),
         });
+        if (searchTerm.trim()) queryParams.set('search', searchTerm.trim());
 
         const response = await apiCall(`/api/v1/admin/vendors?${queryParams.toString()}`, 'GET');
         const payload = await response.json().catch(() => ({}));
@@ -85,7 +86,7 @@ const VendorManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage]
+    [currentPage, itemsPerPage, searchTerm]
   );
 
   useEffect(() => {
@@ -187,25 +188,7 @@ const VendorManagement = () => {
     }
   };
 
-  const filteredVendors = useMemo(() => {
-    const term = searchTerm.toLowerCase();
-    if (!term) return vendors;
-
-    return vendors.filter((vendor) => {
-      const searchString = [
-        vendor?.name,
-        vendor?.type,
-        vendor?.contact,
-        vendor?.email,
-        vendor?.address,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-
-      return searchString.includes(term);
-    });
-  }, [vendors, searchTerm]);
+  const filteredVendors = vendors;
 
   const inputClass =
     'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15';
@@ -257,7 +240,10 @@ const VendorManagement = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search vendors..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
             />
@@ -266,7 +252,10 @@ const VendorManagement = () => {
           {searchTerm && (
             <button
               type="button"
-              onClick={() => setSearchTerm('')}
+              onClick={() => {
+                setSearchTerm('');
+                setCurrentPage(1);
+              }}
               className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />

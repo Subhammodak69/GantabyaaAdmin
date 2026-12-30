@@ -123,13 +123,14 @@ const Referrals = () => {
   // Details view modal
   const [detailsReferral, setDetailsReferral] = useState(null);
 
-  const fetchReferrals = useCallback(async (page = currentPage, limit = pageSize, status = statusFilter) => {
+  const fetchReferrals = useCallback(async (page = currentPage, limit = pageSize, status = statusFilter, search = searchTerm) => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
       if (page) params.set('page', page);
       if (limit) params.set('page_size', limit);
       if (status) params.set('status', status);
+      if (search.trim()) params.set('search', search.trim());
 
       const url = `/api/v1/admin/referrals${params.toString() ?`?${params.toString()}` : ''}`;
       const response = await apiCall(url, 'GET');
@@ -150,7 +151,7 @@ const Referrals = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, pageSize, statusFilter]);
+  }, [currentPage, pageSize, statusFilter, searchTerm]);
 
   useEffect(() => {
     fetchReferrals(currentPage, pageSize, statusFilter);
@@ -219,20 +220,7 @@ const Referrals = () => {
     );
   };
 
-  const filteredReferrals = referrals.filter((item) => {
-    if (!searchTerm) return true;
-    const q = searchTerm.toLowerCase();
-    const searchableFields = [
-      item?.referrer_name,
-      item?.referrer_code,
-      item?.referrer_id,
-      item?.referred_customer_name,
-      item?.referred_customer_code,
-      item?.referred_customer_id,
-      item?.notes,
-    ];
-    return searchableFields.some((value) => String(value || '').toLowerCase().includes(q));
-  });
+  const filteredReferrals = referrals;
 
   return (
     <div className="space-y-4 pb-8">
@@ -273,7 +261,10 @@ const Referrals = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search referrals by name, code, ID, or notes..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-info focus:ring-2 focus:ring-info/15"
             />

@@ -88,6 +88,9 @@ const StaffManagement = () => {
       const params = new URLSearchParams();
       params.set('page', String(normalizedPage));
       params.set('page_size', String(normalizedLimit));
+      if (searchTerm.trim()) params.set('search', searchTerm.trim());
+      if (roleFilter !== 'ALL') params.set('role', roleFilter);
+      if (statusFilter !== 'ALL') params.set('is_active', String(statusFilter === 'ACTIVE'));
 
       const url = `/api/v1/admin/account${params.toString() ?`?${params.toString()}` : ''}`;
       const response = await apiCall(url, 'GET');
@@ -105,7 +108,7 @@ const StaffManagement = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage]);
+  }, [currentPage, itemsPerPage, searchTerm, roleFilter, statusFilter]);
 
   useEffect(() => {
     loadStaff(currentPage, itemsPerPage);
@@ -245,22 +248,10 @@ const StaffManagement = () => {
     }
   };
 
-  const filteredStaff = staffList.filter((staff) => {
-    if (roleFilter !== 'ALL' && staff?.role !== roleFilter) return false;
-    if (statusFilter === 'ACTIVE' && !staff?.is_active) return false;
-    if (statusFilter === 'INACTIVE' && staff?.is_active) return false;
-    const term = searchTerm.toLowerCase();
-    if (!term) return true;
-    return [staff?.name, staff?.email, staff?.mobile, staff?.role]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase()
-      .includes(term);
-  });
-
-  const totalPages = Math.max(1, Math.ceil(filteredStaff.length / itemsPerPage));
+  const filteredStaff = staffList;
+  const totalPages = Math.max(1, Number(serverPagination?.total_pages) || 1);
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedStaff = filteredStaff.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
+  const paginatedStaff = filteredStaff;
 
   useEffect(() => {
     setCurrentPage(1);

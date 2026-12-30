@@ -132,11 +132,13 @@ const TourReviews = () => {
   const [viewerModal, setViewerModal] = useState({ open: false, image: null });
 
   /* Fetch reviews */
-  const loadReviews = useCallback(async (page = currentPage, limit = itemsPerPage) => {
+  const loadReviews = useCallback(async (page = currentPage, limit = itemsPerPage, search = searchTerm, status = statusFilter) => {
     if (!packageId) return;
     setLoading(true);
     try {
       const params = new URLSearchParams({ page, page_size: limit });
+      if (search.trim()) params.set('search', search.trim());
+      if (status !== 'ALL') params.set('is_published', String(status === 'PUBLISHED'));
       const response = await apiCall(
         `/api/v1/admin/tour-packages/${encodeURIComponent(packageId)}/reviews?${params.toString()}`,
         'GET'
@@ -151,7 +153,7 @@ const TourReviews = () => {
     } finally {
       setLoading(false);
     }
-  }, [packageId, currentPage, itemsPerPage]);
+  }, [packageId, currentPage, itemsPerPage, searchTerm, statusFilter]);
 
   useEffect(() => {
     loadReviews(currentPage, itemsPerPage);
@@ -383,20 +385,7 @@ const TourReviews = () => {
   };
 
   /* Filter reviews */
-  const filteredReviews = useMemo(() => {
-    return reviews.filter((r) => {
-      if (statusFilter === 'PUBLISHED' && !r.is_published) return false;
-      if (statusFilter === 'UNPUBLISHED' && r.is_published) return false;
-      if (searchTerm) {
-        const q = searchTerm.toLowerCase();
-        const matchesName = (r.name || r.customer_name || '').toLowerCase().includes(q);
-        const matchesComment = (r.review_text || r.comment || '').toLowerCase().includes(q);
-        const matchesTitle = (r.title || '').toLowerCase().includes(q);
-        if (!matchesName && !matchesComment && !matchesTitle) return false;
-      }
-      return true;
-    });
-  }, [reviews, statusFilter, searchTerm]);
+  const filteredReviews = reviews;
 
   const avgRating = useMemo(() => {
     if (!reviews.length) return '0.0';
@@ -504,7 +493,10 @@ const TourReviews = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search reviews by name or text..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />

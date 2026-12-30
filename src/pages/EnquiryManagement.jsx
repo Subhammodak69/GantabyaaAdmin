@@ -391,7 +391,9 @@ const EnquiryManagement = () => {
     async (page = currentPage, limit = itemsPerPage) => {
       setLoading(true);
       try {
-        const queryParams = new URLSearchParams({ page, page_size: limit });
+        const queryParams = new URLSearchParams({ page: String(page), page_size: String(limit) });
+        if (searchTerm.trim()) queryParams.set('search', searchTerm.trim());
+        if (statusFilter !== 'ALL') queryParams.set('status', statusFilter);
         const response = await apiCall(`/api/v1/admin/enquiries?${queryParams.toString()}`, 'GET');
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -410,7 +412,7 @@ const EnquiryManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage]
+    [currentPage, itemsPerPage, searchTerm, statusFilter]
   );
 
   useEffect(() => {
@@ -769,20 +771,7 @@ const EnquiryManagement = () => {
   const filteredEnquiries = useMemo(() => {
     const term = searchTerm.toLowerCase();
     return enquiries.filter((item) => {
-      const matchesSearch =
-        !term ||
-        [
-          item.enquiry_code,
-          item.enquirer_name,
-          item.enquirer_phone,
-          item.enquirer_email,
-          item.message,
-          item.special_requirements,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-          .includes(term);
+      const matchesSearch = !term;
 
       const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
       const matchesType = typeFilter === 'ALL' || item.enquiry_type === typeFilter;
@@ -844,7 +833,10 @@ const EnquiryManagement = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search code, name, phone..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />

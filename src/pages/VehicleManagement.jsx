@@ -69,6 +69,9 @@ const VehicleManagement = () => {
       setLoading(true);
       try {
         const params = new URLSearchParams({ page: String(page), page_size: String(limit) });
+        if (searchTerm.trim()) params.set('search', searchTerm.trim());
+        if (typeFilter !== 'ALL') params.set('vehicle_type', typeFilter);
+        if (statusFilter !== 'ALL') params.set('is_active', String(statusFilter === 'ACTIVE'));
         const response = await apiCall(`/api/v1/admin/vehicles?${params.toString()}`, 'GET');
         const payload = await response.json().catch(() => ({}));
 
@@ -87,7 +90,7 @@ const VehicleManagement = () => {
         setLoading(false);
       }
     },
-    [currentPage, itemsPerPage]
+    [currentPage, itemsPerPage, searchTerm, typeFilter, statusFilter]
   );
 
   useEffect(() => {
@@ -192,27 +195,7 @@ const VehicleManagement = () => {
     }
   };
 
-  const filteredVehicles = useMemo(() => {
-    return vehicles.filter((vehicle) => {
-      if (typeFilter !== 'ALL' && vehicle?.vehicle_type !== typeFilter) return false;
-      if (statusFilter === 'ACTIVE' && !vehicle?.is_active) return false;
-      if (statusFilter === 'INACTIVE' && vehicle?.is_active) return false;
-      const term = searchTerm.toLowerCase();
-      if (!term) return true;
-
-      const searchString = [
-        vehicle?.name,
-        vehicle?.vehicle_type,
-        vehicle?.registration_number,
-        vehicle?.capacity,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-
-      return searchString.includes(term);
-    });
-  }, [vehicles, searchTerm, typeFilter, statusFilter]);
+  const filteredVehicles = vehicles;
 
   const inputClass =
     'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15';
@@ -264,7 +247,10 @@ const VehicleManagement = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search vehicles by name, type, registration..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-success focus:ring-2 focus:ring-success/15"
             />

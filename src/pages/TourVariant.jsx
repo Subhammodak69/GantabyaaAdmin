@@ -67,10 +67,11 @@ const TourVariant = () => {
   const [deletingVariant, setDeletingVariant] = useState(false);
   const [formState, setFormState] = useState(defaultVariantForm);
 
-  const loadVariants = useCallback(async (page = currentPage, limit = itemsPerPage) => {
+  const loadVariants = useCallback(async (page = currentPage, limit = itemsPerPage, search = searchTerm) => {
     setLoading(true);
     try {
       const queryParams = new URLSearchParams({ page, page_size: limit });
+      if (search.trim()) queryParams.set('search', search.trim());
       let endpoint = `/api/v1/admin/tour-variants?${queryParams.toString()}`;
       if (packageId) {
         endpoint = `/api/v1/admin/tour-packages/${encodeURIComponent(packageId)}/variants?${queryParams.toString()}`;
@@ -93,7 +94,7 @@ const TourVariant = () => {
     } finally {
       setLoading(false);
     }
-  }, [packageId, currentPage, itemsPerPage]);
+  }, [packageId, currentPage, itemsPerPage, searchTerm]);
 
   useEffect(() => {
     loadVariants(currentPage, itemsPerPage);
@@ -205,18 +206,7 @@ const TourVariant = () => {
     }
   };
 
-  const filteredVariants = useMemo(() => {
-    const term = searchTerm.toLowerCase();
-    return variants.filter(
-      (item) =>
-        !term ||
-        [item.name, item.slug, item.badge, item.season_name]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-          .includes(term)
-    );
-  }, [variants, searchTerm]);
+  const filteredVariants = variants;
 
   useEffect(() => {
     setCurrentPage(1);
@@ -315,7 +305,10 @@ const TourVariant = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search variants..."
               className="w-full max-w-2xl rounded-xl border border-border bg-surface py-3 pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
