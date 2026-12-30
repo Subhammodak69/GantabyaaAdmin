@@ -11,35 +11,16 @@ import {
   RefreshCw,
   Mail,
   Phone,
-  UserCheck,
   Eye,
   Filter,
   X,
 } from 'lucide-react';
 import Modal from '../component/common/Modal';
-import PhoneInput from '../component/common/PhoneInput';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
-import DragDropUpload from '../component/common/DragDropUpload';
-import SelectField from '../component/common/SelectField';
 import ActionMenu from '../component/common/ActionMenu';
 import Pagination from '../component/common/PaginationComponent';
 import { apiCall, handleApiError } from '../utils/apiCall';
-import { useEnums } from '../context/EnumsContext';
 import { useAuth } from '../context/AuthContext';
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const defaultForm = {
-  name: '',
-  mobile: '',
-  email: '',
-  address: '',
-  emergency_contact_name: '',
-  emergency_contact_mobile: '',
-  profile_pic: '',
-  source: 'WEBSITE',
-  is_active: true,
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -75,14 +56,11 @@ const sourceColors = {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 const CustomerManagement = () => {
-  const { getEnumOptions } = useEnums();
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
-  const sourceOptions = getEnumOptions('LeadSource');
   const navigate = useNavigate();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   // pagination (server-side)
   const [currentPage, setCurrentPage] = useState(1);
@@ -96,12 +74,9 @@ const CustomerManagement = () => {
   const searchDebounceRef = useRef(null);
 
   // modals
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingCustomer, setEditingCustomer] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletingCustomer, setDeletingCustomer] = useState(false);
-  const [formState, setFormState] = useState(defaultForm);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // ── API ──────────────────────────────────────────────────────────────────────
@@ -150,80 +125,8 @@ const CustomerManagement = () => {
     setCurrentPage(1);
   };
 
-  const resetForm = () => {
-    setFormState(defaultForm);
-    setEditingCustomer(null);
-  };
-
-  const openCreateModal = () => {
-    resetForm();
-    setIsFormOpen(true);
-  };
-
-  const openEditModal = (customer) => {
-    setEditingCustomer(customer);
-    setFormState({
-      name: customer.name || '',
-      mobile: customer.mobile || '',
-      email: customer.email || '',
-      address: customer.address || '',
-      emergency_contact_name: customer.emergency_contact_name || '',
-      emergency_contact_mobile: customer.emergency_contact_mobile || '',
-      profile_pic: customer.profile_pic || '',
-      source: customer.source || 'WEBSITE',
-      is_active: customer.is_active !== false,
-    });
-    setIsFormOpen(true);
-  };
-
-  const closeModal = () => {
-    resetForm();
-    setIsFormOpen(false);
-  };
-
-  const handleFieldChange = (field, value) => {
-    setFormState((current) => ({ ...current, [field]: value }));
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!formState.name.trim()) {
-      toast.error('Customer name is required');
-      return;
-    }
-    setSaving(true);
-    const body = {
-      name: formState.name.trim(),
-      mobile: formState.mobile?.trim() || '',
-      email: formState.email?.trim() || '',
-      address: formState.address?.trim() || '',
-      emergency_contact_name: formState.emergency_contact_name?.trim() || '',
-      emergency_contact_mobile: formState.emergency_contact_mobile?.trim() || '',
-      profile_pic: formState.profile_pic || '',
-      source: formState.source || 'WEBSITE',
-      is_active: Boolean(formState.is_active),
-    };
-
-    try {
-      const endpoint = editingCustomer
-        ? `/api/v1/admin/customers/${editingCustomer.id}`
-        : '/api/v1/admin/customers';
-      const method = editingCustomer ? 'PATCH' : 'POST';
-      const response = await apiCall(endpoint, method, body);
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(result?.message || result?.detail || 'Unable to save customer');
-      }
-      toast.success(result?.message || (editingCustomer ? 'Customer updated successfully' : 'Customer created successfully'));
-      closeModal();
-      loadCustomers(1, searchTerm, isActiveFilter);
-      setCurrentPage(1);
-    } catch (error) {
-      handleApiError(error, editingCustomer ? 'Unable to update customer' : 'Unable to create customer');
-    } finally {
-      setSaving(false);
-    }
-  };
+  const openCreatePage = () => navigate('/customers/new');
+  const openEditPage = (customer) => navigate(`/customers/${customer.id}/edit`, { state: { customer } });
 
   const handleDelete = (customer) => {
     setDeleteTarget(customer);
@@ -296,7 +199,7 @@ const CustomerManagement = () => {
               type="button"
               aria-label="Add customer"
               title="Add customer"
-              onClick={openCreateModal}
+              onClick={openCreatePage}
               className="page-primary-action"
             >
               <Plus className="h-4 w-4" />
@@ -472,7 +375,7 @@ const CustomerManagement = () => {
                             {
                               label: 'Edit Customer',
                               icon: <Pencil className="h-4 w-4 text-info" />,
-                              onClick: () => openEditModal(customer),
+                              onClick: () => openEditPage(customer),
                             },
                             ...(isAdmin ? [{
                               label: 'Delete Customer',
@@ -504,149 +407,6 @@ const CustomerManagement = () => {
         }}
       />
 
-      {/* Create / Edit modal */}
-      <Modal
-        isOpen={isFormOpen}
-        onClose={closeModal}
-        title={editingCustomer ? 'Edit customer' : 'Add new customer'}
-        icon={Users}
-        size="lg"
-        footer={(
-          <div className="flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={closeModal}
-              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="customer-form"
-              disabled={saving}
-              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving ? 'Saving…' : editingCustomer ? 'Save changes' : 'Create customer'}
-            </button>
-          </div>
-        )}
-      >
-        <form id="customer-form" onSubmit={handleSubmit} className="space-y-5 p-1">
-          <div className="grid gap-5 md:grid-cols-2">
-            {/* Name */}
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">
-                Full name <span className="text-danger">*</span>
-              </label>
-              <input
-                value={formState.name}
-                onChange={(e) => handleFieldChange('name', e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
-                placeholder="Enter full name"
-                maxLength={100}
-                required
-              />
-            </div>
-
-            {/* Source */}
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Source</label>
-              <SelectField
-                options={sourceOptions}
-                value={sourceOptions.find((o) => o.value === formState.source) || null}
-                onChange={(selected) => handleFieldChange('source', selected?.value || 'WEBSITE')}
-                isSearchable={false}
-                placeholder="Select source"
-                menuPlacement="auto"
-              />
-            </div>
-
-            {/* Mobile */}
-            <div>
-              <label htmlFor="customer-mobile" className="mb-1.5 block text-sm font-medium text-content-muted">Mobile</label>
-              <PhoneInput
-                id="customer-mobile"
-                label="Mobile"
-                value={formState.mobile}
-                onChange={(value) => handleFieldChange('mobile', value)}
-              />
-            </div>
-
-            {/* Email */}
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Email</label>
-              <input
-                type="email"
-                value={formState.email}
-                onChange={(e) => handleFieldChange('email', e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
-                placeholder="customer@email.com"
-                maxLength={255}
-              />
-            </div>
-
-            {/* Address */}
-            <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Address</label>
-              <input
-                value={formState.address}
-                onChange={(e) => handleFieldChange('address', e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
-                placeholder="Street, City, State"
-                maxLength={255}
-              />
-            </div>
-
-            {/* Emergency name */}
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Emergency contact name</label>
-              <input
-                value={formState.emergency_contact_name}
-                onChange={(e) => handleFieldChange('emergency_contact_name', e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary"
-                placeholder="Contact person name"
-                maxLength={100}
-              />
-            </div>
-
-            {/* Emergency mobile */}
-            <div>
-              <label htmlFor="customer-emergency-mobile" className="mb-1.5 block text-sm font-medium text-content-muted">Emergency contact mobile</label>
-              <PhoneInput
-                id="customer-emergency-mobile"
-                label="Emergency contact mobile"
-                value={formState.emergency_contact_mobile}
-                onChange={(value) => handleFieldChange('emergency_contact_mobile', value)}
-              />
-            </div>
-
-            {/* Status toggles */}
-            <div className="flex items-center gap-6 md:col-span-2">
-              <label className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formState.is_active}
-                  onChange={(e) => handleFieldChange('is_active', e.target.checked)}
-                  className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
-                />
-                <UserCheck className="h-4 w-4" />
-                Active account
-              </label>
-            </div>
-
-            {/* Profile picture */}
-            <div className="md:col-span-2">
-              <DragDropUpload
-                label="Profile picture"
-                value={formState.profile_pic}
-                onChange={(url) => handleFieldChange('profile_pic', url)}
-                helperText="Recommended: square image, JPG or PNG"
-                accept="image/*"
-              />
-            </div>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 };

@@ -9,40 +9,17 @@ import {
   Trash2,
   Search,
   RefreshCw,
-  CalendarDays,
   ArrowLeft,
   Eye,
   Star,
   X,
 } from 'lucide-react';
-import Modal from '../component/common/Modal';
 import ConfirmDeleteModal from '../component/common/ConfirmDeleteModal';
-import CustomDatePicker from '../component/common/CustomDatePicker';
 import Pagination from '../component/common/PaginationComponent';
 import ActionMenu from '../component/common/ActionMenu';
 import { apiCall, handleApiError } from '../utils/apiCall';
-import { getVariantDetailsPath } from '../utils/tourNavigation';
-import { sanitizeNumericInput } from '../utils/inputValidation';
+import { getPackageVariantsPath, getVariantDetailsPath } from '../utils/tourNavigation';
 import useDebouncedValue from '../hooks/useDebouncedValue';
-
-/* ─── Variant form defaults ─── */
-const defaultVariantForm = {
-  tour_id: '',
-  slug: '',
-  name: '',
-  season_name: '',
-  valid_from: '',
-  valid_to: '',
-  duration_days: 0,
-  duration_nights: 0,
-  list_price: 0,
-  selling_price: 0,
-  pricing_basis: 'Per person',
-  occupancy_type: 'Twin sharing',
-  badge: '',
-  is_default: false,
-  is_active: true,
-};
 
 /* ═══════════════════════════════════════════════
    MAIN — TourVariant  (Variants | Reviews hub)
@@ -58,9 +35,6 @@ const TourVariant = () => {
   /* ── Variant state ── */
   const [variants, setVariants] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingVariant, setEditingVariant] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebouncedValue(searchTerm);
   const [currentPage, setCurrentPage] = useState(1);
@@ -69,7 +43,6 @@ const TourVariant = () => {
   const [isDeleteVariantModalOpen, setIsDeleteVariantModalOpen] = useState(false);
   const [deleteVariantTarget, setDeleteVariantTarget] = useState(null);
   const [deletingVariant, setDeletingVariant] = useState(false);
-  const [formState, setFormState] = useState(defaultVariantForm);
 
   const loadVariants = useCallback(async (page = currentPage, limit = itemsPerPage, search = debouncedSearch) => {
     setLoading(true);
@@ -105,39 +78,11 @@ const TourVariant = () => {
     loadVariants(currentPage, itemsPerPage);
   }, [loadVariants, currentPage, itemsPerPage, debouncedSearch, searchTerm]);
 
-  const resetForm = () => {
-    setFormState({ ...defaultVariantForm, tour_id: packageId || packageInfo?.id || '' });
-    setEditingVariant(null);
-  };
-
-  const openCreateModal = () => {
-    resetForm();
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (variant) => {
-    setEditingVariant(variant);
-    setFormState({
-      tour_id: variant?.tour_id || packageId || packageInfo?.id || '',
-      slug: variant?.slug || '',
-      name: variant?.name || '',
-      season_name: variant?.season_name || '',
-      valid_from: variant?.valid_from ? variant.valid_from.substring(0, 10) : '',
-      valid_to: variant?.valid_to ? variant.valid_to.substring(0, 10) : '',
-      duration_days: variant?.duration_days || 0,
-      duration_nights: variant?.duration_nights || 0,
-      list_price: variant?.list_price ?? variant?.price ?? 0,
-      selling_price: variant?.selling_price ?? variant?.price ?? 0,
-      pricing_basis: variant?.pricing_basis || 'Per person',
-      occupancy_type: variant?.occupancy_type || 'Twin sharing',
-      badge: variant?.badge || '',
-      is_default: Boolean(variant?.is_default),
-      is_active: variant?.is_active !== false,
+  const openCreatePage = () => {
+    navigate(packageId ? `${getPackageVariantsPath(packageId)}/new` : '/tour-variants/new', {
+      state: packageInfo ? { package: packageInfo } : undefined,
     });
-    setIsModalOpen(true);
   };
-
-  const handleFieldChange = (field, value) => setFormState((p) => ({ ...p, [field]: value }));
 
   const goToDetails = (variant) => {
     if (!variant?.id) return;
@@ -152,44 +97,11 @@ const TourVariant = () => {
     navigate(`/tour-packages/${packageId}/reviews`, { state: { package: packageInfo } });
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setSaving(true);
-    try {
-      const commonFields = {
-        slug: formState.slug,
-        name: formState.name,
-        season_name: formState.season_name,
-        valid_from: formState.valid_from || '',
-        valid_to: formState.valid_to || '',
-        duration_days: Number(formState.duration_days) || 0,
-        duration_nights: Number(formState.duration_nights) || 0,
-        list_price: Number(formState.list_price) || 0,
-        selling_price: Number(formState.selling_price) || 0,
-        pricing_basis: formState.pricing_basis.trim() || 'Per person',
-        occupancy_type: formState.occupancy_type.trim() || 'Twin sharing',
-        badge: formState.badge || '',
-        is_default: Boolean(formState.is_default),
-        is_active: Boolean(formState.is_active),
-      };
-      const payload = editingVariant
-        ? commonFields
-        : { ...commonFields, tour_id: formState.tour_id || packageId || packageInfo?.id || '' };
-      const endpoint = editingVariant
-        ? `/api/v1/admin/tour-variants/${editingVariant.id}`
-        : '/api/v1/admin/tour-variants';
-      const response = await apiCall(endpoint, editingVariant ? 'PATCH' : 'POST', payload);
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result?.message || result?.detail || 'Unable to save tour variant');
-      toast.success(result?.message || (editingVariant ? 'Variant updated' : 'Variant created'));
-      setIsModalOpen(false);
-      resetForm();
-      await loadVariants(currentPage, itemsPerPage);
-    } catch (error) {
-      handleApiError(error, editingVariant ? 'Unable to update variant' : 'Unable to create variant');
-    } finally {
-      setSaving(false);
-    }
+  const openEditPage = (variant) => {
+    const variantPackageId = packageId || packageInfo?.id || variant.tour_id;
+    navigate(`${getPackageVariantsPath(variantPackageId)}/${encodeURIComponent(variant.id)}/edit`, {
+      state: { package: packageInfo, variant },
+    });
   };
 
   const handleDelete = (variant) => {
@@ -292,7 +204,7 @@ const TourVariant = () => {
           </button>
           <button
             type="button"
-            onClick={openCreateModal}
+            onClick={openCreatePage}
             aria-label="Add variant"
             title="Add variant"
             className="page-primary-action"
@@ -429,7 +341,7 @@ const TourVariant = () => {
                               {
                                 label: 'Edit Variant',
                                 icon: <Pencil className="h-4 w-4 text-info" />,
-                                onClick: () => openEditModal(variant),
+                                onClick: () => openEditPage(variant),
                               },
                               {
                                 label: 'Delete Variant',
@@ -465,185 +377,6 @@ const TourVariant = () => {
         />
       )}
 
-      {/* ── Variant Modal ── */}
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          resetForm();
-        }}
-        title={editingVariant ? 'Edit tour variant' : 'Add tour variant'}
-        icon={CalendarDays}
-        size="lg"
-        footer={(
-          <div className="flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setIsModalOpen(false);
-                resetForm();
-              }}
-              className="rounded-2xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-content-muted hover:bg-surface-muted"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="tour-variant-form"
-              disabled={saving}
-              className="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-inverse hover:bg-primary-hover disabled:opacity-60"
-            >
-              {saving ? 'Saving...' : editingVariant ? 'Save changes' : 'Create variant'}
-            </button>
-          </div>
-        )}
-      >
-        <form id="tour-variant-form" onSubmit={handleSubmit} className="space-y-5 p-1">
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Slug</label>
-              <input
-                value={formState.slug}
-                onChange={(e) => handleFieldChange('slug', e.target.value)}
-                required
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="variant-slug"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Name</label>
-              <input
-                value={formState.name}
-                onChange={(e) => handleFieldChange('name', e.target.value)}
-                required
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="Variant name"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Season</label>
-              <input
-                value={formState.season_name}
-                onChange={(e) => handleFieldChange('season_name', e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="Monsoon, Winter..."
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Valid from</label>
-              <CustomDatePicker
-                value={formState.valid_from}
-                includeTime={false}
-                onChange={(value) => handleFieldChange('valid_from', value)}
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Valid to</label>
-              <CustomDatePicker
-                value={formState.valid_to}
-                includeTime={false}
-                onChange={(value) => handleFieldChange('valid_to', value)}
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Duration days</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                min="0"
-                value={formState.duration_days}
-                onChange={(e) => handleFieldChange('duration_days', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Duration nights</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                min="0"
-                value={formState.duration_nights}
-                onChange={(e) => handleFieldChange('duration_nights', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">List price (₹)</label>
-              <input
-                type="text"
-                inputMode="decimal"
-                min="0"
-                value={formState.list_price}
-                onChange={(e) => handleFieldChange('list_price', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="e.g. 15000"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Selling price (₹)</label>
-              <input
-                type="text"
-                inputMode="decimal"
-                min="0"
-                value={formState.selling_price}
-                onChange={(e) => handleFieldChange('selling_price', sanitizeNumericInput(e.target.value))}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="e.g. 12999"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Pricing basis</label>
-              <input
-                value={formState.pricing_basis}
-                onChange={(e) => handleFieldChange('pricing_basis', e.target.value)}
-                maxLength={50}
-                required
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="Per person"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Occupancy type</label>
-              <input
-                value={formState.occupancy_type}
-                onChange={(e) => handleFieldChange('occupancy_type', e.target.value)}
-                maxLength={100}
-                required
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="Twin sharing"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-content-muted">Badge</label>
-              <input
-                value={formState.badge}
-                onChange={(e) => handleFieldChange('badge', e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                placeholder="e.g. Best Seller"
-              />
-            </div>
-            <div className="flex flex-wrap gap-4 md:col-span-2">
-              {[
-                ['is_default', 'Default variant'],
-                ['is_active', 'Active'],
-              ].map(([field, label]) => (
-                <label
-                  key={field}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-3 text-sm text-content-muted"
-                >
-                  <input
-                    type="checkbox"
-                    checked={formState[field]}
-                    onChange={(e) => handleFieldChange(field, e.target.checked)}
-                    className="border h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 };

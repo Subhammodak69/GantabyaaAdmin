@@ -75,11 +75,14 @@ const Analytics = lazyWithRetry(() => import('./pages/Analytics'));
 const Profile = lazyWithRetry(() => import('./pages/Profile'));
 const StaffManagement = lazyWithRetry(() => import('./pages/StaffManagement'));
 const CustomerManagement = lazyWithRetry(() => import('./pages/CustomerManagement'));
+const CustomerForm = lazyWithRetry(() => import('./pages/CustomerForm'));
 const CustomerDetails = lazyWithRetry(() => import('./pages/CustomerDetails'));
 const DocumentManagement = lazyWithRetry(() => import('./pages/DocumentManagement'));
 const TourOffers = lazyWithRetry(() => import('./pages/TourOffers'));
 const TourPackages = lazyWithRetry(() => import('./pages/TourPackages'));
+const TourPackageForm = lazyWithRetry(() => import('./pages/TourPackageForm'));
 const TourVariant = lazyWithRetry(() => import('./pages/TourVariant'));
+const TourVariantForm = lazyWithRetry(() => import('./pages/TourVariantForm'));
 const TourReviews = lazyWithRetry(() => import('./pages/TourReviews'));
 const TourDetails = lazyWithRetry(() => import('./pages/TourDetails'));
 const DestinationManagement = lazyWithRetry(() => import('./pages/DestinationManagement'));
@@ -138,6 +141,8 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/staff-management" element={<StaffManagement />} />
             <Route path="/customers" element={<CustomerManagement />} />
+            <Route path="/customers/new" element={<CustomerForm />} />
+            <Route path="/customers/:customerId/edit" element={<CustomerForm />} />
             <Route path="/customers/:customerId" element={<CustomerDetails />} />
             <Route path="/referrals" element={<Referrals />} />
             <Route path="/promotional-contacts" element={<PromotionalContacts />} />
@@ -167,7 +172,12 @@ function App() {
             <Route path="/bookings/calendar" element={<BookingCalendar />} />
             <Route path="/bookings/:bookingId" element={<BookingDetails />} />
             <Route path="/tour-packages" element={<TourPackages />} />
+            <Route path="/tour-packages/new" element={<TourPackageForm />} />
+            <Route path="/tour-packages/:packageId/edit" element={<TourPackageForm />} />
             <Route path="/tour-variants" element={<TourVariant />} />
+            <Route path="/tour-variants/new" element={<TourVariantForm />} />
+            <Route path="/tour-packages/:packageId/variants/new" element={<TourVariantForm />} />
+            <Route path="/tour-packages/:packageId/variants/:variantId/edit" element={<TourVariantForm />} />
             <Route path="/tour-packages/:packageId/variants" element={<TourVariant />} />
             <Route path="/tour-packages/:packageId/reviews" element={<TourReviews />} />
             <Route path="/tour-packages/:packageId/variants/:variantId/details" element={<TourDetails />} />
