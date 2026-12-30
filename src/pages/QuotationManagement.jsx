@@ -571,12 +571,7 @@ const QuotationManagement = () => {
     } catch (error) { handleApiError(error, 'Unable to delete quotation'); } finally { setDeleting(false); }
   };
 
-  const visibleQuotations = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
-    if (!term) return quotations;
-    return quotations.filter((quotation) => [quotation.quotation_code, quotation.tour_name, quotation.status, quotation.customer_id, quotation.enquiry_id]
-      .filter(Boolean).join(' ').toLowerCase().includes(term));
-  }, [quotations, searchTerm]);
+  const visibleQuotations = quotations;
 
   const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
   const renderInput = (label, field, type = 'text') => {

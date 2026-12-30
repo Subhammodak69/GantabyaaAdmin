@@ -300,7 +300,7 @@ const Referrals = () => {
           )}
 
           <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
-            {filteredReferrals.length} record{filteredReferrals.length === 1 ? '' : 's'}
+            {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
       </div>

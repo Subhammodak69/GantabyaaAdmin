@@ -769,17 +769,14 @@ const EnquiryManagement = () => {
 
   // Filtered enquiries list
   const filteredEnquiries = useMemo(() => {
-    const term = searchTerm.toLowerCase();
     return enquiries.filter((item) => {
-      const matchesSearch = !term;
-
       const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
       const matchesType = typeFilter === 'ALL' || item.enquiry_type === typeFilter;
       const matchesChannel = channelFilter === 'ALL' || item.channel === channelFilter;
 
-      return matchesSearch && matchesStatus && matchesType && matchesChannel;
+      return matchesStatus && matchesType && matchesChannel;
     });
-  }, [enquiries, searchTerm, statusFilter, typeFilter, channelFilter]);
+  }, [enquiries, statusFilter, typeFilter, channelFilter]);
 
   const inputClass =
     'w-full rounded-xl border border-border bg-surface px-3 py-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';

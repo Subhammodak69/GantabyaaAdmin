@@ -286,7 +286,7 @@ const VehicleManagement = () => {
           )}
 
           <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
-            {filteredVehicles.length} record{filteredVehicles.length === 1 ? '' : 's'}
+            {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
       </div>
@@ -327,7 +327,10 @@ const VehicleManagement = () => {
             <SelectField
               options={[{ value: 'ALL', label: 'All Types' }, ...vehicleTypeOptions]}
               value={[{ value: 'ALL', label: 'All Types' }, ...vehicleTypeOptions].find((v) => v.value === typeFilter)}
-              onChange={(sel) => setTypeFilter(sel?.value || 'ALL')}
+              onChange={(sel) => {
+                setTypeFilter(sel?.value || 'ALL');
+                setCurrentPage(1);
+              }}
               isSearchable={false}
               placeholder="Filter by type"
               menuPlacement="auto"
@@ -344,7 +347,10 @@ const VehicleManagement = () => {
                 <button
                   key={val}
                   type="button"
-                  onClick={() => setStatusFilter(val)}
+                  onClick={() => {
+                    setStatusFilter(val);
+                    setCurrentPage(1);
+                  }}
                   className={`flex-1 py-2 text-xs font-semibold transition ${ statusFilter === val ? 'bg-success text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}
                 >
                   {label}

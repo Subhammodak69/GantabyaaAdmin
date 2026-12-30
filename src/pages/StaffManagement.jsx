@@ -254,10 +254,6 @@ const StaffManagement = () => {
   const paginatedStaff = filteredStaff;
 
   useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
     }
@@ -306,7 +302,10 @@ const StaffManagement = () => {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-content-subtle" />
             <input
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search staff by name, email, mobile, role..."
               className="h-10 w-full max-w-2xl rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-content-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
@@ -343,7 +342,7 @@ const StaffManagement = () => {
           )}
 
           <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
-            {filteredStaff.length} record{filteredStaff.length === 1 ? '' : 's'}
+            {Number(serverPagination?.total_items) || 0} record{Number(serverPagination?.total_items) === 1 ? '' : 's'}
           </span>
         </div>
       </div>
@@ -362,6 +361,7 @@ const StaffManagement = () => {
               onClick={() => {
                 setRoleFilter('ALL');
                 setStatusFilter('ALL');
+                setCurrentPage(1);
                 setCurrentPage(1);
                 setIsFilterOpen(false);
               }}
@@ -388,6 +388,7 @@ const StaffManagement = () => {
               onChange={(sel) => {
                 setRoleFilter(sel?.value || 'ALL');
                 setCurrentPage(1);
+                setCurrentPage(1);
               }}
               isSearchable={false}
               placeholder="Filter by role"
@@ -407,6 +408,7 @@ const StaffManagement = () => {
                   type="button"
                   onClick={() => {
                     setStatusFilter(val);
+                    setCurrentPage(1);
                     setCurrentPage(1);
                   }}
                   className={`flex-1 py-2 text-xs font-semibold transition ${ statusFilter === val ? 'bg-primary text-inverse' : 'bg-surface text-content-muted hover:bg-surface-muted' }`}

@@ -349,7 +349,7 @@ const HotelManagement = () => {
           )}
 
           <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
-            {filteredHotels.length} record{filteredHotels.length === 1 ? '' : 's'}
+            {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
       </div>
@@ -390,7 +390,10 @@ const HotelManagement = () => {
             <SelectField
               options={[{ value: 'ALL', label: 'All Categories' }, ...categoryOptions]}
               value={[{ value: 'ALL', label: 'All Categories' }, ...categoryOptions].find((o) => o.value === categoryFilter)}
-              onChange={(sel) => setCategoryFilter(sel?.value || 'ALL')}
+              onChange={(sel) => {
+                setCategoryFilter(sel?.value || 'ALL');
+                setCurrentPage(1);
+              }}
               isSearchable={false}
               placeholder="Filter category"
               menuPlacement="auto"
@@ -401,7 +404,10 @@ const HotelManagement = () => {
             <SelectField
               options={[{ value: 'ALL', label: 'All Destinations' }, ...destinations]}
               value={[{ value: 'ALL', label: 'All Destinations' }, ...destinations].find((d) => d.value === destinationFilter)}
-              onChange={(sel) => syncDestinationFilter(sel?.value || 'ALL')}
+              onChange={(sel) => {
+                syncDestinationFilter(sel?.value || 'ALL');
+                setCurrentPage(1);
+              }}
               isLoading={destLoading}
               placeholder="Filter destination"
               menuPlacement="auto"

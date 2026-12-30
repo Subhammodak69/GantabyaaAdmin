@@ -326,7 +326,7 @@ const TourVariant = () => {
           )}
 
           <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
-            {filteredVariants.length} record{filteredVariants.length === 1 ? '' : 's'}
+            {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
       </div>

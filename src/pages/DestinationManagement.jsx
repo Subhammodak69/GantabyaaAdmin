@@ -296,7 +296,10 @@ const DestinationManagement = () => {
           {searchTerm && (
             <button
               type="button"
-              onClick={() => setSearchTerm('')}
+              onClick={() => {
+                setSearchTerm('');
+                setCurrentPage(1);
+              }}
               className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed border-border-strong px-3 py-3 text-xs font-semibold text-content-muted hover:bg-surface-muted sm:px-3"
             >
               <X className="h-3.5 w-3.5" />
@@ -305,7 +308,7 @@ const DestinationManagement = () => {
           )}
 
           <span className="hidden shrink-0 text-sm text-content-subtle sm:block">
-            {filteredDestinations.length} record{filteredDestinations.length === 1 ? '' : 's'}
+            {totalItems} record{totalItems === 1 ? '' : 's'}
           </span>
         </div>
       </div>
