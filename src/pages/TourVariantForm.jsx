@@ -8,8 +8,10 @@ import {
   Check,
   LoaderCircle,
   Package2,
+  Plus,
   Route,
   Tag,
+  Trash2,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -32,6 +34,7 @@ const defaultForm = {
   selling_price: 0,
   pricing_basis: 'Per person',
   occupancy_type: 'Twin sharing',
+  person_pricing: [],
   badge: '',
   is_default: false,
   is_active: true,
@@ -50,6 +53,15 @@ const formFromVariant = (variant) => ({
   selling_price: variant?.selling_price ?? variant?.price ?? 0,
   pricing_basis: variant?.pricing_basis || 'Per person',
   occupancy_type: variant?.occupancy_type || 'Twin sharing',
+  person_pricing: Array.isArray(variant?.person_pricing)
+    ? variant.person_pricing
+      .filter((row) => Number(row?.persons) >= 1)
+      .map((row) => ({
+        persons: Number(row.persons),
+        list_price: Number(row.list_price) || 0,
+        selling_price: Number(row.selling_price) || 0,
+      }))
+    : [],
   badge: variant?.badge || '',
   is_default: Boolean(variant?.is_default),
   is_active: variant?.is_active !== false,
@@ -165,6 +177,38 @@ const TourVariantForm = () => {
     setFormState((current) => ({ ...current, [field]: value }));
   };
 
+  const handlePersonPricingChange = (index, field, value) => {
+    setFormState((current) => ({
+      ...current,
+      person_pricing: current.person_pricing.map((row, rowIndex) =>
+        rowIndex === index ? { ...row, [field]: value } : row
+      ),
+    }));
+  };
+
+  const addPersonPricingRow = () => {
+    setFormState((current) => {
+      const nextPersons = current.person_pricing.reduce(
+        (largest, row) => Math.max(largest, Number(row.persons) || 0),
+        0
+      ) + 1;
+      return {
+        ...current,
+        person_pricing: [
+          ...current.person_pricing,
+          { persons: nextPersons, list_price: 0, selling_price: 0 },
+        ],
+      };
+    });
+  };
+
+  const removePersonPricingRow = (index) => {
+    setFormState((current) => ({
+      ...current,
+      person_pricing: current.person_pricing.filter((_, rowIndex) => rowIndex !== index),
+    }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!formState.tour_id && !packageId && !packageInfo?.id) {
@@ -185,6 +229,13 @@ const TourVariantForm = () => {
         selling_price: Number(formState.selling_price) || 0,
         pricing_basis: formState.pricing_basis.trim() || 'Per person',
         occupancy_type: formState.occupancy_type.trim() || 'Twin sharing',
+        person_pricing: formState.person_pricing
+          .map((row) => ({
+            persons: Number(row.persons) || 0,
+            list_price: Number(row.list_price) || 0,
+            selling_price: Number(row.selling_price) || 0,
+          }))
+          .filter((row) => row.persons >= 1),
         badge: formState.badge.trim(),
         is_default: Boolean(formState.is_default),
         is_active: Boolean(formState.is_active),
@@ -468,6 +519,82 @@ const TourVariantForm = () => {
                       />
                     </div>
                   </div>
+                </div>
+
+                <div className="border-t border-border pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-content">Price by number of people</h3>
+                      <p className="mt-1 text-xs text-content-subtle">
+                        Add separate list and selling prices for 1 person, 2 people, 3 people, or any group size.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addPersonPricingRow}
+                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/30 bg-primary-soft px-3 text-xs font-semibold text-primary transition hover:bg-primary/10"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add person price
+                    </button>
+                  </div>
+
+                  {formState.person_pricing.length > 0 ? (
+                    <div className="mt-4 space-y-3">
+                      {formState.person_pricing.map((row, index) => (
+                        <div key={index} className="grid items-end gap-3 rounded-xl border border-border bg-surface-muted/40 p-3 sm:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)_2.5rem]">
+                          <div>
+                            <label className={labelClass} htmlFor={`person-count-${index}`}>People</label>
+                            <input
+                              id={`person-count-${index}`}
+                              type="text"
+                              inputMode="numeric"
+                              value={row.persons}
+                              onChange={(event) => handlePersonPricingChange(index, 'persons', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="1"
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass} htmlFor={`person-list-price-${index}`}>List price (₹)</label>
+                            <input
+                              id={`person-list-price-${index}`}
+                              type="text"
+                              inputMode="decimal"
+                              value={row.list_price}
+                              onChange={(event) => handlePersonPricingChange(index, 'list_price', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="15000"
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass} htmlFor={`person-selling-price-${index}`}>Selling price (₹)</label>
+                            <input
+                              id={`person-selling-price-${index}`}
+                              type="text"
+                              inputMode="decimal"
+                              value={row.selling_price}
+                              onChange={(event) => handlePersonPricingChange(index, 'selling_price', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="12999"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removePersonPricingRow(index)}
+                            className="flex h-11 w-11 items-center justify-center rounded-xl border border-danger/20 text-danger transition hover:bg-danger-soft"
+                            aria-label={`Remove price for ${row.persons || 'this'} people`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-4 rounded-xl border border-dashed border-border p-4 text-center text-xs text-content-subtle">
+                      No person-specific prices. The standard selling price will remain in use.
+                    </p>
+                  )}
                 </div>
               </section>
 
