@@ -27,14 +27,14 @@ const occupancyTypeOptions = [
   'Child without bed',
 ];
 
-const createDefaultOccupancyPricing = () => [{
+const createDefaultOccupancyPricing = () => occupancyTypeOptions.map((occupancy_type) => ({
   persons: 1,
-  occupancy_type: 'Double/Twin/Triple sharing',
+  occupancy_type,
   list_price: 0,
   selling_price: 0,
   list_price_usd: 0,
   selling_price_usd: 0,
-}];
+}));
 
 const defaultForm = {
   tour_id: '',
