@@ -1473,7 +1473,11 @@ const TourDetails = () => {
                       helperText="PNG, JPG, WEBP"
                       onChange={(url) => setEditItemForm((current) => ({
                         ...current,
-                        photos: (current.photos || []).map((item, index) => index === photoIndex ? url : item).filter(Boolean),
+                        photos: (() => {
+                          const photos = [...(current.photos || [])];
+                          photos[photoIndex] = url;
+                          return photos.filter(Boolean).slice(0, 3);
+                        })(),
                       }))}
                     />
                   </div>
@@ -1555,7 +1559,11 @@ const TourDetails = () => {
                 helperText="PNG, JPG, WEBP"
                 onChange={(url) => setHighlightForm((current) => ({
                   ...current,
-                  photos: (current.photos || []).map((item, index) => index === photoIndex ? url : item).filter(Boolean),
+                  photos: (() => {
+                    const photos = [...(current.photos || [])];
+                    photos[photoIndex] = url;
+                    return photos.filter(Boolean).slice(0, 3);
+                  })(),
                 }))}
               />
             ))}
