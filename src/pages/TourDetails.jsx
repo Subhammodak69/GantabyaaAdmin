@@ -200,7 +200,12 @@ const normalizeDetailData = (detailData = {}) => {
   return {
     banner: normalizedBanner,
     gallery: normalizedGallery,
-    highlights: detailData.highlights || [],
+    highlights: (detailData.highlights || []).map((item, index) => ({
+      id: item?.id || String(index),
+      title: item?.title || item?.text || (typeof item === 'string' ? item : ''),
+      description: item?.description || item?.subtitle || '',
+      image: normalizeMediaUrl(item?.image ?? item?.photos?.[0] ?? ''),
+    })),
     inclusions: detailData.inclusions || [],
     exclusions: detailData.exclusions || [],
     departure_dates: normalizedDepartureDates,
@@ -269,7 +274,7 @@ const TourDetails = () => {
   const [mediaModalContext, setMediaModalContext] = useState('banner');
   const [mediaForm, setMediaForm] = useState({ type: 'image', url: '', alt: '', cover_image: false, caption: '' });
   const [highlightModalOpen, setHighlightModalOpen] = useState(false);
-  const [highlightForm, setHighlightForm] = useState({ text: '' });
+  const [highlightForm, setHighlightForm] = useState({ title: '', description: '', image: '' });
   const [itineraryModalOpen, setItineraryModalOpen] = useState(false);
   const [itineraryForm, setItineraryForm] = useState({ day: 1, title: '', description: '' });
   const [routeModalOpen, setRouteModalOpen] = useState(false);
@@ -391,7 +396,9 @@ const TourDetails = () => {
       })),
       highlights: (draft.highlights || []).map((item) => ({
         ...(item.id ? { id: item.id } : {}),
-        text: item.text || '',
+        title: item.title || '',
+        description: item.description || '',
+        image: item.image || '',
       })),
       inclusions: draft.inclusions || [],
       exclusions: draft.exclusions || [],
@@ -491,19 +498,21 @@ const TourDetails = () => {
   };
 
   const openHighlightModal = () => {
-    setHighlightForm({ text: '' });
+    setHighlightForm({ title: '', description: '', image: '' });
     setHighlightModalOpen(true);
   };
 
   const submitHighlightModal = () => {
-    const text = highlightForm.text.trim();
-    if (!text) {
-      toast.error('Please enter a highlight.');
+    const title = highlightForm.title.trim();
+    const description = highlightForm.description.trim();
+    const image = highlightForm.image.trim();
+    if (!title || !description || !image) {
+      toast.error('Please enter a title and description and choose an image.');
       return;
     }
-    addArrayItem('highlights', { text });
+    addArrayItem('highlights', { title, description, image });
     setHighlightModalOpen(false);
-    setHighlightForm({ text: '' });
+    setHighlightForm({ title: '', description: '', image: '' });
   };
 
   const openItineraryModal = () => {
@@ -541,7 +550,11 @@ const TourDetails = () => {
         caption: item.caption || '',
       });
     } else if (section === 'highlights') {
-      setEditItemForm({ text: item.text || '' });
+      setEditItemForm({
+        title: item.title || item.text || '',
+        description: item.description || item.subtitle || '',
+        image: normalizeMediaUrl(item.image ?? item.photos?.[0] ?? ''),
+      });
     } else if (section === 'itinerary') {
       setEditItemForm({ day: item.day || item.day_number || index + 1, title: item.title || '', description: item.description || '' });
     } else if (section === 'route') {
@@ -567,6 +580,18 @@ const TourDetails = () => {
     }
     if (section === 'travel_memories' && !editItemForm.alt?.trim()) {
       toast.error('Please add descriptive alt text for this travel memory.');
+      return;
+    }
+    if (section === 'highlights' && !editItemForm.title?.trim()) {
+      toast.error('Please enter a highlight title.');
+      return;
+    }
+    if (section === 'highlights' && !editItemForm.description?.trim()) {
+      toast.error('Please enter a highlight description.');
+      return;
+    }
+    if (section === 'highlights' && !editItemForm.image?.trim()) {
+      toast.error('Please choose a highlight image.');
       return;
     }
     if (section === 'itinerary' && !editItemForm.title?.trim()) {
@@ -605,7 +630,12 @@ const TourDetails = () => {
       }));
     } else {
       const item = section === 'highlights'
-        ? { ...draft.highlights[index], text: editItemForm.text || '' }
+        ? {
+            ...draft.highlights[index],
+            title: editItemForm.title.trim(),
+            description: editItemForm.description.trim(),
+            image: editItemForm.image.trim(),
+          }
         : section === 'itinerary'
           ? { ...draft.itinerary[index], day: Number(editItemForm.day) || index + 1, title: editItemForm.title.trim(), description: editItemForm.description || '' }
           : section === 'route'
@@ -926,8 +956,12 @@ const TourDetails = () => {
           <div className="space-y-3">
             {(draft.highlights || []).length === 0 && <EmptyState text="No highlights yet." />}
             {(draft.highlights || []).map((item, index) => (
-              <div key={item.id || index} className="flex items-center gap-2 rounded-xl border border-border px-3 py-3">
-                <p className="min-w-0 flex-1 text-sm text-content-muted">{item.text || 'Untitled highlight'}</p>
+              <div key={item.id || index} className="flex items-center gap-3 rounded-xl border border-border px-3 py-3">
+                {item.image && <img src={item.image} alt="" className="h-14 w-16 rounded-lg object-cover" />}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-content-muted">{item.title || item.text || 'Untitled highlight'}</p>
+                  {item.description && <p className="mt-1 line-clamp-2 text-xs text-content-muted">{item.description}</p>}
+                </div>
                 <button type="button" onClick={() => openItemEditor('highlights', index, item)} className={editBtnClass} title="Edit highlight" aria-label="Edit highlight">
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -1425,7 +1459,36 @@ const TourDetails = () => {
             </>
           )}
           {editingItem?.section === 'highlights' && (
-            <textarea value={editItemForm.text || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, text: event.target.value }))} rows={3} placeholder="Highlight text" className={inputClass} />
+            <>
+              <label className="block space-y-1.5 text-sm font-medium text-content-muted">
+                Title
+                <input
+                  value={editItemForm.title || ''}
+                  onChange={(event) => setEditItemForm((current) => ({ ...current, title: event.target.value }))}
+                  maxLength={200}
+                  placeholder="Highlight title"
+                  className={inputClass}
+                />
+              </label>
+              <label className="block space-y-1.5 text-sm font-medium text-content-muted">
+                Description
+                <textarea
+                  value={editItemForm.description || ''}
+                  onChange={(event) => setEditItemForm((current) => ({ ...current, description: event.target.value }))}
+                  rows={3}
+                  maxLength={1000}
+                  placeholder="Describe this highlight"
+                  className={inputClass}
+                />
+              </label>
+              <DragDropUpload
+                label="Highlight image"
+                value={editItemForm.image || ''}
+                accept="image/*"
+                onChange={(image) => setEditItemForm((current) => ({ ...current, image }))}
+                helperText="Upload a highlight image"
+              />
+            </>
           )}
           {editingItem?.section === 'itinerary' && (
             <>
@@ -1461,26 +1524,41 @@ const TourDetails = () => {
         onClose={() => setHighlightModalOpen(false)}
         title="Add highlight"
         icon={Sparkles}
-        size="md"
+        size="lg"
         confirmText="Add highlight"
         onConfirm={submitHighlightModal}
       >
-        <div className="space-y-2 p-4">
-          <label htmlFor="new-highlight-text" className="block text-sm font-medium text-content-muted">
-            Highlight text
+        <div className="space-y-4 p-4">
+          <label htmlFor="new-highlight-title" className="block space-y-1.5 text-sm font-medium text-content-muted">
+            Title
+            <input
+              id="new-highlight-title"
+              autoFocus
+              value={highlightForm.title}
+              onChange={(event) => setHighlightForm((current) => ({ ...current, title: event.target.value }))}
+              maxLength={200}
+              placeholder="Enter a highlight title"
+              className={inputClass}
+            />
           </label>
-          <textarea
-            id="new-highlight-text"
-            autoFocus
-            value={highlightForm.text}
-            onChange={(event) => setHighlightForm({ text: event.target.value })}
-            onKeyDown={(event) => {
-              if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') submitHighlightModal();
-            }}
-            rows={3}
-            maxLength={500}
-            placeholder="Enter a tour highlight"
-            className={inputClass}
+          <label htmlFor="new-highlight-description" className="block space-y-1.5 text-sm font-medium text-content-muted">
+            Description
+            <textarea
+              id="new-highlight-description"
+              value={highlightForm.description}
+              onChange={(event) => setHighlightForm((current) => ({ ...current, description: event.target.value }))}
+              rows={3}
+              maxLength={1000}
+              placeholder="Describe this highlight"
+              className={inputClass}
+            />
+          </label>
+          <DragDropUpload
+            label="Highlight image"
+            value={highlightForm.image}
+            accept="image/*"
+            onChange={(image) => setHighlightForm((current) => ({ ...current, image }))}
+            helperText="Upload a highlight image"
           />
         </div>
       </Modal>
