@@ -112,6 +112,7 @@ const TourVariantForm = () => {
     ...defaultForm,
     tour_id: packageId || packageInfo?.id || '',
   });
+  const [initialFormState, setInitialFormState] = useState(null);
   const [packages, setPackages] = useState([]);
   const [loadingVariant, setLoadingVariant] = useState(isEditing);
   const [loadingPackages, setLoadingPackages] = useState(false);
@@ -122,6 +123,7 @@ const TourVariantForm = () => {
 
     if (!variantId) {
       setFormState({ ...defaultForm, tour_id: packageId || packageInfo?.id || '' });
+      setInitialFormState(null);
       setLoadingVariant(false);
       setLoadError('');
       return () => {
@@ -130,7 +132,9 @@ const TourVariantForm = () => {
     }
 
     if (variantFromState?.id === variantId) {
-      setFormState(formFromVariant(variantFromState));
+      const variantForm = formFromVariant(variantFromState);
+      setFormState(variantForm);
+      setInitialFormState(variantForm);
       setLoadingVariant(false);
       setLoadError('');
       return () => {
@@ -160,7 +164,11 @@ const TourVariantForm = () => {
         if (!response.ok || !variant) {
           throw new Error(payload?.message || payload?.detail || 'Unable to load this tour variant.');
         }
-        if (isMounted) setFormState(formFromVariant(variant));
+        if (isMounted) {
+          const variantForm = formFromVariant(variant);
+          setFormState(variantForm);
+          setInitialFormState(variantForm);
+        }
       } catch (error) {
         if (isMounted) {
           setLoadError(error?.message || 'Unable to load this tour variant.');
@@ -204,6 +212,10 @@ const TourVariantForm = () => {
   const selectedPackage = useMemo(
     () => packageInfo || packages.find((item) => item.id === formState.tour_id) || null,
     [formState.tour_id, packageInfo, packages]
+  );
+  const hasChanges = useMemo(
+    () => !initialFormState || JSON.stringify(formState) !== JSON.stringify(initialFormState),
+    [formState, initialFormState]
   );
 
   const handleFieldChange = (field, value) => {
@@ -309,7 +321,7 @@ const TourVariantForm = () => {
   const hintClass = 'mt-1.5 text-xs leading-5 text-content-subtle';
 
   return (
-    <div className="mx-auto w-full space-y-6 pb-10">
+    <div className={`mx-auto w-full space-y-6 ${isEditing && hasChanges ? 'pb-56' : 'pb-10'}`}>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <button
           type="button"
@@ -609,25 +621,42 @@ const TourVariantForm = () => {
                 </div>
               </section>
 
-              <div className="flex flex-col-reverse gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:flex-row sm:justify-end sm:p-5">
-                <button
-                  type="button"
-                  onClick={() => navigate(packageId ? getPackageVariantsPath(packageId) : '/tour-variants', {
-                    state: packageInfo ? { package: packageInfo } : undefined,
-                  })}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-content-muted transition hover:bg-surface-muted"
+              {(!isEditing || hasChanges) && (
+                <div
+                  className="fixed bottom-5 right-5 z-40 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 shadow-xl sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                  style={{ left: 'calc(var(--sidebar-offset, 0px) + 20px)' }}
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving || loadingPackages}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-inverse shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                  {saving ? 'Saving...' : isEditing ? 'Save changes' : 'Create variant'}
-                </button>
-              </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-content">
+                      {isEditing ? 'Unsaved changes' : 'Ready to create variant'}
+                    </p>
+                    <p className="mt-0.5 text-xs text-content-subtle">
+                      {isEditing
+                        ? 'Save your variant changes or cancel to discard them.'
+                        : 'Create the variant when its package and required details are set.'}
+                    </p>
+                  </div>
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={() => navigate(packageId ? getPackageVariantsPath(packageId) : '/tour-variants', {
+                        state: packageInfo ? { package: packageInfo } : undefined,
+                      })}
+                      className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-content-muted transition hover:bg-surface-muted"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={saving || loadingPackages}
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-inverse shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                      {saving ? 'Saving...' : isEditing ? 'Save changes' : 'Create variant'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <aside className="space-y-4 xl:sticky xl:top-5">
