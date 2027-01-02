@@ -20,6 +20,22 @@ import { apiCall, handleApiError } from '../utils/apiCall';
 import { sanitizeNumericInput } from '../utils/inputValidation';
 import { getPackageVariantsPath } from '../utils/tourNavigation';
 
+const occupancyTypeOptions = [
+  'Double/Twin/Triple sharing',
+  'Single supplement',
+  'Child with bed',
+  'Child without bed',
+];
+
+const createDefaultOccupancyPricing = () => [{
+  persons: 1,
+  occupancy_type: 'Double/Twin/Triple sharing',
+  list_price: 0,
+  selling_price: 0,
+  list_price_usd: 0,
+  selling_price_usd: 0,
+}];
+
 const defaultForm = {
   tour_id: '',
   slug: '',
@@ -33,11 +49,12 @@ const defaultForm = {
   selling_price: 0,
   pricing_basis: 'Per person',
   occupancy_type: 'Twin sharing',
-  person_pricing: [{ persons: 1, occupancy_type: 'Twin sharing', list_price: 0, selling_price: 0 }],
+  person_pricing: createDefaultOccupancyPricing(),
   badge: '',
   is_default: false,
   is_active: true,
 };
+
 
 const formFromVariant = (variant) => {
   const baseListPrice = Number(variant?.list_price ?? variant?.price) || 0;
@@ -50,19 +67,19 @@ const formFromVariant = (variant) => {
       occupancy_type: String(row.occupancy_type || baseOccupancy).trim() || baseOccupancy,
       list_price: Number(row.list_price) || 0,
       selling_price: Number(row.selling_price) || 0,
+      list_price_usd: Number(row.list_price_usd) || 0,
+      selling_price_usd: Number(row.selling_price_usd) || 0,
     }));
   const onePersonRow = savedPersonPricing.find((row) => row.persons === 1);
   const personPricing = onePersonRow
     ? savedPersonPricing
-    : [
-      {
-        persons: 1,
-        occupancy_type: baseOccupancy,
-        list_price: baseListPrice,
-        selling_price: baseSellingPrice,
-      },
-      ...savedPersonPricing,
-    ];
+    : savedPersonPricing.length
+      ? savedPersonPricing
+      : createDefaultOccupancyPricing().map((row, index) => ({
+          ...row,
+          list_price: index === 0 ? baseListPrice : 0,
+          selling_price: index === 0 ? baseSellingPrice : 0,
+        }));
 
   return {
     tour_id: variant?.tour_id || '',
@@ -100,7 +117,6 @@ const TourVariantForm = () => {
   const [loadingPackages, setLoadingPackages] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState('');
-
   useEffect(() => {
     let isMounted = true;
 
@@ -205,15 +221,11 @@ const TourVariantForm = () => {
 
   const addPersonPricingRow = () => {
     setFormState((current) => {
-      const nextPersons = current.person_pricing.reduce(
-        (largest, row) => Math.max(largest, Number(row.persons) || 0),
-        0
-      ) + 1;
       return {
         ...current,
         person_pricing: [
           ...current.person_pricing,
-        { persons: nextPersons, occupancy_type: 'Twin sharing', list_price: 0, selling_price: 0 },
+        { persons: 1, occupancy_type: 'Double/Twin/Triple sharing', list_price: 0, selling_price: 0, list_price_usd: 0, selling_price_usd: 0 },
         ],
       };
     });
@@ -240,6 +252,8 @@ const TourVariantForm = () => {
           occupancy_type: String(row.occupancy_type || 'Twin sharing').trim() || 'Twin sharing',
           list_price: Number(row.list_price) || 0,
           selling_price: Number(row.selling_price) || 0,
+          list_price_usd: Number(row.list_price_usd) || 0,
+          selling_price_usd: Number(row.selling_price_usd) || 0,
         }))
         .filter((row) => row.persons >= 1)
         .sort((left, right) => left.persons - right.persons);
@@ -484,47 +498,48 @@ const TourVariantForm = () => {
 
               <section className="space-y-5 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-6">
                 <div>
-                  <h2 className="text-base font-semibold text-content">Price by number of people</h2>
-                  <p className="mt-1 text-sm text-content-subtle">Set a list price and selling price for each group size.</p>
+                  <h2 className="text-base font-semibold text-content">Occupancy pricing</h2>
+                  <p className="mt-1 text-sm text-content-subtle">Set the INR base portion and USD foreign-trip portion for each occupancy category.</p>
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-content-subtle">Example: 1 person, 2 people, 3 people, or any group size.</p>
-                    <button
-                      type="button"
-                      onClick={addPersonPricingRow}
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/30 bg-primary-soft px-3 text-xs font-semibold text-primary transition hover:bg-primary/10"
-                    >
-                      <Plus className="h-4 w-4" />
-                      Add person price
-                    </button>
+                    <p className="text-xs text-content-subtle">Example: INR 120000 + $1200</p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={addPersonPricingRow}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/30 bg-primary-soft px-3 text-xs font-semibold text-primary transition hover:bg-primary/10"
+                      >
+                        <Plus className="h-4 w-4" />
+                        Add person price
+                      </button>
+                    </div>
                   </div>
 
                   {formState.person_pricing.length > 0 ? (
                     <div className="mt-4 space-y-3">
                       {formState.person_pricing.map((row, index) => (
-                        <div key={index} className="grid items-end gap-3 rounded-xl border border-border bg-surface-muted/40 p-3 sm:grid-cols-[7rem_minmax(8rem,1fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_2.5rem]">
-                          <div>
-                            <label className={labelClass} htmlFor={`person-count-${index}`}>People</label>
-                            <input
-                              id={`person-count-${index}`}
-                              type="text"
-                              inputMode="numeric"
-                              value={row.persons}
-                              onChange={(event) => handlePersonPricingChange(index, 'persons', sanitizeNumericInput(event.target.value))}
-                              className={inputClass}
-                              placeholder="1"
-                            />
-                          </div>
+                        <div key={index} className="grid items-end gap-3 rounded-xl border border-border bg-surface-muted/40 p-3 xl:grid-cols-[minmax(12rem,1.35fr)_minmax(8rem,1fr)_minmax(7rem,0.8fr)_minmax(8rem,1fr)_minmax(7rem,0.8fr)_2.5rem]">
                           <div>
                             <label className={labelClass} htmlFor={`person-occupancy-${index}`}>Occupancy type</label>
-                            <input
-                              id={`person-occupancy-${index}`}
-                              value={row.occupancy_type ?? ''}
-                              onChange={(event) => handlePersonPricingChange(index, 'occupancy_type', event.target.value)}
-                              className={inputClass}
-                              placeholder="Twin sharing"
-                              maxLength={100}
+                            <SelectField
+                              inputId={`person-occupancy-${index}`}
+                              aria-label="Occupancy type"
+                              isSearchable={false}
+                              menuPlacement="bottom"
+                              options={occupancyTypeOptions.map((option) => ({
+                                value: option,
+                                label: option,
+                              }))}
+                              value={occupancyTypeOptions
+                                .map((option) => ({ value: option, label: option }))
+                                .find((option) => option.value === row.occupancy_type)
+                                || { value: 'Double/Twin/Triple sharing', label: 'Double/Twin/Triple sharing' }}
+                              onChange={(option) => handlePersonPricingChange(
+                                index,
+                                'occupancy_type',
+                                option?.value || 'Double/Twin/Triple sharing'
+                              )}
                             />
                           </div>
                           <div>
@@ -540,6 +555,18 @@ const TourVariantForm = () => {
                             />
                           </div>
                           <div>
+                            <label className={labelClass} htmlFor={`person-list-price-usd-${index}`}>List (USD)</label>
+                            <input
+                              id={`person-list-price-usd-${index}`}
+                              type="text"
+                              inputMode="decimal"
+                              value={row.list_price_usd}
+                              onChange={(event) => handlePersonPricingChange(index, 'list_price_usd', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="1200"
+                            />
+                          </div>
+                          <div>
                             <label className={labelClass} htmlFor={`person-selling-price-${index}`}>Selling price (₹)</label>
                             <input
                               id={`person-selling-price-${index}`}
@@ -549,6 +576,18 @@ const TourVariantForm = () => {
                               onChange={(event) => handlePersonPricingChange(index, 'selling_price', sanitizeNumericInput(event.target.value))}
                               className={inputClass}
                               placeholder="12999"
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass} htmlFor={`person-selling-price-usd-${index}`}>Selling (USD)</label>
+                            <input
+                              id={`person-selling-price-usd-${index}`}
+                              type="text"
+                              inputMode="decimal"
+                              value={row.selling_price_usd}
+                              onChange={(event) => handlePersonPricingChange(index, 'selling_price_usd', sanitizeNumericInput(event.target.value))}
+                              className={inputClass}
+                              placeholder="1100"
                             />
                           </div>
                           <button
@@ -608,9 +647,9 @@ const TourVariantForm = () => {
               <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-content-subtle">People prices</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-content-subtle">Occupancy prices</p>
                     <p className="mt-1 text-2xl font-bold text-content">
-                      {formState.person_pricing.length} {formState.person_pricing.length === 1 ? 'group size' : 'group sizes'}
+                      {formState.person_pricing.length} {formState.person_pricing.length === 1 ? 'category' : 'categories'}
                     </p>
                     <p className="mt-1 text-xs text-content-subtle">Public prices shown by travelers</p>
                   </div>

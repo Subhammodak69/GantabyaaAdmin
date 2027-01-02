@@ -78,6 +78,20 @@ const getMediaTypeFromUrl = (url, fallbackType = 'image') => {
   return fallbackType;
 };
 
+const normalizeHighlightPhotos = (item) => {
+  const rawPhotos = Array.isArray(item?.photos)
+    ? item.photos
+    : Array.isArray(item?.images)
+      ? item.images
+      : Array.isArray(item?.pictures)
+        ? item.pictures
+        : [];
+  return rawPhotos
+    .slice(0, 3)
+    .map((photo) => normalizeMediaUrl(photo))
+    .filter(Boolean);
+};
+
 const normalizeBannerItem = (item, fallbackIndex = 0) => {
   const url = normalizeMediaUrl(
     item?.url ??
@@ -399,6 +413,7 @@ const TourDetails = () => {
         title: item.title || '',
         description: item.description || '',
         image: item.image || '',
+        photos: (item.photos || []).slice(0, 3).filter(Boolean),
       })),
       inclusions: draft.inclusions || [],
       exclusions: draft.exclusions || [],
@@ -608,6 +623,10 @@ const TourDetails = () => {
     }
     if ((section === 'inclusions' || section === 'exclusions') && !editItemForm.value?.trim()) {
       toast.error('Please enter a value.');
+      return;
+    }
+    if (section === 'highlights' && !editItemForm.text?.trim()) {
+      toast.error('Please enter a highlight.');
       return;
     }
 
@@ -1560,6 +1579,31 @@ const TourDetails = () => {
             onChange={(image) => setHighlightForm((current) => ({ ...current, image }))}
             helperText="Upload a highlight image"
           />
+          <div className="space-y-3 pt-2">
+            <p className="text-sm font-medium text-content-muted">Photos <span className="font-normal text-content-subtle">(maximum 3)</span></p>
+            {(highlightForm.photos || []).map((photo, photoIndex) => (
+              <DragDropUpload
+                key={photoIndex}
+                label={`Highlight photo ${photoIndex + 1}`}
+                value={photo}
+                accept="image/*"
+                helperText="PNG, JPG, WEBP"
+                onChange={(url) => setHighlightForm((current) => ({
+                  ...current,
+                  photos: (() => {
+                    const photos = [...(current.photos || [])];
+                    photos[photoIndex] = url;
+                    return photos.filter(Boolean).slice(0, 3);
+                  })(),
+                }))}
+              />
+            ))}
+            {(highlightForm.photos || []).length < 3 && (
+              <button type="button" onClick={() => setHighlightForm((current) => ({ ...current, photos: [...(current.photos || []), ''] }))} className={addBtnClass}>
+                <Plus className="h-4 w-4" /> Add photo
+              </button>
+            )}
+          </div>
         </div>
       </Modal>
 

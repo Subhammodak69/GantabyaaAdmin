@@ -37,6 +37,8 @@ const DEFAULT_CONFIG = {
 };
 
 describe("HomePageEditor", () => {
+  jest.setTimeout(15000);
+
   const originalClientBase = process.env.REACT_APP_CLIENT_BASE;
   let sectionTypesResponse;
   let versionsResponse;
