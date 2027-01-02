@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Globe, Home, LoaderCircle, Star } from 'lucide-react';
@@ -34,6 +34,7 @@ const DestinationForm = () => {
   const destinationFromState = location.state?.destination;
   const isEditing = Boolean(destinationId);
   const [formState, setFormState] = useState(defaultForm);
+  const [initialFormState, setInitialFormState] = useState(null);
   const [loadingDestination, setLoadingDestination] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -43,6 +44,7 @@ const DestinationForm = () => {
 
     if (!destinationId) {
       setFormState(defaultForm);
+      setInitialFormState(null);
       setLoadingDestination(false);
       setLoadError('');
       return () => {
@@ -51,7 +53,9 @@ const DestinationForm = () => {
     }
 
     if (destinationFromState?.id === destinationId) {
-      setFormState(formFromDestination(destinationFromState));
+      const destinationForm = formFromDestination(destinationFromState);
+      setFormState(destinationForm);
+      setInitialFormState(destinationForm);
       setLoadingDestination(false);
       setLoadError('');
       return () => {
@@ -68,7 +72,11 @@ const DestinationForm = () => {
         if (!response.ok || !payload?.data) {
           throw new Error(payload?.message || payload?.detail || 'Unable to load this destination.');
         }
-        if (isMounted) setFormState(formFromDestination(payload.data));
+        if (isMounted) {
+          const destinationForm = formFromDestination(payload.data);
+          setFormState(destinationForm);
+          setInitialFormState(destinationForm);
+        }
       } catch (error) {
         if (isMounted) {
           setLoadError(error?.message || 'Unable to load this destination.');
@@ -84,6 +92,11 @@ const DestinationForm = () => {
       isMounted = false;
     };
   }, [destinationId, destinationFromState]);
+
+  const hasChanges = useMemo(
+    () => !initialFormState || JSON.stringify(formState) !== JSON.stringify(initialFormState),
+    [formState, initialFormState]
+  );
 
   const handleFieldChange = (field, value) => {
     setFormState((current) => ({ ...current, [field]: value }));
@@ -128,7 +141,7 @@ const DestinationForm = () => {
   const labelClass = 'mb-1.5 block text-sm font-medium text-content-muted';
 
   return (
-    <div className="mx-auto w-full space-y-6 pb-10">
+    <div className={`mx-auto w-full space-y-6 ${isEditing && hasChanges ? 'pb-56' : 'pb-10'}`}>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <button
           type="button"
@@ -318,26 +331,40 @@ const DestinationForm = () => {
             </aside>
           </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-content-subtle">Fields marked <span className="font-semibold text-danger">*</span> are required.</p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => navigate('/destinations')}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-border-strong bg-surface px-5 text-sm font-semibold text-content-muted transition hover:bg-surface-muted"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving || loadingDestination}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-success px-5 text-sm font-semibold text-inverse transition hover:bg-success-hover disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {saving && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                {saving ? 'Saving...' : isEditing ? 'Save changes' : 'Create destination'}
-              </button>
+          {(!isEditing || hasChanges) && (
+            <div
+              className="fixed bottom-5 right-5 z-40 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 shadow-xl sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              style={{ left: 'calc(var(--sidebar-offset, 0px) + 20px)' }}
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-content">
+                  {isEditing ? 'Unsaved changes' : 'Ready to create destination'}
+                </p>
+                <p className="mt-0.5 text-xs text-content-subtle">
+                  {isEditing
+                    ? 'Save your destination changes or cancel to discard them.'
+                    : 'Fields marked * are required. Create the destination when its details are complete.'}
+                </p>
+              </div>
+              <div className="flex flex-col-reverse gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => navigate('/destinations')}
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-border-strong bg-surface px-5 text-sm font-semibold text-content-muted transition hover:bg-surface-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving || loadingDestination}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-success px-5 text-sm font-semibold text-inverse transition hover:bg-success-hover disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {saving && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                  {saving ? 'Saving...' : isEditing ? 'Save changes' : 'Create destination'}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </form>
       )}
     </div>
