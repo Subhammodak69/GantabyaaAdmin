@@ -218,7 +218,7 @@ const normalizeDetailData = (detailData = {}) => {
       id: item?.id || String(index),
       title: item?.title || item?.text || (typeof item === 'string' ? item : ''),
       description: item?.description || item?.subtitle || '',
-      image: normalizeMediaUrl(item?.image ?? item?.photos?.[0] ?? ''),
+      image: normalizeMediaUrl(item?.image ?? normalizeHighlightPhotos(item)[0] ?? ''),
     })),
     inclusions: detailData.inclusions || [],
     exclusions: detailData.exclusions || [],
@@ -413,7 +413,6 @@ const TourDetails = () => {
         title: item.title || '',
         description: item.description || '',
         image: item.image || '',
-        photos: (item.photos || []).slice(0, 3).filter(Boolean),
       })),
       inclusions: draft.inclusions || [],
       exclusions: draft.exclusions || [],
@@ -568,7 +567,7 @@ const TourDetails = () => {
       setEditItemForm({
         title: item.title || item.text || '',
         description: item.description || item.subtitle || '',
-        image: normalizeMediaUrl(item.image ?? item.photos?.[0] ?? ''),
+        image: normalizeMediaUrl(item.image ?? normalizeHighlightPhotos(item)[0] ?? ''),
       });
     } else if (section === 'itinerary') {
       setEditItemForm({ day: item.day || item.day_number || index + 1, title: item.title || '', description: item.description || '' });
@@ -625,11 +624,6 @@ const TourDetails = () => {
       toast.error('Please enter a value.');
       return;
     }
-    if (section === 'highlights' && !editItemForm.text?.trim()) {
-      toast.error('Please enter a highlight.');
-      return;
-    }
-
     if (section === 'banner' || section === 'gallery') {
       const items = [...(section === 'banner' ? draft.banner?.items || [] : draft.gallery || [])];
       items[index] = { ...items[index], ...editItemForm };
@@ -1579,31 +1573,6 @@ const TourDetails = () => {
             onChange={(image) => setHighlightForm((current) => ({ ...current, image }))}
             helperText="Upload a highlight image"
           />
-          <div className="space-y-3 pt-2">
-            <p className="text-sm font-medium text-content-muted">Photos <span className="font-normal text-content-subtle">(maximum 3)</span></p>
-            {(highlightForm.photos || []).map((photo, photoIndex) => (
-              <DragDropUpload
-                key={photoIndex}
-                label={`Highlight photo ${photoIndex + 1}`}
-                value={photo}
-                accept="image/*"
-                helperText="PNG, JPG, WEBP"
-                onChange={(url) => setHighlightForm((current) => ({
-                  ...current,
-                  photos: (() => {
-                    const photos = [...(current.photos || [])];
-                    photos[photoIndex] = url;
-                    return photos.filter(Boolean).slice(0, 3);
-                  })(),
-                }))}
-              />
-            ))}
-            {(highlightForm.photos || []).length < 3 && (
-              <button type="button" onClick={() => setHighlightForm((current) => ({ ...current, photos: [...(current.photos || []), ''] }))} className={addBtnClass}>
-                <Plus className="h-4 w-4" /> Add photo
-              </button>
-            )}
-          </div>
         </div>
       </Modal>
 
