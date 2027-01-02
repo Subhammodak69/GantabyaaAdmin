@@ -78,6 +78,20 @@ const getMediaTypeFromUrl = (url, fallbackType = 'image') => {
   return fallbackType;
 };
 
+const normalizeHighlightPhotos = (item) => {
+  const rawPhotos = Array.isArray(item?.photos)
+    ? item.photos
+    : Array.isArray(item?.images)
+      ? item.images
+      : Array.isArray(item?.pictures)
+        ? item.pictures
+        : [];
+  return rawPhotos
+    .slice(0, 3)
+    .map((photo) => normalizeMediaUrl(photo))
+    .filter(Boolean);
+};
+
 const normalizeBannerItem = (item, fallbackIndex = 0) => {
   const url = normalizeMediaUrl(
     item?.url ??
@@ -200,7 +214,16 @@ const normalizeDetailData = (detailData = {}) => {
   return {
     banner: normalizedBanner,
     gallery: normalizedGallery,
-    highlights: detailData.highlights || [],
+    highlights: (detailData.highlights || []).map((item, index) => (
+      typeof item === 'string'
+        ? { id: `h${index + 1}`, text: item, photos: [] }
+        : {
+            ...item,
+            id: item.id || `h${index + 1}`,
+            text: item.text || item.title || '',
+            photos: normalizeHighlightPhotos(item),
+          }
+    )),
     inclusions: detailData.inclusions || [],
     exclusions: detailData.exclusions || [],
     departure_dates: normalizedDepartureDates,
@@ -269,7 +292,7 @@ const TourDetails = () => {
   const [mediaModalContext, setMediaModalContext] = useState('banner');
   const [mediaForm, setMediaForm] = useState({ type: 'image', url: '', alt: '', cover_image: false, caption: '' });
   const [highlightModalOpen, setHighlightModalOpen] = useState(false);
-  const [highlightForm, setHighlightForm] = useState({ text: '' });
+  const [highlightForm, setHighlightForm] = useState({ text: '', photos: [] });
   const [itineraryModalOpen, setItineraryModalOpen] = useState(false);
   const [itineraryForm, setItineraryForm] = useState({ day: 1, title: '', description: '' });
   const [routeModalOpen, setRouteModalOpen] = useState(false);
@@ -392,6 +415,7 @@ const TourDetails = () => {
       highlights: (draft.highlights || []).map((item) => ({
         ...(item.id ? { id: item.id } : {}),
         text: item.text || '',
+        photos: (item.photos || []).slice(0, 3).filter(Boolean),
       })),
       inclusions: draft.inclusions || [],
       exclusions: draft.exclusions || [],
@@ -491,7 +515,7 @@ const TourDetails = () => {
   };
 
   const openHighlightModal = () => {
-    setHighlightForm({ text: '' });
+    setHighlightForm({ text: '', photos: [] });
     setHighlightModalOpen(true);
   };
 
@@ -501,9 +525,9 @@ const TourDetails = () => {
       toast.error('Please enter a highlight.');
       return;
     }
-    addArrayItem('highlights', { text });
+    addArrayItem('highlights', { text, photos: (highlightForm.photos || []).slice(0, 3).filter(Boolean) });
     setHighlightModalOpen(false);
-    setHighlightForm({ text: '' });
+    setHighlightForm({ text: '', photos: [] });
   };
 
   const openItineraryModal = () => {
@@ -541,7 +565,7 @@ const TourDetails = () => {
         caption: item.caption || '',
       });
     } else if (section === 'highlights') {
-      setEditItemForm({ text: item.text || '' });
+      setEditItemForm({ text: item.text || '', photos: (item.photos || []).slice(0, 3) });
     } else if (section === 'itinerary') {
       setEditItemForm({ day: item.day || item.day_number || index + 1, title: item.title || '', description: item.description || '' });
     } else if (section === 'route') {
@@ -585,6 +609,10 @@ const TourDetails = () => {
       toast.error('Please enter a value.');
       return;
     }
+    if (section === 'highlights' && !editItemForm.text?.trim()) {
+      toast.error('Please enter a highlight.');
+      return;
+    }
 
     if (section === 'banner' || section === 'gallery') {
       const items = [...(section === 'banner' ? draft.banner?.items || [] : draft.gallery || [])];
@@ -605,7 +633,7 @@ const TourDetails = () => {
       }));
     } else {
       const item = section === 'highlights'
-        ? { ...draft.highlights[index], text: editItemForm.text || '' }
+        ? { ...draft.highlights[index], text: editItemForm.text || '', photos: (editItemForm.photos || []).slice(0, 3).filter(Boolean) }
         : section === 'itinerary'
           ? { ...draft.itinerary[index], day: Number(editItemForm.day) || index + 1, title: editItemForm.title.trim(), description: editItemForm.description || '' }
           : section === 'route'
@@ -926,8 +954,15 @@ const TourDetails = () => {
           <div className="space-y-3">
             {(draft.highlights || []).length === 0 && <EmptyState text="No highlights yet." />}
             {(draft.highlights || []).map((item, index) => (
-              <div key={item.id || index} className="flex items-center gap-2 rounded-xl border border-border px-3 py-3">
-                <p className="min-w-0 flex-1 text-sm text-content-muted">{item.text || 'Untitled highlight'}</p>
+                <div key={item.id || index} className="flex items-center gap-3 rounded-xl border border-border px-3 py-3">
+                  {item.photos?.length > 0 && (
+                    <div className="flex shrink-0 gap-1">
+                      {item.photos.slice(0, 3).map((photo, photoIndex) => (
+                        <img key={photoIndex} src={photo} alt="" className="h-10 w-10 rounded-lg object-cover" />
+                      ))}
+                    </div>
+                  )}
+                  <p className="min-w-0 flex-1 text-sm text-content-muted">{item.text || 'Untitled highlight'}</p>
                 <button type="button" onClick={() => openItemEditor('highlights', index, item)} className={editBtnClass} title="Edit highlight" aria-label="Edit highlight">
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -1425,7 +1460,31 @@ const TourDetails = () => {
             </>
           )}
           {editingItem?.section === 'highlights' && (
-            <textarea value={editItemForm.text || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, text: event.target.value }))} rows={3} placeholder="Highlight text" className={inputClass} />
+            <>
+              <textarea value={editItemForm.text || ''} onChange={(event) => setEditItemForm((current) => ({ ...current, text: event.target.value }))} rows={3} placeholder="Highlight text" className={inputClass} />
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-content-muted">Photos <span className="font-normal text-content-subtle">(maximum 3)</span></p>
+                {(editItemForm.photos || []).map((photo, photoIndex) => (
+                  <div key={photoIndex}>
+                    <DragDropUpload
+                      label={`Highlight photo ${photoIndex + 1}`}
+                      value={photo}
+                      accept="image/*"
+                      helperText="PNG, JPG, WEBP"
+                      onChange={(url) => setEditItemForm((current) => ({
+                        ...current,
+                        photos: (current.photos || []).map((item, index) => index === photoIndex ? url : item).filter(Boolean),
+                      }))}
+                    />
+                  </div>
+                ))}
+                {(editItemForm.photos || []).length < 3 && (
+                  <button type="button" onClick={() => setEditItemForm((current) => ({ ...current, photos: [...(current.photos || []), ''] }))} className={addBtnClass}>
+                    <Plus className="h-4 w-4" /> Add photo
+                  </button>
+                )}
+              </div>
+            </>
           )}
           {editingItem?.section === 'itinerary' && (
             <>
@@ -1473,7 +1532,10 @@ const TourDetails = () => {
             id="new-highlight-text"
             autoFocus
             value={highlightForm.text}
-            onChange={(event) => setHighlightForm({ text: event.target.value })}
+            onChange={(event) => setHighlightForm((current) => ({
+              ...current,
+              text: event.target.value,
+            }))}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') submitHighlightModal();
             }}
@@ -1482,6 +1544,27 @@ const TourDetails = () => {
             placeholder="Enter a tour highlight"
             className={inputClass}
           />
+          <div className="space-y-3 pt-2">
+            <p className="text-sm font-medium text-content-muted">Photos <span className="font-normal text-content-subtle">(maximum 3)</span></p>
+            {(highlightForm.photos || []).map((photo, photoIndex) => (
+              <DragDropUpload
+                key={photoIndex}
+                label={`Highlight photo ${photoIndex + 1}`}
+                value={photo}
+                accept="image/*"
+                helperText="PNG, JPG, WEBP"
+                onChange={(url) => setHighlightForm((current) => ({
+                  ...current,
+                  photos: (current.photos || []).map((item, index) => index === photoIndex ? url : item).filter(Boolean),
+                }))}
+              />
+            ))}
+            {(highlightForm.photos || []).length < 3 && (
+              <button type="button" onClick={() => setHighlightForm((current) => ({ ...current, photos: [...(current.photos || []), ''] }))} className={addBtnClass}>
+                <Plus className="h-4 w-4" /> Add photo
+              </button>
+            )}
+          </div>
         </div>
       </Modal>
 
